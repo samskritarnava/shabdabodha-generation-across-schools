@@ -4,9 +4,9 @@ A human-in-the-loop annotation workbench for Sanskrit śabdabodha (word/sentence
 
 ## What each file does
 
-- **`app.py`** (uploaded as `app_6.py`) — Flask backend + the entire frontend (HTML/CSS/JS served as one template string). Renders the three-tier graph (pada → padārtha → vākyārtha) with Cytoscape.js, and exposes the REST API: generating `sb_words` from a sentence, converting between raw `sb_words` text and graph elements (`build_cytoscape_elements` / `graph_to_sb_words`), saving/verifying sentences, and bulk-exporting correction pairs.
+- **`app.py`** — Flask backend + the entire frontend (HTML/CSS/JS served as one template string). Renders the three-tier graph (pada → padārtha → vākyārtha) with Cytoscape.js, and exposes the REST API: generating `sb_words` from a sentence, converting between raw `sb_words` text and graph elements (`build_cytoscape_elements` / `graph_to_sb_words`), saving/verifying sentences, and bulk-exporting correction pairs.
 - **`gemini_client.py`** — Talks to the fine-tuned Vertex AI endpoint. Builds a few-shot prompt (worked examples + instructions) from `RAW_EXCHANGES`, sends the sentence, strips the ` ```json ` fence from the response, and returns the parsed `sb_words` / `sb_sentence` / `traditional_view` JSON.
-- **`database.py`** *(not uploaded here — expected to exist in your repo)* — SQLite persistence layer: `init_db`, `create_sentence`, `update_raw_sb_words`, and the getters `app.py` calls.
+- **`database.py`**  — SQLite persistence layer: `init_db`, `create_sentence`, `update_raw_sb_words`, and the getters `app.py` calls.
 
 ## Prerequisites
 
