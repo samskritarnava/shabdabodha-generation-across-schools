@@ -1,59 +1,182 @@
-# shabdabodha-annotator
+# Sanskrit Shabdabodha Expert Curation Workbench
 
-A human-in-the-loop annotation workbench for Sanskrit śabdabodha (word/sentence-meaning) analysis. A fine-tuned Gemini model (on Vertex AI) proposes an initial grammatical/kāraka analysis of a Sanskrit sentence; a linguistics expert corrects it visually on an interactive graph. Every correction produces a `(model_output, expert_corrected_output)` pair, which becomes training data for the model.
+An interactive, human-in-the-loop computational platform designed to parse, model, visualize, curate, and serialize Sanskrit semantic representations (*Śābdabodha*)[cite: 1, 2]. The platform interfaces with deployed Google Cloud Vertex AI models to automatically predict syntactic and semantic relations, renders them on a 3-tier Cytoscape.js canvas, and maintains full bidirectional state synchronization via SQLite[cite: 1, 2, 3].
 
-## What each file does
+---
 
-- **`app.py`** — Flask backend + the entire frontend (HTML/CSS/JS served as one template string). Renders the three-tier graph (pada → padārtha → vākyārtha) with Cytoscape.js, and exposes the REST API: generating `sb_words` from a sentence, converting between raw `sb_words` text and graph elements (`build_cytoscape_elements` / `graph_to_sb_words`), saving/verifying sentences, and bulk-exporting correction pairs.
-- **`gemini_client.py`** — Talks to the fine-tuned Vertex AI endpoint. Builds a few-shot prompt (worked examples + instructions) from `RAW_EXCHANGES`, sends the sentence, strips the ` ```json ` fence from the response, and returns the parsed `sb_words` / `sb_sentence` / `traditional_view` JSON.
-- **`database.py`**  — SQLite persistence layer: `init_db`, `create_sentence`, `update_raw_sb_words`, and the getters `app.py` calls.
+## 1. Prerequisites & Required Packages
 
-## Prerequisites
+### Python Environment
+* Python 3.9 or higher
 
-- Python 3.9+
-- A Google Cloud project with the **Vertex AI API** enabled, and a deployed fine-tuned endpoint (its ID goes in `GEMINI_ENDPOINT_ID`)
-- Application Default Credentials (ADC) set up locally for that project
-
-## Install
+### Install Dependencies
+Run the following command to install the required external packages:
 
 ```bash
-git clone https://github.com/<your-username>/shabdabodha-annotator.git
-cd shabdabodha-annotator
+pip install flask google-cloud-aiplatform google-genai matplotlib
 
-python3 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-
-pip install flask google-cloud-aiplatform
 ```
 
-## Configure
+### Package Roles
 
-Authenticate with Google Cloud so `vertexai.init()` can pick up your credentials:
+* **`flask`**: Serves the interactive web interface and provides REST API endpoints.
 
+
+* **`google-cloud-aiplatform`**: Connects directly to deployed custom Vertex AI model endpoints via Application Default Credentials (ADC).
+
+
+* **`google-genai`**: Handles Gemini API client requests and configuration.
+
+
+* **`matplotlib`**: Renders dependency tree images for the static prototype (`app_2.py`).
+
+
+
+> Note: Built-in Python modules (`sqlite3`, `json`, `re`, `os`, `traceback`, `base64`, `io`, `time`) do not require separate installation.
+> 
+> 
+
+---
+
+## 2. Google Cloud Authentication Setup
+
+Because organization policies disallow plain API keys, authentication must use Application Default Credentials (ADC):
+
+1. **Log in with ADC**:
 ```bash
 gcloud auth application-default login
+
 ```
 
-Set the environment variables (or edit the defaults in `gemini_client.py`):
 
+2. **Set the active Google Cloud project**:
 ```bash
-export GOOGLE_CLOUD_PROJECT="your-gcp-project-id"
-export GOOGLE_CLOUD_LOCATION="us-central1"
-export GEMINI_ENDPOINT_ID="your-deployed-endpoint-id"
+gcloud config set project shabdabodha-503806
+
 ```
 
-## Run
 
-```bash
+
+---
+
+## 3. Running the Application
+
+Set the required environment variables and launch the Flask server:
+
+### Windows Command Prompt (`cmd`):
+
+```cmd
+set GOOGLE_CLOUD_PROJECT=shabdabodha-503806
+set GOOGLE_CLOUD_LOCATION=us-central1
+set GEMINI_ENDPOINT_ID=8107363886371438592
 python app.py
+
 ```
 
-The app starts on **http://localhost:5000**.
+### Windows PowerShell:
 
-## Basic usage flow
+```powershell
+$env:GOOGLE_CLOUD_PROJECT="shabdabodha-503806"
+$env:GOOGLE_CLOUD_LOCATION="us-central1"
+$env:GEMINI_ENDPOINT_ID="8107363886371438592"
+python app.py
 
-1. Type or paste a Sanskrit sentence and click **✨ Generate sb_words from sentence** — this calls the fine-tuned model via `gemini_client.py`.
-2. Review the generated graph; drag, edit, or redraw edges to correct it.
-3. Click **🔄 Sync sb_words from Graph** to regenerate the raw `sb_words` text from your corrected graph.
-4. Mark the sentence **verified** to lock in the correction.
-5. Use the bulk export endpoint to pull all `(model_raw_sb_words, raw_sb_words)` pairs for retraining.
+```
+
+### Linux / macOS:
+
+```bash
+export GOOGLE_CLOUD_PROJECT="shabdabodha-503806"
+export GOOGLE_CLOUD_LOCATION="us-central1"
+export GEMINI_ENDPOINT_ID="8107363886371438592"
+python app.py
+
+```
+
+Open your browser and navigate to `http://localhost:5000`.
+
+---
+
+## 4. How to Use the Application
+
+1. **Sentence Input & AI Generation**:
+* Enter a Sanskrit sentence in the **Sentence Label** field (e.g., `रामः वनम् गच्छति।`).
+
+
+* Click **✨ Generate sb_words from sentence**.
+
+
+* The backend queries the Vertex AI endpoint and converts the output into the canonical 3-tier `sb_words` format in the textarea.
+
+
+
+
+2. **Graph Construction**:
+* Click **Parse & Save to Database**.
+
+
+* The Cytoscape canvas renders three distinct tiers:
+
+
+* **Tier 1 (Top, $Y=60$)**: Pada level (words).
+
+
+* **Tier 2 (Middle, $Y=240$)**: Padārtha level (denoted meanings, roots, and affixes).
+
+
+* **Tier 3 (Bottom, $Y=420$)**: Vākyārtha integration root.
+
+
+
+
+
+
+3. **Interactive Visual Curation**:
+* **View & Move**: Drag nodes freely to position them; coordinates are persisted automatically via SQLite patches.
+
+
+* **Draw Edge Mode**: Click and drag between node handles to create relations.
+
+
+* **Relink Edge Mode**: Select an edge and click a new target node to re-target relations without re-entering labels.
+
+
+* **Radial Menu**: Right-click any edge to pick standard dependency relations (*Viśeṣaṇa-viśeṣya*, *Kartṛ*, *Karma*, etc.).
+
+
+* **Properties Inspector**: Select any node or edge to edit labels and roles or delete elements with cascading cleanup.
+
+
+
+
+4. **Verification & Dataset Export**:
+* Click **Mark Verified ✓** to finalize ground truth.
+
+
+* Click **Export Verified Data** (or fetch `/api/export/corrections`) to download aligned `(model_raw_sb_words, raw_sb_words)` pairs for downstream model fine-tuning.
+
+
+
+
+
+---
+
+## 5. Repository File Overview
+
+| File | Description |
+| --- | --- |
+| **`app.py`** | Main Flask application. Implements the REST API endpoints, composite model normalizer, bidirectional graph-to-text compiler, and Cytoscape.js curation interface.
+
+ |
+| **`database.py`** | SQLite relational persistence layer. Manages tables (`sentences`, `elements`), cascading deletions, word-segment token exclusivity checks, and non-destructive schema migrations.
+
+ |
+| **`gemini_client.py`** | Vertex AI interface. Uses few-shot Paninian prompting and queries the deployed custom Gemini endpoint to extract structured JSON responses.
+
+ |
+| **`sanskrit.db`** | SQLite database file storing sentence records, immutable AI baselines, human-curated ground truth, and element coordinates.
+
+ |
+| **`app_2.py`** | Previous static prototype. Parses flat `sb_words` and outputs a non-interactive Base64-encoded Matplotlib plot image.
+
+ |
