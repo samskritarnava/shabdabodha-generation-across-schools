@@ -27,8 +27,9 @@ app.post("/api/generate_sb_words", async (req, res) => {
     const result = await generateSbWords(sentence);
     res.json(result);
   } catch (err) {
-    console.error("Error in /api/generate_sb_words:", err);
-    res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    const message = err instanceof Error ? err.message : String(err);
+    const status = message.includes("GEMINI_API_KEY is not configured") ? 503 : 400;
+    res.status(status).json({ error: message });
   }
 });
 

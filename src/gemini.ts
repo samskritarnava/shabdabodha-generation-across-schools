@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type, type Content } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, Type, type Content } from "@google/genai";
 
 export interface SbWordsGenerationResult {
   sb_words: string;
@@ -128,15 +128,35 @@ export async function generateSbWords(sentence: string): Promise<SbWordsGenerati
     throw new Error("sentence is required");
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const vertexApiKey = process.env.GOOGLE_CLOUD_API_KEY;
+  const geminiApiKey =
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    process.env.API_KEY;
+  const apiKey = geminiApiKey || vertexApiKey;
   if (!apiKey) {
     throw new Error(
       "GEMINI_API_KEY is not configured. Please add your Gemini API key in Settings > Secrets."
     );
   }
 
-  const model = process.env.GEMINI_MODEL_ID || DEFAULT_MODEL;
+  const useVertex = Boolean(!geminiApiKey && vertexApiKey && process.env.GEMINI_ENDPOINT_ID);
+  const envModel = (process.env.GEMINI_MODEL_ID || "").trim();
+  const isGeminiModelName =
+    envModel.startsWith("gemini-") &&
+    !envModel.startsWith("gemini-1.5-") &&
+    !envModel.startsWith("gemini-2.0-") &&
+    !/^\d+$/.test(envModel);
+  let model = isGeminiModelName ? envModel : DEFAULT_MODEL;
+  if (useVertex) {
+    const project = process.env.GOOGLE_CLOUD_PROJECT || "shabdabodha-503806";
+    const location = process.env.GOOGLE_CLOUD_LOCATION || "us-central1";
+    const endpointId = process.env.GEMINI_ENDPOINT_ID!;
+    model = `projects/${project}/locations/${location}/endpoints/${endpointId}`;
+  }
+
   const ai = new GoogleGenAI({
+    vertexai: useVertex,
     apiKey,
     httpOptions: {
       headers: {
@@ -145,31 +165,59 @@ export async function generateSbWords(sentence: string): Promise<SbWordsGenerati
     },
   });
 
-  const response = await ai.models.generateContent({
-    model,
-    contents: buildContents(sentence.trim()),
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          sb_words: {
-            type: Type.STRING,
-            description: "Word-by-word Shabdabodha notation separated by newlines.",
+  const requestConfig = useVertex
+    ? undefined
+    : {
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            sb_words: {
+              type: Type.STRING,
+              description: "Word-by-word Shabdabodha notation separated by newlines.",
+            },
+            sb_sentence: {
+              type: Type.STRING,
+              description: "Sentence-level linked Shabdabodha representation.",
+            },
+            traditional_view: {
+              type: Type.STRING,
+              description: "Traditional one-line Sanskrit Shabdabodha summary.",
+            },
           },
-          sb_sentence: {
-            type: Type.STRING,
-            description: "Sentence-level linked Shabdabodha representation.",
-          },
-          traditional_view: {
-            type: Type.STRING,
-            description: "Traditional one-line Sanskrit Shabdabodha summary.",
-          },
+          required: ["sb_words", "sb_sentence", "traditional_view"],
         },
-        required: ["sb_words", "sb_sentence", "traditional_view"],
-      },
-    },
-  });
+      };
+
+  const contents = buildContents(sentence.trim());
+  let response;
+  const maxAttempts = 3;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      response = await ai.models.generateContent({
+        model,
+        contents,
+        config: requestConfig,
+      });
+      break;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const isTransient =
+        msg.includes('"code":503') ||
+        msg.includes("UNAVAILABLE") ||
+        msg.includes('"code":429') ||
+        msg.includes("RESOURCE_EXHAUSTED");
+      if (!isTransient || attempt === maxAttempts) {
+        throw err;
+      }
+      await new Promise((r) => setTimeout(r, 800 * attempt));
+    }
+  }
+
+  if (!response) {
+    throw new Error("Model did not return a response.");
+  }
 
   const text = response.text;
   if (!text) {
