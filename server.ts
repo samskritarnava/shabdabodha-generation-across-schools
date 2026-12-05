@@ -42,16 +42,23 @@ app.post("/api/sentences", (req, res) => {
     const body = req.body ?? {};
     const sbWords = typeof body.sb_words === "string" ? body.sb_words : "";
     const sentenceText = typeof body.sentence === "string" ? body.sentence : "";
-    const elements = buildCytoscapeElements(sbWords, sentenceText);
+    const sbSentence = typeof body.sb_sentence === "string" ? body.sb_sentence : "";
+    const elements = buildCytoscapeElements(sbWords, sentenceText, sbSentence);
     if (elements.length === 0) {
       res.status(400).json({ error: "Could not parse any words out of sb_words — check the format." });
       return;
     }
     const modelRawSbWords = body.model_raw_sb_words || null;
     const modelName = body.model_name || null;
-    const sid = db.createSentence(sentenceText, sbWords, modelRawSbWords, modelName);
+    const sid = db.createSentence(
+      sentenceText,
+      sbWords,
+      modelRawSbWords,
+      modelName,
+      sbSentence || null
+    );
     db.bulkInsertElements(sid, elements);
-    res.json({ id: sid, elements });
+    res.json({ id: sid, elements, sb_sentence: sbSentence || null });
   } catch (err) {
     console.error("Error in POST /api/sentences:", err);
     res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
@@ -74,6 +81,7 @@ app.get("/api/sentences/:sentenceId/elements", (req, res) => {
   res.json({
     elements: db.getElements(sentenceId),
     raw_sb_words: s.raw_sb_words,
+    sb_sentence: s.sb_sentence ?? null,
     model_raw_sb_words: s.model_raw_sb_words,
   });
 });
@@ -112,6 +120,7 @@ app.get("/api/sentences/:sentenceId/export", (req, res) => {
     elements: db.getElements(sentenceId),
     model_raw_sb_words: s.model_raw_sb_words,
     raw_sb_words: s.raw_sb_words,
+    sb_sentence: s.sb_sentence ?? null,
     model_name: s.model_name,
   });
 });

@@ -29,6 +29,7 @@ export interface SentenceRecord {
   id: number;
   text: string;
   raw_sb_words: string | null;
+  sb_sentence?: string | null;
   model_raw_sb_words: string | null;
   model_name: string | null;
   model_generated_at: string | null;
@@ -103,7 +104,8 @@ export function createSentence(
   text: string,
   rawSbWords: string,
   modelRawSbWords: string | null = null,
-  modelName: string | null = null
+  modelName: string | null = null,
+  sbSentence: string | null = null
 ): number {
   const id = nextSentenceId++;
   const now = new Date().toISOString().replace("T", " ").slice(0, 19);
@@ -111,6 +113,7 @@ export function createSentence(
     id,
     text,
     raw_sb_words: rawSbWords,
+    sb_sentence: sbSentence,
     model_raw_sb_words: modelRawSbWords,
     model_name: modelRawSbWords ? modelName : null,
     model_generated_at: modelRawSbWords ? now : null,
