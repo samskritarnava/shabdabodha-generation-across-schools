@@ -10,7 +10,7 @@
     "start": "tsx server.ts"
   },
   "dependencies": {
-    "@google/genai": "^1.0.0",
+    "@google/genai": "^3.7.0",
     "@types/express": "^5.0.0",
     "@types/node": "^22.0.0",
     "express": "^5.1.0",
