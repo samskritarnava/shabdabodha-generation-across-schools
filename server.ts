@@ -41,14 +41,14 @@ app.post("/api/sentences", (req, res) => {
   try {
     const body = req.body ?? {};
     const sbWords = typeof body.sb_words === "string" ? body.sb_words : "";
-    const elements = buildCytoscapeElements(sbWords);
+    const sentenceText = typeof body.sentence === "string" ? body.sentence : "";
+    const elements = buildCytoscapeElements(sbWords, sentenceText);
     if (elements.length === 0) {
       res.status(400).json({ error: "Could not parse any words out of sb_words — check the format." });
       return;
     }
     const modelRawSbWords = body.model_raw_sb_words || null;
     const modelName = body.model_name || null;
-    const sentenceText = typeof body.sentence === "string" ? body.sentence : "";
     const sid = db.createSentence(sentenceText, sbWords, modelRawSbWords, modelName);
     db.bulkInsertElements(sid, elements);
     res.json({ id: sid, elements });
@@ -119,6 +119,27 @@ app.get("/api/sentences/:sentenceId/export", (req, res) => {
 app.get("/api/export/corrections", (req, res) => {
   const verifiedOnly = req.query.include_unverified !== "1";
   res.json(db.listCorrectionPairs(verifiedOnly));
+});
+
+app.put("/api/sentences/:sentenceId/elements", (req, res) => {
+  const sentenceId = Number(req.params.sentenceId);
+  if (!db.getSentence(sentenceId)) {
+    res.status(404).json({ error: "Sentence not found" });
+    return;
+  }
+  try {
+    const elements = req.body?.elements as db.CyElement[] | undefined;
+    if (!Array.isArray(elements)) {
+      res.status(400).json({ error: "elements array is required" });
+      return;
+    }
+    db.replaceElements(sentenceId, elements);
+    const rawSbWords = resyncSbWords(sentenceId);
+    res.json({ ok: true, elements: db.getElements(sentenceId), raw_sb_words: rawSbWords });
+  } catch (err) {
+    console.error("Error in PUT /api/sentences/:id/elements:", err);
+    res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+  }
 });
 
 app.post("/api/sentences/:sentenceId/elements", (req, res) => {

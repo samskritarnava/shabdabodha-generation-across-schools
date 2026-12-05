@@ -6,80 +6,243 @@ const AUTO_DERIVED_RELATIONS = new Set(["मुख्य-विशेष्य",
 const NOUN_KARAKA_ROLES = new Set([
   "कर्तृ",
   "कर्म",
+  "गौणकर्म",
+  "मुख्यकर्म",
   "अपादान",
   "अधिकरण",
   "विशेषण",
   "करण",
   "सम्प्रदान",
+  "सम्बन्ध",
+  "अङ्गविकार",
+  "निर्धारण",
+  "हेतु",
 ]);
-const VERB_SUFFIX_ROLES = new Set(["प्रथमपुरुष", "वर्तमानकाल", "एकवचन"]);
 
-export function buildCytoscapeElements(sbWordsStr: string): CyElement[] {
+const INSTRUMENTAL_AFFIXES = new Set(["टा", "आ", "एन", "एण", "भ्याम्", "भिस्", "ऐः"]);
+const NOMINATIVE_AFFIXES = new Set(["सु", "औ", "जस्", "अः", "म"]);
+
+const LAKARA_ROLES = new Set([
+  "लट्",
+  "लङ्",
+  "लृट्",
+  "लोट्",
+  "विधिलिङ्",
+  "लिट्",
+  "लुङ्",
+  "लृङ्",
+  "आशीर्लिङ्",
+  "आज्ञा",
+  "विधि",
+]);
+
+function isVerbRootRole(role: string): boolean {
+  return role.includes("व्यापार") || role.includes("फल");
+}
+
+function isVerbInflectionRole(role: string): boolean {
+  return (
+    role.includes("पुरुष") ||
+    role.includes("वचन") ||
+    role.includes("काल") ||
+    LAKARA_ROLES.has(role)
+  );
+}
+
+function isPassiveVerbWord(word: string): boolean {
+  const clean = word.replace(/[।॥.?!,\s]+$/g, "");
+  return /(?:यते|यन्ते|यसे|येथे|यध्वे|ये|यावहे|यामहे|यताम्|यन्ताम्|येत|येताम्|येरन्|यत|यन्त)$/.test(clean);
+}
+
+interface ParsedToken {
+  raw: string;
+  prakriti: string;
+  role: string;
+  displayLabel: string;
+  relSpecs: string[];
+}
+
+function parseEntryTokens(entry: string): ParsedToken[] {
+  const tokens = Array.from(entry.matchAll(/\(([^)]+)\)/g), (m) => m[1]);
+  return tokens.map((tok) => {
+    const parts = tok.split("_");
+    const prakritiPart = parts.find((x) => x.startsWith("प्रकृ-"));
+    const prakriti = prakritiPart ? prakritiPart.slice("प्रकृ-".length) : "";
+
+    let role = "त्यर्थ";
+    if (!tok.includes("प्रनि-त्यर्थ-")) {
+      const praniPart = parts.find((x) => x.startsWith("प्रनि-"));
+      role = praniPart ? praniPart.slice("प्रनि-".length) : "त्यर्थ";
+    }
+
+    const relSpecs = parts
+      .filter((x) => x.startsWith(REL_PREFIX))
+      .map((x) => x.slice(REL_PREFIX.length));
+
+    let displayLabel: string;
+    if (role === "त्यर्थ" && tok.includes("प्रनि-त्यर्थ-")) {
+      displayLabel = tok.split("प्रनि-त्यर्थ-")[1].split("_")[0];
+    } else if (isVerbRootRole(role)) {
+      displayLabel = prakriti || role;
+    } else {
+      displayLabel = role || prakriti;
+    }
+
+    return { raw: tok, prakriti, role, displayLabel, relSpecs };
+  });
+}
+
+function detectVoiceForVerbEntry(
+  allParsedEntries: ParsedToken[][],
+  verbEntry: ParsedToken[],
+  verbWordText: string
+): "कर्तृ" | "कर्म" {
+  if (verbEntry.some((t) => t.role === "कर्म")) return "कर्म";
+  if (verbEntry.some((t) => t.role === "कर्तृ")) return "कर्तृ";
+
+  let hasInstrumentalKartri = false;
+  let hasNominativeKartri = false;
+  let hasNominativeKarma = false;
+  for (const entryTokens of allParsedEntries) {
+    if (entryTokens === verbEntry) continue;
+    for (const t of entryTokens) {
+      if (t.role === "कर्तृ") {
+        if (INSTRUMENTAL_AFFIXES.has(t.prakriti)) hasInstrumentalKartri = true;
+        if (NOMINATIVE_AFFIXES.has(t.prakriti)) hasNominativeKartri = true;
+      }
+      if (
+        (t.role === "कर्म" || t.role === "मुख्यकर्म") &&
+        NOMINATIVE_AFFIXES.has(t.prakriti)
+      ) {
+        hasNominativeKarma = true;
+      }
+    }
+  }
+  if (hasInstrumentalKartri) return "कर्म";
+  if (hasNominativeKartri) return "कर्तृ";
+  if (hasNominativeKarma) return "कर्म";
+
+  if (verbWordText && isPassiveVerbWord(verbWordText)) {
+    return "कर्म";
+  }
+
+  return "कर्तृ";
+}
+
+export function buildCytoscapeElements(
+  sbWordsStr: string,
+  sentenceText = ""
+): CyElement[] {
   const sbStr = (sbWordsStr || "").replace(/\\n/g, "\n");
   const entries = sbStr
     .split("\n")
     .map((w) => w.trim())
     .filter(Boolean);
 
+  const parsedEntries = entries
+    .map(parseEntryTokens)
+    .filter((tokens) => tokens.length > 0);
+
+  if (parsedEntries.length === 0) return [];
+
+  const sentenceWords = sentenceText
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.replace(/[।॥.]+$/g, ""))
+    .filter(Boolean);
+
   const cyElements: CyElement[] = [];
   const Y_PADA = 60;
   const Y_PADARTHA = 240;
   const Y_VAKYARTHA = 420;
-  const X_GAP = 160;
   let nodeIndex = 0;
   let vyaparaNodeId: string | null = null;
   const verbSuffixes: string[] = [];
   const nounKarakas: Array<[string, string]> = [];
   const pendingRelations: Array<[string, string, string]> = [];
 
-  for (let wIdx = 0; wIdx < entries.length; wIdx++) {
-    const entry = entries[wIdx];
-    const tokens = Array.from(entry.matchAll(/\(([^)]+)\)/g), (m) => m[1]);
-    if (tokens.length === 0) continue;
+  let cursorX = 80;
 
-    const tyarthaToken = tokens.find((t) => t.includes("प्रनि-त्यर्थ-"));
-    const wordLabel = tyarthaToken
-      ? tyarthaToken.split("प्रनि-त्यर्थ-")[1].split("_")[0]
-      : `word_${wIdx}`;
+  for (let wIdx = 0; wIdx < parsedEntries.length; wIdx++) {
+    const tokens = parsedEntries[wIdx];
+    const isVerbEntry = tokens.some(
+      (t) => isVerbRootRole(t.role) || isVerbInflectionRole(t.role)
+    );
+    const hasExplicitVoiceToken = tokens.some(
+      (t) => t.role === "कर्तृ" || t.role === "कर्म"
+    );
+
+    const sentenceWord =
+      sentenceWords.length === parsedEntries.length ? sentenceWords[wIdx] : "";
+
+    // If this is a verb entry with inflection/root tokens and no explicit
+    // कर्तृ/कर्म voice token yet, synthesize the voice role token from the
+    // sentence & verb structure so Active (कर्तृ) vs Passive (कर्म) is visible
+    // alongside person, number, and tense.
+    const workingTokens: ParsedToken[] = [...tokens];
+    if (isVerbEntry && !hasExplicitVoiceToken) {
+      const voiceRole = detectVoiceForVerbEntry(parsedEntries, tokens, sentenceWord);
+      const inflectionSample = tokens.find((t) => isVerbInflectionRole(t.role));
+      const voicePrakriti =
+        inflectionSample?.prakriti || (voiceRole === "कर्म" ? "ते" : "ति");
+      const rootIdx = workingTokens.findIndex((t) => isVerbRootRole(t.role));
+      const insertAt = rootIdx >= 0 ? rootIdx + 1 : 0;
+      workingTokens.splice(insertAt, 0, {
+        raw: `प्रकृ-${voicePrakriti}_प्रनि-${voiceRole}_वि`,
+        prakriti: voicePrakriti,
+        role: voiceRole,
+        displayLabel: voiceRole,
+        relSpecs: [],
+      });
+    }
+
+    const tyarthaToken = workingTokens.find((t) => t.role === "त्यर्थ");
+    const rootToken = workingTokens.find((t) => isVerbRootRole(t.role));
+    const wordLabel =
+      sentenceWord ||
+      tyarthaToken?.displayLabel ||
+      rootToken?.prakriti ||
+      workingTokens[0]?.prakriti ||
+      `word_${wIdx}`;
+
+    const TOKEN_GAP = 115;
+    const groupSpan = Math.max(180, (workingTokens.length - 1) * TOKEN_GAP);
+    const xPos = cursorX + groupSpan / 2;
+    cursorX += groupSpan + 110;
 
     const padaId = `pada_${wIdx}`;
-    const xPos = 120 + wIdx * X_GAP * 2;
     cyElements.push({
-      data: { id: padaId, label: wordLabel, tier: "pada" },
+      data: {
+        id: padaId,
+        label: wordLabel,
+        tier: "pada",
+        ...(isVerbEntry
+          ? {
+              voice: workingTokens.some((t) => t.role === "कर्म")
+                ? "कर्मवाच्य (Passive)"
+                : "कर्तृवाच्य (Active)",
+            }
+          : {}),
+      },
       position: { x: xPos, y: Y_PADA },
     });
 
-    for (let sIdx = 0; sIdx < tokens.length; sIdx++) {
-      const tok = tokens[sIdx];
-      const parts = tok.split("_");
-      const prakritiPart = parts.find((x) => x.startsWith("प्रकृ-"));
-      const prakriti = prakritiPart ? prakritiPart.slice("प्रकृ-".length) : "";
-
-      let role = "त्यर्थ";
-      if (!tok.includes("प्रनि-त्यर्थ-")) {
-        const praniPart = parts.find((x) => x.startsWith("प्रनि-"));
-        role = praniPart ? praniPart.slice("प्रनि-".length) : "त्यर्थ";
-      }
-
-      const relSpecs = parts
-        .filter((x) => x.startsWith(REL_PREFIX))
-        .map((x) => x.slice(REL_PREFIX.length));
-
+    for (let sIdx = 0; sIdx < workingTokens.length; sIdx++) {
+      const tok = workingTokens[sIdx];
       const nodeId = `node_${nodeIndex++}`;
-      const displayLabel =
-        role === "त्यर्थ" && tok.includes("प्रनि-त्यर्थ-")
-          ? tok.split("प्रनि-त्यर्थ-")[1].split("_")[0]
-          : prakriti;
-      const subX = xPos - 80 + sIdx * (160 / Math.max(1, tokens.length - 1));
+      const subX =
+        workingTokens.length === 1
+          ? xPos
+          : xPos - groupSpan / 2 + sIdx * (groupSpan / (workingTokens.length - 1));
 
       const nodeData: CyElementData = {
         id: nodeId,
-        label: displayLabel,
-        role: `(${role})`,
+        label: tok.displayLabel,
+        role: `(${tok.role})`,
         tier: "padartha",
       };
-      if (role === "त्यर्थ" && prakriti && prakriti !== displayLabel) {
-        nodeData.prakriti = prakriti;
+      if (tok.prakriti && tok.prakriti !== tok.displayLabel) {
+        nodeData.prakriti = tok.prakriti;
       }
 
       cyElements.push({
@@ -96,7 +259,7 @@ export function buildCytoscapeElements(sbWordsStr: string): CyElement[] {
         },
       });
 
-      for (const spec of relSpecs) {
+      for (const spec of tok.relSpecs) {
         const dashIdx = spec.indexOf("-");
         if (dashIdx !== -1) {
           const relation = spec.slice(0, dashIdx).trim();
@@ -107,17 +270,24 @@ export function buildCytoscapeElements(sbWordsStr: string): CyElement[] {
         }
       }
 
-      if (role.includes("व्यापार")) {
-        vyaparaNodeId = nodeId;
-      } else if (NOUN_KARAKA_ROLES.has(role)) {
-        nounKarakas.push([nodeId, role]);
-      } else if (VERB_SUFFIX_ROLES.has(role)) {
+      if (isVerbRootRole(tok.role)) {
+        if (!vyaparaNodeId || tok.role.includes("व्यापार")) {
+          vyaparaNodeId = nodeId;
+        }
+      } else if (isVerbInflectionRole(tok.role)) {
         verbSuffixes.push(nodeId);
+      } else if (
+        NOUN_KARAKA_ROLES.has(tok.role) ||
+        tok.role === "कर्तृ" ||
+        tok.role === "कर्म"
+      ) {
+        nounKarakas.push([nodeId, tok.role]);
       }
     }
   }
 
   const vRootId = "vakyartha_root";
+  const centerX = Math.max(320, Math.round(cursorX / 2) - 40);
   cyElements.push({
     data: {
       id: vRootId,
@@ -125,7 +295,7 @@ export function buildCytoscapeElements(sbWordsStr: string): CyElement[] {
       role: "(सम्पूर्ण अर्थ)",
       tier: "vakyartha",
     },
-    position: { x: 320, y: Y_VAKYARTHA },
+    position: { x: centerX, y: Y_VAKYARTHA },
   });
 
   if (vyaparaNodeId) {
@@ -265,11 +435,11 @@ export function graphToSbWords(elements: CyElement[]): string {
         .map(([r, t]) => `_${REL_PREFIX}${r}-${t}`)
         .join("");
 
+      const prakriti = (tnode.prakriti || label).trim();
       if (roleRaw === "त्यर्थ") {
-        const prakriti = (tnode.prakriti || label).trim();
         lineTokens.push(`(प्रकृ-${prakriti}_प्रनि-त्यर्थ-${label}${relSuffix}_वि)`);
       } else {
-        lineTokens.push(`(प्रकृ-${label}_प्रनि-${roleRaw}${relSuffix}_वि)`);
+        lineTokens.push(`(प्रकृ-${prakriti}_प्रनि-${roleRaw}${relSuffix}_वि)`);
       }
     }
     if (lineTokens.length > 0) {

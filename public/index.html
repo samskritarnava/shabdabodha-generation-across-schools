@@ -88,11 +88,14 @@
     <p>Drag node → node to add a relation, drag an edge's arrow to re-target it, right-click an edge to relabel it instantly.</p>
   </div>
   <div class="actions">
+    <button class="btn btn-sec" id="btn_undo" onclick="undoEdit()" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
+    <button class="btn btn-sec" id="btn_redo" onclick="redoEdit()" disabled title="Redo (Ctrl+Y)">↷ Redo</button>
     <button class="btn btn-sec" id="btn_draw" onclick="toggleConnectMode()">Draw Edge Mode</button>
     <button class="btn btn-sec" id="btn_relink" onclick="toggleRelinkMode()">Relink Edge Mode</button>
     <button class="btn btn-green" onclick="syncSbWords()">🔄 Sync sb_words from Graph</button>
     <button class="btn btn-sec" id="btn_verify" onclick="toggleVerified()">Mark Verified ✓</button>
-    <button class="btn" onclick="exportDatasetItem()">Export Verified Data</button>
+    <button class="btn" onclick="exportDatasetItem()">Export Graph JSON</button>
+    <button class="btn btn-sec" onclick="exportGraphPng()">Export PNG</button>
   </div>
 </header>
 
@@ -112,6 +115,7 @@
       <label>Original Model Output <span style="color:var(--gray); font-weight:400;">(immutable reference — never overwritten by edits)</span></label>
       <textarea id="model_output_box" readonly style="background:#F0F0F0; color:var(--gray);"></textarea>
     </div>
+    <div id="model_meta_wrap" class="hint" style="display:none;"></div>
 
     <div class="example-card" onclick="loadExample('rama')">रामः वनम् गच्छति। <span style="color:var(--gray)">(preset)</span></div>
     <div class="example-card" onclick="loadExample('krishna')">कृष्णः गोकुलात् आगच्छति। <span style="color:var(--gray)">(preset)</span></div>
@@ -143,17 +147,24 @@
     <label>Grammatical Role</label>
     <select id="custom_node_role">
       <option value="(त्यर्थ)">त्यर्थ (Base Meaning)</option>
-      <option value="(कर्तृ)">कर्तृ (Agent)</option>
-      <option value="(कर्म)">कर्म (Object)</option>
+      <option value="(कर्तृ)">कर्तृ (Agent / Active Voice)</option>
+      <option value="(कर्म)">कर्म (Object / Passive Voice)</option>
       <option value="(करण)">करण (Instrument)</option>
       <option value="(सम्प्रदान)">सम्प्रदान (Recipient)</option>
       <option value="(अपादान)">अपादान (Ablative)</option>
       <option value="(अधिकरण)">अधिकरण (Locative)</option>
       <option value="(व्यापार)">व्यापार (Action/Activity)</option>
+      <option value="(फल)">फल (Result)</option>
       <option value="(विशेषण)">विशेषण (Modifier)</option>
       <option value="(प्रथमपुरुष)">प्रथमपुरुष (3rd Person)</option>
-      <option value="(वर्तमानकाल)">वर्तमानकाल (Present Tense)</option>
+      <option value="(मध्यमपुरुष)">मध्यमपुरुष (2nd Person)</option>
+      <option value="(उत्तमपुरुष)">उत्तमपुरुष (1st Person)</option>
       <option value="(एकवचन)">एकवचन (Singular)</option>
+      <option value="(द्विवचन)">द्विवचन (Dual)</option>
+      <option value="(बहुवचन)">बहुवचन (Plural)</option>
+      <option value="(वर्तमानकाल)">वर्तमानकाल (Present Tense)</option>
+      <option value="(भूतकाल)">भूतकाल (Past Tense)</option>
+      <option value="(भविष्यत्काल)">भविष्यत्काल (Future Tense)</option>
     </select>
     <button class="btn btn-block btn-green" onclick="addCustomNode()">+ Create Node</button>
 
@@ -175,20 +186,29 @@
       <div id="node_fields" style="display:none;">
         <label>Display Label</label>
         <input type="text" id="ins_label"/>
+        <label>Prakṛti / Affix (प्रकृ-)</label>
+        <input type="text" id="ins_prakriti" placeholder="e.g. ति, सु, अम्, गम्"/>
         <label>Grammatical Role</label>
         <select id="ins_role">
           <option value="(त्यर्थ)">त्यर्थ (Base Meaning)</option>
-          <option value="(कर्तृ)">कर्तृ (Agent)</option>
-          <option value="(कर्म)">कर्म (Object)</option>
+          <option value="(कर्तृ)">कर्तृ (Agent / Active Voice)</option>
+          <option value="(कर्म)">कर्म (Object / Passive Voice)</option>
           <option value="(करण)">करण (Instrument)</option>
           <option value="(सम्प्रदान)">सम्प्रदान (Recipient)</option>
           <option value="(अपादान)">अपादान (Ablative)</option>
           <option value="(अधिकरण)">अधिकरण (Locative)</option>
           <option value="(व्यापार)">व्यापार (Action/Activity)</option>
+          <option value="(फल)">फल (Result)</option>
           <option value="(विशेषण)">विशेषण (Modifier)</option>
           <option value="(प्रथमपुरुष)">प्रथमपुरुष (3rd Person)</option>
-          <option value="(वर्तमानकाल)">वर्तमानकाल (Present Tense)</option>
+          <option value="(मध्यमपुरुष)">मध्यमपुरुष (2nd Person)</option>
+          <option value="(उत्तमपुरुष)">उत्तमपुरुष (1st Person)</option>
           <option value="(एकवचन)">एकवचन (Singular)</option>
+          <option value="(द्विवचन)">द्विवचन (Dual)</option>
+          <option value="(बहुवचन)">बहुवचन (Plural)</option>
+          <option value="(वर्तमानकाल)">वर्तमानकाल (Present Tense)</option>
+          <option value="(भूतकाल)">भूतकाल (Past Tense)</option>
+          <option value="(भविष्यत्काल)">भविष्यत्काल (Future Tense)</option>
         </select>
       </div>
       <div id="edge_fields" style="display:none;">
@@ -215,7 +235,8 @@ const RELATION_PRESETS = [
 
 let cy = null, eh = null, activeElement = null, drawMode = false, relinkMode = false,
     currentSentenceId = null, sentenceCache = [], relinkPendingEdgeId = null, radialTargetEdgeId = null,
-    lastGeneratedSbWords = null, lastGeneratedModelName = null;
+    lastGeneratedSbWords = null, lastGeneratedModelName = null,
+    undoStack = [], redoStack = [], dragStartSnapshot = null, inspectorDirtyPushed = false;
 
 document.addEventListener("DOMContentLoaded", () => {
   setupInspectorListeners();
@@ -225,8 +246,100 @@ document.addEventListener("DOMContentLoaded", () => {
     const menu = document.getElementById('radial_menu');
     if (menu.style.display === 'block' && !menu.contains(e.target)) hideRadialMenu();
   });
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+      e.preventDefault();
+      undoEdit();
+    } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+      e.preventDefault();
+      redoEdit();
+    }
+  });
   refreshSentenceList();
 });
+
+function captureSnapshot(excludeId) {
+  if (!cy) return [];
+  return cy.elements()
+    .filter(el => !excludeId || el.id() !== excludeId)
+    .map(el => {
+      const item = { group: el.group(), data: Object.assign({}, el.data()) };
+      if (el.isNode()) {
+        const pos = el.position();
+        item.position = { x: pos.x, y: pos.y };
+      }
+      return item;
+    });
+}
+
+function pushUndo(snapshot) {
+  if (!snapshot) return;
+  undoStack.push(snapshot);
+  if (undoStack.length > 50) undoStack.shift();
+  redoStack = [];
+  updateUndoButtons();
+}
+
+function clearHistory() {
+  undoStack = [];
+  redoStack = [];
+  inspectorDirtyPushed = false;
+  updateUndoButtons();
+}
+
+function updateUndoButtons() {
+  const u = document.getElementById('btn_undo');
+  const r = document.getElementById('btn_redo');
+  if (u) u.disabled = undoStack.length === 0;
+  if (r) r.disabled = redoStack.length === 0;
+}
+
+async function applySnapshot(snapshot) {
+  if (!currentSentenceId) return null;
+  const res = await fetch(`/api/sentences/${currentSentenceId}/elements`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ elements: snapshot })
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+  activeElement = null;
+  document.getElementById('inspector_empty').style.display = 'block';
+  document.getElementById('inspector_form').style.display = 'none';
+  renderGraph(data.elements);
+  _syncSbWordsBox(data.raw_sb_words);
+  return data;
+}
+
+async function undoEdit() {
+  if (!currentSentenceId || undoStack.length === 0) return;
+  const current = captureSnapshot();
+  const prev = undoStack.pop();
+  redoStack.push(current);
+  updateUndoButtons();
+  try {
+    await applySnapshot(prev);
+    setStatus('Undid last change.', 'success');
+  } catch (e) {
+    setStatus('Undo error: ' + e.message, 'error');
+  }
+}
+
+async function redoEdit() {
+  if (!currentSentenceId || redoStack.length === 0) return;
+  const current = captureSnapshot();
+  const next = redoStack.pop();
+  undoStack.push(current);
+  updateUndoButtons();
+  try {
+    await applySnapshot(next);
+    setStatus('Redid change.', 'success');
+  } catch (e) {
+    setStatus('Redo error: ' + e.message, 'error');
+  }
+}
 
 function setStatus(msg, cls) {
   const el = document.getElementById('status_line');
@@ -238,6 +351,7 @@ function loadExample(key) {
   document.getElementById('json_input').value = EXAMPLES[key].sb_words;
   lastGeneratedSbWords = null; lastGeneratedModelName = null;
   document.getElementById('model_output_wrap').style.display = 'none';
+  document.getElementById('model_meta_wrap').style.display = 'none';
 }
 
 async function generateSbWords() {
@@ -263,6 +377,15 @@ async function generateSbWords() {
     document.getElementById('json_input').value = data.sb_words;
     lastGeneratedSbWords = data.sb_words;
     lastGeneratedModelName = data.model_name || 'gemini';
+    const metaWrap = document.getElementById('model_meta_wrap');
+    if (data.traditional_view || data.sb_sentence) {
+      metaWrap.innerHTML =
+        (data.traditional_view ? `<div><strong>Traditional View:</strong> ${data.traditional_view}</div>` : '') +
+        (data.sb_sentence ? `<div style="margin-top:4px; word-break:break-all;"><strong>sb_sentence:</strong> ${data.sb_sentence}</div>` : '');
+      metaWrap.style.display = 'block';
+    } else {
+      metaWrap.style.display = 'none';
+    }
     setStatus('Generated — review it below, then click "Parse & Save".', 'success');
   } catch (e) {
     setStatus('Error generating: ' + e.message, 'error');
@@ -278,6 +401,7 @@ function addCustomNode() {
   const role = document.getElementById('custom_node_role').value;
   if (!lbl) { setStatus('Enter a label for the new node.', 'error'); return; }
 
+  pushUndo(captureSnapshot());
   const nid = "node_custom_" + Date.now();
   const yPos = tier === "padartha" ? 240 : 420;
   const xPos = 150 + Math.random() * 400;
@@ -287,14 +411,48 @@ function addCustomNode() {
   persistNewElement(newEl);
   document.getElementById('custom_node_label').value = '';
   refreshEdgeFormSelectors();
-  setStatus('Node "' + lbl + '" created.', 'success');
+  setStatus('Node "' + lbl + '" created (auto-saved).', 'success');
+}
+
+const AFFIX_DISPLAY_OVERRIDES = new Set([
+  'ति', 'तस्', 'अन्ति', 'सि', 'थस्', 'थः', 'थ', 'मि', 'वस्', 'वः', 'मस्', 'मः',
+  'ते', 'आते', 'अन्ते', 'से', 'आथे', 'ध्वे', 'ए', 'वहे', 'महे',
+  'स्यति', 'स्यतः', 'स्यन्ति', 'स्यावस्', 'स्यावः', 'स्यते',
+  'सु', 'औ', 'जस्', 'अम्', 'शस्', 'टा', 'आ', 'भ्याम्', 'भिस्',
+  'ङे', 'ङसि', 'ङस्', 'ओस्', 'आम्', 'ङि', 'सुप्', 'एन', 'एण', 'ऐः', 'त्'
+]);
+
+function formatNodeDisplay(n) {
+  const tier = n.data('tier');
+  const label = (n.data('label') || '').trim();
+  const prakriti = (n.data('prakriti') || '').trim();
+  const roleRaw = (n.data('role') || '').replace(/^[() ]+|[() ]+$/g, '');
+  if (tier === 'pada') {
+    const voice = n.data('voice');
+    return voice ? `${label}\n[${voice}]` : label;
+  }
+  if (tier === 'padartha') {
+    if (roleRaw === 'त्यर्थ') return label;
+    if (roleRaw.includes('व्यापार') || roleRaw.includes('फल')) {
+      return label && label !== roleRaw ? `${label}\n(${roleRaw})` : roleRaw;
+    }
+    if (!roleRaw || label === roleRaw) return label || roleRaw;
+    if (AFFIX_DISPLAY_OVERRIDES.has(label) || (prakriti && label === prakriti)) {
+      return roleRaw;
+    }
+    return label ? `${label}\n(${roleRaw})` : roleRaw;
+  }
+  return label;
 }
 
 function refreshEdgeFormSelectors() {
   const srcSel = document.getElementById('new_edge_source');
   const tgtSel = document.getElementById('new_edge_target');
   if (!cy) { srcSel.innerHTML = ''; tgtSel.innerHTML = ''; return; }
-  const opts = cy.nodes().map(n => `<option value="${n.id()}">${n.data('label')} [${n.data('tier')}]</option>`).join('');
+  const opts = cy.nodes().map(n => {
+    const display = formatNodeDisplay(n).replace(/\n/g, ' ');
+    return `<option value="${n.id()}">${display} [${n.data('tier')}]</option>`;
+  }).join('');
   srcSel.innerHTML = opts;
   tgtSel.innerHTML = opts;
 }
@@ -307,12 +465,13 @@ function addCustomEdge() {
   if (!source || !target) { setStatus('Pick both a source and a target node.', 'error'); return; }
   if (source === target) { setStatus('Source and target must be different nodes.', 'error'); return; }
 
+  pushUndo(captureSnapshot());
   const preset = RELATION_PRESETS.find(p => p.rel === relation);
   const eid = "edge_manual_" + Date.now();
   const newEl = { group: "edges", data: { id: eid, source, target, type: (preset ? preset.type : "maroon"), relation } };
   cy.add(newEl);
   persistNewElement(newEl);
-  setStatus('Edge created: ' + relation, 'success');
+  setStatus('Edge created: ' + relation + ' (auto-saved).', 'success');
 }
 
 async function refreshSentenceList() {
@@ -335,6 +494,7 @@ async function deleteSentenceCard(id, ev) {
   await fetch(`/api/sentences/${id}`, { method: 'DELETE' });
   if (currentSentenceId === id) {
     currentSentenceId = null;
+    clearHistory();
     if (cy) { cy.destroy(); cy = null; }
     refreshEdgeFormSelectors();
     document.getElementById('inspector_empty').style.display = 'block';
@@ -359,20 +519,22 @@ async function parseAndSave() {
     const payload = await res.json();
     if (payload.error) throw new Error(payload.error);
     currentSentenceId = payload.id;
+    clearHistory();
     renderGraph(payload.elements);
     _showModelOutput(lastGeneratedSbWords);
     lastGeneratedSbWords = null; lastGeneratedModelName = null;
     refreshSentenceList();
-    setStatus('Sentence parsed and saved.', 'success');
+    setStatus('Sentence parsed and saved to database.', 'success');
   } catch (e) { setStatus('Error: ' + e.message, 'error'); }
 }
 
-async function loadSentence(id) {
+async function loadSentence(id, preserveHistory) {
   try {
     const res = await fetch(`/api/sentences/${id}/elements`);
     const payload = await res.json();
     if (payload.error) throw new Error(payload.error);
     currentSentenceId = id;
+    if (!preserveHistory) clearHistory();
     renderGraph(payload.elements);
     _syncSbWordsBox(payload.raw_sb_words);
     _showModelOutput(payload.model_raw_sb_words);
@@ -414,7 +576,7 @@ async function toggleVerified() {
     const data = await res.json();
     if (next && data.raw_sb_words) {
       document.getElementById('json_input').value = data.raw_sb_words;
-      setStatus('Marked verified — sb_words regenerated from the current graph and saved to the database.', 'success');
+      setStatus('Marked verified — sb_words regenerated from the current graph and saved.', 'success');
     } else {
       setStatus(next ? 'Marked verified.' : 'Unmarked verified.', 'success');
     }
@@ -434,7 +596,7 @@ function persistNewElement(el) {
   if (!currentSentenceId) return;
   fetch(`/api/sentences/${currentSentenceId}/elements`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({element: el}) })
     .then(r => r.json()).then(d => {
-      if (d.error) { setStatus('Error: ' + d.error, 'error'); loadSentence(currentSentenceId); return; }
+      if (d.error) { setStatus('Error: ' + d.error, 'error'); loadSentence(currentSentenceId, true); return; }
       _syncSbWordsBox(d.raw_sb_words);
     }).catch(() => {});
 }
@@ -443,18 +605,62 @@ function persistPatch(elementId, patch) {
   if (!currentSentenceId) return;
   fetch(`/api/sentences/${currentSentenceId}/elements/${elementId}`, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(patch) })
     .then(r => r.json()).then(d => {
-      if (d.error) { setStatus('Error: ' + d.error, 'error'); loadSentence(currentSentenceId); return; }
+      if (d.error) { setStatus('Error: ' + d.error, 'error'); loadSentence(currentSentenceId, true); return; }
       _syncSbWordsBox(d.raw_sb_words);
     }).catch(() => {});
 }
 
+function _ensureInspectorUndoSnapshot() {
+  if (!inspectorDirtyPushed) {
+    pushUndo(captureSnapshot());
+    inspectorDirtyPushed = true;
+  }
+}
+
 function setupInspectorListeners() {
-  document.getElementById('ins_label').addEventListener('input', (e) => { if (activeElement) { activeElement.data('label', e.target.value); persistPatch(activeElement.id(), {data: {label: e.target.value}}); refreshEdgeFormSelectors(); } });
-  document.getElementById('ins_role').addEventListener('change', (e) => { if (activeElement) { activeElement.data('role', e.target.value); persistPatch(activeElement.id(), {data: {role: e.target.value}}); } });
-  document.getElementById('ins_rel').addEventListener('input', (e) => { if (activeElement) { activeElement.data('relation', e.target.value); persistPatch(activeElement.id(), {data: {relation: e.target.value}}); } });
+  ['ins_label', 'ins_prakriti', 'ins_role', 'ins_rel'].forEach(id => {
+    document.getElementById(id).addEventListener('focus', () => { inspectorDirtyPushed = false; });
+  });
+  document.getElementById('ins_label').addEventListener('input', (e) => {
+    if (activeElement) {
+      _ensureInspectorUndoSnapshot();
+      const prevLabel = activeElement.data('label');
+      const dataPatch = { label: e.target.value };
+      if (activeElement.data('tier') === 'padartha' && !activeElement.data('prakriti') && AFFIX_DISPLAY_OVERRIDES.has(prevLabel)) {
+        activeElement.data('prakriti', prevLabel);
+        dataPatch.prakriti = prevLabel;
+      }
+      activeElement.data('label', e.target.value);
+      persistPatch(activeElement.id(), { data: dataPatch });
+      refreshEdgeFormSelectors();
+    }
+  });
+  document.getElementById('ins_prakriti').addEventListener('input', (e) => {
+    if (activeElement) {
+      _ensureInspectorUndoSnapshot();
+      activeElement.data('prakriti', e.target.value);
+      persistPatch(activeElement.id(), {data: {prakriti: e.target.value}});
+    }
+  });
+  document.getElementById('ins_role').addEventListener('change', (e) => {
+    if (activeElement) {
+      _ensureInspectorUndoSnapshot();
+      activeElement.data('role', e.target.value);
+      persistPatch(activeElement.id(), {data: {role: e.target.value}});
+      refreshEdgeFormSelectors();
+    }
+  });
+  document.getElementById('ins_rel').addEventListener('input', (e) => {
+    if (activeElement) {
+      _ensureInspectorUndoSnapshot();
+      activeElement.data('relation', e.target.value);
+      persistPatch(activeElement.id(), {data: {relation: e.target.value}});
+    }
+  });
 }
 
 function showInspector(elem) {
+  inspectorDirtyPushed = false;
   document.getElementById('inspector_empty').style.display = 'none';
   document.getElementById('inspector_form').style.display = 'block';
   const isNode = elem.isNode();
@@ -464,7 +670,16 @@ function showInspector(elem) {
     document.getElementById('node_fields').style.display = 'block';
     document.getElementById('edge_fields').style.display = 'none';
     document.getElementById('ins_label').value = elem.data('label') || '';
-    document.getElementById('ins_role').value = elem.data('role') || '(त्यर्थ)';
+    document.getElementById('ins_prakriti').value = elem.data('prakriti') || elem.data('label') || '';
+    const roleVal = elem.data('role') || '(त्यर्थ)';
+    const roleSel = document.getElementById('ins_role');
+    if (!Array.from(roleSel.options).some(o => o.value === roleVal)) {
+      const opt = document.createElement('option');
+      opt.value = roleVal;
+      opt.textContent = roleVal.replace(/[()]/g, '');
+      roleSel.appendChild(opt);
+    }
+    roleSel.value = roleVal;
   } else {
     document.getElementById('node_fields').style.display = 'none';
     document.getElementById('edge_fields').style.display = 'block';
@@ -474,6 +689,7 @@ function showInspector(elem) {
 
 async function deleteSelectedElement() {
   if (!activeElement || !currentSentenceId) return;
+  pushUndo(captureSnapshot());
   const id = activeElement.id();
   try {
     const res = await fetch(`/api/sentences/${currentSentenceId}/elements/${id}`, { method: 'DELETE' });
@@ -485,13 +701,41 @@ async function deleteSelectedElement() {
     document.getElementById('inspector_form').style.display = 'none';
     refreshEdgeFormSelectors();
     _syncSbWordsBox(data.raw_sb_words);
-    setStatus('Deleted.', 'success');
+    setStatus('Deleted (auto-saved). Use Undo to revert.', 'success');
   } catch (e) { setStatus('Error: ' + e.message, 'error'); }
 }
 
-function exportDatasetItem() {
+async function exportDatasetItem() {
   if (!currentSentenceId) { setStatus('Load a sentence first.', 'error'); return; }
-  window.location = `/api/sentences/${currentSentenceId}/export`;
+  try {
+    const res = await fetch(`/api/sentences/${currentSentenceId}/export`);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sentence_${currentSentenceId}_shabdabodha.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setStatus(`Exported sentence #${currentSentenceId} graph JSON.`, 'success');
+  } catch (e) {
+    setStatus('Export error: ' + e.message, 'error');
+  }
+}
+
+function exportGraphPng() {
+  if (!currentSentenceId || !cy) { setStatus('Load a sentence first.', 'error'); return; }
+  const dataUrl = cy.png({ full: true, bg: '#FAFAFA', scale: 2 });
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = `sentence_${currentSentenceId}_graph.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setStatus(`Exported sentence #${currentSentenceId} graph PNG.`, 'success');
 }
 
 function renderGraph(elements) {
@@ -504,7 +748,7 @@ function renderGraph(elements) {
     container: document.getElementById('cy'),
     elements: safeElements,
     style: [
-      { selector: 'node', style: { 'label': 'data(label)', 'text-valign': 'center', 'text-halign': 'center', 'font-size': '12px', 'background-color': '#D5E8D4', 'border-width': 1.5, 'border-color': '#82B366', 'width': 90, 'height': 40, 'shape': 'round-rectangle', 'font-family': 'Noto Sans Devanagari' }},
+      { selector: 'node', style: { 'label': (ele) => formatNodeDisplay(ele), 'text-valign': 'center', 'text-halign': 'center', 'text-wrap': 'wrap', 'text-max-width': '108px', 'font-size': '11px', 'background-color': '#D5E8D4', 'border-width': 1.5, 'border-color': '#82B366', 'width': 116, 'height': 46, 'shape': 'round-rectangle', 'font-family': 'Noto Sans Devanagari' }},
       { selector: 'node[tier="pada"]', style: { 'background-color': '#D6E4F0', 'border-color': '#5B9BD5', 'font-weight': 'bold' }},
       { selector: 'node[tier="vakyartha"]', style: { 'background-color': '#FFD7D7', 'border-color': '#C0504D', 'shape': 'ellipse' }},
       { selector: 'edge', style: { 'width': 2, 'line-color': '#7F8C8D', 'target-arrow-color': '#7F8C8D', 'target-arrow-shape': 'triangle', 'curve-style': 'bezier', 'control-point-step-size': 40 }},
@@ -513,12 +757,15 @@ function renderGraph(elements) {
     layout: { name: 'preset' }
   });
 
+  cy.fit(undefined, 36);
+
   cy.on('tap', (evt) => {
     if (evt.target === cy) return;
     if (relinkMode && relinkPendingEdgeId && evt.target.isNode()) {
+      pushUndo(captureSnapshot());
       persistPatch(relinkPendingEdgeId, { data: { target: evt.target.id() } });
       relinkPendingEdgeId = null;
-      loadSentence(currentSentenceId);
+      loadSentence(currentSentenceId, true);
       return;
     }
     if (relinkMode && evt.target.isEdge()) { relinkPendingEdgeId = evt.target.id(); setStatus("Now click the new target node."); return; }
@@ -526,7 +773,17 @@ function renderGraph(elements) {
     showInspector(activeElement);
   });
 
-  cy.on('dragfree', 'node', (evt) => { persistPatch(evt.target.id(), {position: evt.target.position()}); });
+  cy.on('grab', 'node', () => {
+    dragStartSnapshot = captureSnapshot();
+  });
+
+  cy.on('dragfree', 'node', (evt) => {
+    if (dragStartSnapshot) {
+      pushUndo(dragStartSnapshot);
+      dragStartSnapshot = null;
+    }
+    persistPatch(evt.target.id(), {position: evt.target.position()});
+  });
 
   cy.on('cxttap', 'edge', (evt) => {
     radialTargetEdgeId = evt.target.id();
@@ -540,6 +797,7 @@ function renderGraph(elements) {
   eh.disable();
 
   cy.on('ehcomplete', (event, src, tgt, addedEdge) => {
+    pushUndo(captureSnapshot(addedEdge.id()));
     persistNewElement({ group: "edges", data: addedEdge.data() });
     refreshEdgeFormSelectors();
   });
@@ -576,9 +834,10 @@ function showRadialMenu(x, y) {
     btn.style.left = (80 * Math.cos(2 * Math.PI * i / RELATION_PRESETS.length)) + 'px';
     btn.style.top = (80 * Math.sin(2 * Math.PI * i / RELATION_PRESETS.length)) + 'px';
     btn.onclick = () => {
+      pushUndo(captureSnapshot());
       persistPatch(radialTargetEdgeId, { data: { relation: p.rel, type: p.type } });
       hideRadialMenu();
-      loadSentence(currentSentenceId);
+      loadSentence(currentSentenceId, true);
     };
     menu.appendChild(btn);
   });

@@ -185,6 +185,11 @@ export function upsertElement(sentenceId: number, element: CyElement): void {
   bulkInsertElements(sentenceId, [element]);
 }
 
+export function replaceElements(sentenceId: number, elements: CyElement[]): void {
+  elementsStore.set(sentenceId, []);
+  bulkInsertElements(sentenceId, elements);
+}
+
 export function getElements(sentenceId: number): CyElement[] {
   const list = elementsStore.get(sentenceId) ?? [];
   return list.map(cloneElement);
