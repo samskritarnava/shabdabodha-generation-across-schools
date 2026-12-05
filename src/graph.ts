@@ -21,6 +21,7 @@ const NOUN_KARAKA_ROLES = new Set([
 
 const INSTRUMENTAL_AFFIXES = new Set(["टा", "आ", "एन", "एण", "भ्याम्", "भिस्", "ऐः"]);
 const NOMINATIVE_AFFIXES = new Set(["सु", "औ", "जस्", "अः", "म"]);
+const NOMINATIVE_CASE_AFFIXES = new Set(["सु", "औ", "जस्", "सुँ", "स्", "ः"]);
 
 const LAKARA_ROLES = new Set([
   "लट्",
@@ -351,6 +352,8 @@ function applySbSentenceLinks(
     );
     if (candidates.length === 0) return null;
     const preferred =
+      candidates.find((n) => n.prakriti === cleanStem && n.role === "त्यर्थ" && !usedTyarthaNodes.has(n.nodeId)) ||
+      candidates.find((n) => n.prakriti === cleanStem && !usedTyarthaNodes.has(n.nodeId)) ||
       candidates.find((n) => n.role === "त्यर्थ" && !usedTyarthaNodes.has(n.nodeId)) ||
       candidates.find((n) => !usedTyarthaNodes.has(n.nodeId)) ||
       candidates[0];
@@ -422,21 +425,32 @@ function applySbSentenceLinks(
   const bridgeThroughLocalKaraka = (srcId: string, tgtId: string) => {
     const srcMeta = allNodes.find((n) => n.nodeId === srcId);
     const tgtMeta = allNodes.find((n) => n.nodeId === tgtId);
-    if (
-      srcMeta &&
-      tgtMeta &&
-      srcMeta.role === "त्यर्थ" &&
-      tgtMeta.isVerbEntry &&
-      (tgtMeta.role === "कर्तृ" || tgtMeta.role === "कर्म")
-    ) {
+    if (srcMeta && tgtMeta && srcMeta.wIdx !== tgtMeta.wIdx) {
       const sameWord = nodesByWord.get(srcMeta.wIdx) ?? [];
-      const localKaraka = sameWord.find(
-        (n) => n.nodeId !== srcId && n.role === tgtMeta.role
+      const nominativeSuffix = sameWord.find(
+        (n) =>
+          n.nodeId !== srcId &&
+          NOMINATIVE_CASE_AFFIXES.has(n.prakriti) &&
+          n.role === "त्यर्थ"
       );
-      if (localKaraka) {
-        recordEdge(srcId, localKaraka.nodeId, "प्रकारतानिरूपितविशेष्यता-");
-        recordEdge(localKaraka.nodeId, tgtId, "प्रकारतानिरूपितविशेष्यता-");
+      if (nominativeSuffix) {
+        recordEdge(srcId, nominativeSuffix.nodeId, "प्रकारतानिरूपितविशेष्यता-");
+        recordEdge(nominativeSuffix.nodeId, tgtId, "प्रकारतानिरूपितविशेष्यता-");
         return;
+      }
+      if (
+        srcMeta.role === "त्यर्थ" &&
+        tgtMeta.isVerbEntry &&
+        (tgtMeta.role === "कर्तृ" || tgtMeta.role === "कर्म")
+      ) {
+        const localKaraka = sameWord.find(
+          (n) => n.nodeId !== srcId && n.role === tgtMeta.role
+        );
+        if (localKaraka) {
+          recordEdge(srcId, localKaraka.nodeId, "प्रकारतानिरूपितविशेष्यता-");
+          recordEdge(localKaraka.nodeId, tgtId, "प्रकारतानिरूपितविशेष्यता-");
+          return;
+        }
       }
     }
     recordEdge(srcId, tgtId, "प्रकारतानिरूपितविशेष्यता-");
@@ -583,7 +597,25 @@ export function buildCytoscapeElements(
     const sentenceWord =
       sentenceWords.length === parsedEntries.length ? sentenceWords[wIdx] : "";
 
-    const workingTokens: ParsedToken[] = [...tokens];
+    const workingTokens: ParsedToken[] = tokens.map((t) => ({ ...t }));
+
+    // In nominative cases (सु/औ/जस्), the suffix does not denote कर्तृ;
+    // keep the stem meaning (e.g. पितृ) for both root and suffix meaning.
+    if (!isVerbEntry) {
+      const stemToken =
+        workingTokens.find((t) => t.role === "त्यर्थ" && !NOMINATIVE_CASE_AFFIXES.has(t.prakriti)) ||
+        workingTokens.find((t) => !NOMINATIVE_CASE_AFFIXES.has(t.prakriti));
+      const stemMeaning = stemToken?.displayLabel || stemToken?.prakriti || "";
+      if (stemMeaning) {
+        for (const tok of workingTokens) {
+          if (NOMINATIVE_CASE_AFFIXES.has(tok.prakriti) && tok.role === "कर्तृ") {
+            tok.role = "त्यर्थ";
+            tok.displayLabel = stemMeaning;
+          }
+        }
+      }
+    }
+
     if (isVerbEntry && !hasExplicitVoiceToken) {
       const voiceRole = detectVoiceForVerbEntry(parsedEntries, tokens, sentenceWord);
       const inflectionSample = tokens.find((t) => isVerbInflectionRole(t.role));
@@ -739,9 +771,9 @@ export function buildCytoscapeElements(
     addAutoEdge(vyaparaNodeId, vRootId, "मुख्य-विशेष्य");
 
     for (const n of allNodeMetas) {
-      if (n.role === "त्यर्थ") {
+      if (n.role === "त्यर्थ" && !NOMINATIVE_CASE_AFFIXES.has(n.prakriti)) {
         const sameWord = allNodeMetas.filter(
-          (m) => m.wIdx === n.wIdx && m.nodeId !== n.nodeId && m.role !== "त्यर्थ"
+          (m) => m.wIdx === n.wIdx && m.nodeId !== n.nodeId
         );
         if (sameWord.length > 0) {
           addAutoEdge(n.nodeId, sameWord[0].nodeId, "प्रकारतानिरूपितविशेष्यता-");
@@ -751,6 +783,11 @@ export function buildCytoscapeElements(
 
     for (const [kid] of nounKarakas) {
       addAutoEdge(kid, vyaparaNodeId, "प्रकारतानिरूपितविशेष्यता-");
+    }
+    for (const n of allNodeMetas) {
+      if (!n.isVerbEntry && NOMINATIVE_CASE_AFFIXES.has(n.prakriti) && n.role === "त्यर्थ" && verbVoiceNodeId) {
+        addAutoEdge(n.nodeId, verbVoiceNodeId, "प्रकारतानिरूपितविशेष्यता-");
+      }
     }
     for (const sid of verbSuffixes) {
       const meta = allNodeMetas.find((n) => n.nodeId === sid);
