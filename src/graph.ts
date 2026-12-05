@@ -774,6 +774,7 @@ export function buildCytoscapeElements(
           target: nodeId,
           type: "gray",
           relation: "segment",
+          constituent: tok.prakriti || tok.displayLabel,
         },
       });
 

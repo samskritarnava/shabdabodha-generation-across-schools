@@ -466,6 +466,17 @@ function formatNodeDisplay(n) {
   return label;
 }
 
+function formatSegmentLabel(edge) {
+  const src = edge.source();
+  const tgt = edge.target();
+  const tokenNode = src && src.data('tier') === 'pada' ? tgt : (tgt && tgt.data('tier') === 'pada' ? src : null);
+  if (tokenNode && tokenNode.length) {
+    const constituent = (tokenNode.data('prakriti') || tokenNode.data('label') || '').trim();
+    if (constituent) return constituent;
+  }
+  return (edge.data('constituent') || '').trim();
+}
+
 function refreshEdgeFormSelectors() {
   const srcSel = document.getElementById('new_edge_source');
   const tgtSel = document.getElementById('new_edge_target');
@@ -655,6 +666,7 @@ function setupInspectorListeners() {
         dataPatch.prakriti = prevLabel;
       }
       activeElement.data('label', e.target.value);
+      if (cy) cy.style().update();
       persistPatch(activeElement.id(), { data: dataPatch });
       refreshEdgeFormSelectors();
     }
@@ -663,6 +675,7 @@ function setupInspectorListeners() {
     if (activeElement) {
       _ensureInspectorUndoSnapshot();
       activeElement.data('prakriti', e.target.value);
+      if (cy) cy.style().update();
       persistPatch(activeElement.id(), {data: {prakriti: e.target.value}});
     }
   });
@@ -776,6 +789,7 @@ function renderGraph(elements) {
       { selector: 'node[tier="pada"]', style: { 'background-color': '#D6E4F0', 'border-color': '#5B9BD5', 'font-weight': 'bold' }},
       { selector: 'node[tier="vakyartha"]', style: { 'background-color': '#FFD7D7', 'border-color': '#C0504D', 'shape': 'ellipse' }},
       { selector: 'edge', style: { 'width': 2, 'line-color': '#7F8C8D', 'target-arrow-color': '#7F8C8D', 'target-arrow-shape': 'triangle', 'curve-style': 'bezier', 'control-point-step-size': 40 }},
+      { selector: 'edge[relation="segment"]', style: { 'label': (ele) => formatSegmentLabel(ele), 'font-size': '10px', 'font-weight': '600', 'color': '#2C3E50', 'text-background-opacity': 1, 'text-background-color': '#FAFAFA', 'text-background-padding': '2px', 'text-background-shape': 'roundrectangle', 'font-family': 'Noto Sans Devanagari' }},
       { selector: 'edge[type="maroon"]', style: { 'line-color': '#A0003B', 'target-arrow-color': '#A0003B', 'label': 'data(relation)', 'font-size': '9px', 'text-background-opacity': 1, 'text-background-color': '#ffffff', 'font-family': 'Noto Sans Devanagari' }}
     ],
     layout: { name: 'preset' }
