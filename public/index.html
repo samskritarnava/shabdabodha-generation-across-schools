@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Sanskrit Shabdabodha Expert Curation Workbench</title>
+<meta name="description" content="An interactive computational platform to parse, model, visualize, curate, and serialize Sanskrit semantic representations (Shabdabodha) on a 3-tier Cytoscape.js canvas."/>
+<meta property="og:title" content="Sanskrit Shabdabodha Expert Curation Workbench"/>
+<meta property="og:description" content="An interactive computational platform to parse, model, visualize, curate, and serialize Sanskrit semantic representations (Shabdabodha) on a 3-tier Cytoscape.js canvas."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.26.0/cytoscape.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-edgehandles@4.0.1/cytoscape-edgehandles.min.js"></script>
+<script>
+  if (typeof cytoscape === 'undefined') {
+    console.error('cytoscape.js failed to load.');
+  } else if (typeof cytoscape.prototype.edgehandles !== 'function' && typeof window.cytoscapeEdgehandles === 'function') {
+    cytoscape.use(window.cytoscapeEdgehandles);
+  }
+</script>
+
+<style>
+  :root {
+    --bg:      #F4F6F9;
+    --surface: #FFFFFF;
+    --border:  #DCE2EE;
+    --accent:  #1A56C6;
+    --maroon:  #A0003B;
+    --gray:    #7F8C8D;
+    --text:    #1C2434;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  header .title-area h1 { font-size: 18px; font-weight: 600; font-family: 'Noto Sans Devanagari', sans-serif; color: var(--accent); }
+  header .title-area p { font-size: 12px; color: var(--gray); }
+  header .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .workspace { flex: 1; display: grid; grid-template-columns: 330px 1fr 330px; overflow: hidden; }
+  .panel { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; padding: 18px; }
+  .panel-right { border-right: none; border-left: 1px solid var(--border); }
+  .canvas-container { position: relative; background: #FAFAFA; height: 100%; width: 100%; }
+  #cy { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; }
+  .tier-bg-label { position: absolute; left: 15px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; pointer-events: none; z-index: 0; color: rgba(0,0,0,0.35); }
+  h2 { font-size: 12px; text-transform: uppercase; color: var(--gray); margin-bottom: 10px; letter-spacing: 0.04em; }
+  h2.spaced { margin-top: 22px; }
+  label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+  textarea, input, select { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 13px; margin-bottom: 12px; font-family: inherit; }
+  textarea { height: 110px; resize: vertical; font-family: monospace; font-size: 11px; }
+  .btn { background: var(--accent); color: white; border: none; padding: 9px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; font-size: 13px; transition: background 0.15s; }
+  .btn:hover { background: #1344A3; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-block { width: 100%; margin-bottom: 10px; }
+  .btn-danger { background: #C0392B; }
+  .btn-danger:hover { background: #962D22; }
+  .btn-sec { background: #E4E9F2; color: var(--text); }
+  .btn-sec:hover { background: #D3D9E5; }
+  .btn-green { background: #2E7D32; }
+  .btn-green:hover { background: #235F27; }
+  .btn.active { outline: 2px solid #ffffff88; box-shadow: 0 0 0 2px var(--accent); }
+  .example-card { background: #F0F4FC; border: 1px solid #D2E0F9; border-radius: 6px; padding: 9px 10px; margin-bottom: 8px; cursor: pointer; font-size: 13px; font-family: 'Noto Sans Devanagari', sans-serif; color: var(--accent); }
+  .example-card:hover { background: #E2ECFC; }
+  .sentence-card { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 13px; cursor: pointer; }
+  .sentence-card:hover { border-color: var(--accent); }
+  .sentence-card.active { border-color: var(--accent); background: #EEF3FF; }
+  .sentence-card .txt { font-family: 'Noto Sans Devanagari', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .sentence-card .badge { font-size: 11px; color: var(--gray); flex-shrink: 0; }
+  .sentence-card .badge.verified { color: #2E7D32; }
+  .sentence-card .del { color: #C62828; cursor: pointer; flex-shrink: 0; }
+  .kv-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px dashed var(--border); }
+  .kv-row span:first-child { color: var(--gray); }
+  .hint { font-size: 11px; color: var(--gray); background: #F0F4FF; border: 1px solid #D2E0F9; border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; }
+  .mode-badge { position: absolute; top: 15px; right: 15px; z-index: 10; background: rgba(0,0,0,0.8); color: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; pointer-events: none; }
+  #status_line { font-size: 12px; color: var(--gray); margin-top: 10px; min-height: 16px; }
+  #status_line.error { color: #C62828; }
+  #status_line.success { color: #2E7D32; }
+  #radial_menu { display: none; position: fixed; width: 0; height: 0; z-index: 2000; }
+  .radial-btn { position: absolute; width: 84px; height: 30px; margin-left: -42px; margin-top: -15px; border-radius: 15px; border: 1px solid var(--maroon); background: white; color: var(--maroon); font-size: 11px; font-family: 'Noto Sans Devanagari', sans-serif; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .radial-btn:hover { background: var(--maroon); color: white; transform: scale(1.08); }
+  .radial-center { position: absolute; width: 10px; height: 10px; margin-left: -5px; margin-top: -5px; border-radius: 50%; background: var(--maroon); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-area">
+    <h1>संस्कृत — Shabdabodha Expert Curation Workbench</h1>
+    <p>Drag node → node to add a relation, drag an edge's arrow to re-target it, right-click an edge to relabel it instantly.</p>
+  </div>
+  <div class="actions">
+    <button class="btn btn-sec" id="btn_draw" onclick="toggleConnectMode()">Draw Edge Mode</button>
+    <button class="btn btn-sec" id="btn_relink" onclick="toggleRelinkMode()">Relink Edge Mode</button>
+    <button class="btn btn-green" onclick="syncSbWords()">🔄 Sync sb_words from Graph</button>
+    <button class="btn btn-sec" id="btn_verify" onclick="toggleVerified()">Mark Verified ✓</button>
+    <button class="btn" onclick="exportDatasetItem()">Export Verified Data</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <div class="panel">
+    <h2>Add New Sentence</h2>
+    <label>Sentence Label</label>
+    <input type="text" id="sentence_input" placeholder="e.g. रामः वनम् गच्छति।"/>
+    <button class="btn btn-sec btn-block" onclick="generateSbWords()">
+      <span id="gen_spinner" style="display:none;">⏳</span> ✨ Generate sb_words from sentence
+    </button>
+    <label>sb_words Model Output</label>
+    <textarea id="json_input" placeholder="(प्रकृ-...)(प्रनि-...)..."></textarea>
+    <button class="btn btn-block" onclick="parseAndSave()">Parse &amp; Save to Database</button>
+
+    <div id="model_output_wrap" style="display:none;">
+      <label>Original Model Output <span style="color:var(--gray); font-weight:400;">(immutable reference — never overwritten by edits)</span></label>
+      <textarea id="model_output_box" readonly style="background:#F0F0F0; color:var(--gray);"></textarea>
+    </div>
+
+    <div class="example-card" onclick="loadExample('rama')">रामः वनम् गच्छति। <span style="color:var(--gray)">(preset)</span></div>
+    <div class="example-card" onclick="loadExample('krishna')">कृष्णः गोकुलात् आगच्छति। <span style="color:var(--gray)">(preset)</span></div>
+    <div class="example-card" onclick="loadExample('devadatta')">देवदत्तः वैयाकरणेषु श्रेष्ठः वर्तते। <span style="color:var(--gray)">(preset)</span></div>
+
+    <h2 class="spaced">Saved Sentences (Database)</h2>
+    <div id="sentence_list"></div>
+    <div id="status_line"></div>
+  </div>
+
+  <div class="canvas-container">
+    <div class="mode-badge" id="mode_badge">Mode: View &amp; Move Nodes</div>
+    <div class="tier-bg-label" style="top: 12%;">Step 1 — Pada Level (Words)</div>
+    <div class="tier-bg-label" style="top: 45%;">Step 2 — Padārtha Level (Denoted Meanings)</div>
+    <div class="tier-bg-label" style="top: 80%;">Step 3 — Vākya-ārtha Integration</div>
+    <div id="cy"></div>
+    <div id="radial_menu"></div>
+  </div>
+
+  <div class="panel panel-right">
+    <h2>Add New Node</h2>
+    <label>Node Text / Label</label>
+    <input type="text" id="custom_node_label" placeholder="e.g. राम"/>
+    <label>Grammatical Layer Tier</label>
+    <select id="custom_node_tier">
+      <option value="padartha">Step 2: Padārtha Layer Node</option>
+      <option value="vakyartha">Step 3: Vākya-ārtha Layer Node</option>
+    </select>
+    <label>Grammatical Role</label>
+    <select id="custom_node_role">
+      <option value="(त्यर्थ)">त्यर्थ (Base Meaning)</option>
+      <option value="(कर्तृ)">कर्तृ (Agent)</option>
+      <option value="(कर्म)">कर्म (Object)</option>
+      <option value="(करण)">करण (Instrument)</option>
+      <option value="(सम्प्रदान)">सम्प्रदान (Recipient)</option>
+      <option value="(अपादान)">अपादान (Ablative)</option>
+      <option value="(अधिकरण)">अधिकरण (Locative)</option>
+      <option value="(व्यापार)">व्यापार (Action/Activity)</option>
+      <option value="(विशेषण)">विशेषण (Modifier)</option>
+      <option value="(प्रथमपुरुष)">प्रथमपुरुष (3rd Person)</option>
+      <option value="(वर्तमानकाल)">वर्तमानकाल (Present Tense)</option>
+      <option value="(एकवचन)">एकवचन (Singular)</option>
+    </select>
+    <button class="btn btn-block btn-green" onclick="addCustomNode()">+ Create Node</button>
+
+    <h2 class="spaced">Add New Edge</h2>
+    <div class="hint">You can also drag from a node's edge-handle onto another node on the canvas ("Draw Edge Mode"). This form is the precise/no-mouse alternative.</div>
+    <label>Source Node</label>
+    <select id="new_edge_source"></select>
+    <label>Target Node</label>
+    <select id="new_edge_target"></select>
+    <label>Relation Label</label>
+    <select id="new_edge_relation"></select>
+    <button class="btn btn-block btn-green" onclick="addCustomEdge()">+ Create Edge</button>
+
+    <h2 class="spaced">Properties Inspector</h2>
+    <div id="inspector_empty" style="color:var(--gray); font-size:13px; font-style:italic;">Click any node or edge to view/edit its grammatical metadata.</div>
+    <div id="inspector_form" style="display:none;">
+      <div class="kv-row"><span>Element Type</span><span id="ins_type">-</span></div>
+      <div class="kv-row"><span>System ID</span><span id="ins_id">-</span></div>
+      <div id="node_fields" style="display:none;">
+        <label>Display Label</label>
+        <input type="text" id="ins_label"/>
+        <label>Grammatical Role</label>
+        <select id="ins_role">
+          <option value="(त्यर्थ)">त्यर्थ (Base Meaning)</option>
+          <option value="(कर्तृ)">कर्तृ (Agent)</option>
+          <option value="(कर्म)">कर्म (Object)</option>
+          <option value="(करण)">करण (Instrument)</option>
+          <option value="(सम्प्रदान)">सम्प्रदान (Recipient)</option>
+          <option value="(अपादान)">अपादान (Ablative)</option>
+          <option value="(अधिकरण)">अधिकरण (Locative)</option>
+          <option value="(व्यापार)">व्यापार (Action/Activity)</option>
+          <option value="(विशेषण)">विशेषण (Modifier)</option>
+          <option value="(प्रथमपुरुष)">प्रथमपुरुष (3rd Person)</option>
+          <option value="(वर्तमानकाल)">वर्तमानकाल (Present Tense)</option>
+          <option value="(एकवचन)">एकवचन (Singular)</option>
+        </select>
+      </div>
+      <div id="edge_fields" style="display:none;">
+        <label>Relation Type Link</label>
+        <input type="text" id="ins_rel"/>
+      </div>
+      <button class="btn btn-danger btn-block" style="margin-top:16px;" onclick="deleteSelectedElement()">Delete Element</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const EXAMPLES = {
+  rama: { sentence: "रामः वनम् गच्छति।", sb_words: "(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)(प्रकृ-सु_प्रनि-कर्तृ_वि)\n(प्रकृ-वन_प्रनि-त्यर्थ-वन_वि)(प्रकृ-अम्_प्रनि-कर्म_वि)\n(प्रकृ-गम्_प्रनि-व्यापार_वि)(प्रकृ-ति_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ति_प्रनि-वर्तमानकाल_वि)(प्रकृ-ति_प्रनि-एकवचन_वि)" },
+  krishna: { sentence: "कृष्णः गोकुलात् आगच्छति।", sb_words: "(प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)(प्रकृ-सु_प्रनि-कर्तृ_वि)\n(प्रकृ-गोकुल_प्रनि-त्यर्थ-गोकुल_वि)(प्रकृ-ङसि_प्रनि-अपादान_वि)\n(प्रकृ-आगम्_प्रनि-व्यापार_वि)(प्रकृ-ति_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ति_प्रनि-वर्तमानकाल_वि)(प्रकृ-ति_प्रनि-एकवचन_वि)" },
+  devadatta: { sentence: "देवदत्तः वैयाकरणेषु श्रेष्ठः वर्तते।", sb_words: "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-कर्तृ_वि)\n(प्रकृ-वैयाकरण_प्रनि-त्यर्थ-वैयाकरण_वि)(प्रकृ-सुप्_प्रनि-अधिकरण_वि)\n(प्रकृ-श्रेष्ठ_प्रनि-विशेषण_वि)(प्रकृ-सु_प्रनि-कर्तृ_वि)\n(प्रकृ-वृत्_प्रनि-व्यापार_वि)(प्रकृ-ते_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ते_प्रनि-वर्तमानकाल_वि)(प्रकृ-ते_प्रनि-एकवचन_वि)" }
+};
+
+const RELATION_PRESETS = [
+  {rel: "प्रकारतानिरूपितविशेष्यता-", type: "maroon"}, {rel: "विशेषण-विशेष्य", type: "maroon"},
+  {rel: "मुख्य-विशेष्य", type: "maroon"}, {rel: "कर्तृ", type: "maroon"},
+  {rel: "कर्म", type: "maroon"}, {rel: "segment", type: "gray"}
+];
+
+let cy = null, eh = null, activeElement = null, drawMode = false, relinkMode = false,
+    currentSentenceId = null, sentenceCache = [], relinkPendingEdgeId = null, radialTargetEdgeId = null,
+    lastGeneratedSbWords = null, lastGeneratedModelName = null;
+
+document.addEventListener("DOMContentLoaded", () => {
+  setupInspectorListeners();
+  document.getElementById('new_edge_relation').innerHTML =
+    RELATION_PRESETS.map(p => `<option value="${p.rel}">${p.rel}</option>`).join('');
+  document.addEventListener('click', (e) => {
+    const menu = document.getElementById('radial_menu');
+    if (menu.style.display === 'block' && !menu.contains(e.target)) hideRadialMenu();
+  });
+  refreshSentenceList();
+});
+
+function setStatus(msg, cls) {
+  const el = document.getElementById('status_line');
+  el.className = cls || '';
+  el.textContent = msg || '';
+}
+function loadExample(key) {
+  document.getElementById('sentence_input').value = EXAMPLES[key].sentence;
+  document.getElementById('json_input').value = EXAMPLES[key].sb_words;
+  lastGeneratedSbWords = null; lastGeneratedModelName = null;
+  document.getElementById('model_output_wrap').style.display = 'none';
+}
+
+async function generateSbWords() {
+  const sentence = document.getElementById('sentence_input').value.trim();
+  if (!sentence) { setStatus('Type a Sanskrit sentence first.', 'error'); return; }
+
+  const spinner = document.getElementById('gen_spinner');
+  spinner.style.display = 'inline';
+  setStatus('Calling the Gemini model…');
+  try {
+    const res = await fetch('/api/generate_sb_words', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({sentence})
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    document.getElementById('json_input').value = data.sb_words;
+    lastGeneratedSbWords = data.sb_words;
+    lastGeneratedModelName = data.model_name || 'gemini';
+    setStatus('Generated — review it below, then click "Parse & Save".', 'success');
+  } catch (e) {
+    setStatus('Error generating: ' + e.message, 'error');
+  } finally {
+    spinner.style.display = 'none';
+  }
+}
+
+function addCustomNode() {
+  if (!currentSentenceId) { setStatus('Load or save a sentence first.', 'error'); return; }
+  const lbl = document.getElementById('custom_node_label').value.trim();
+  const tier = document.getElementById('custom_node_tier').value;
+  const role = document.getElementById('custom_node_role').value;
+  if (!lbl) { setStatus('Enter a label for the new node.', 'error'); return; }
+
+  const nid = "node_custom_" + Date.now();
+  const yPos = tier === "padartha" ? 240 : 420;
+  const xPos = 150 + Math.random() * 400;
+  const newEl = { group: "nodes", data: { id: nid, label: lbl, tier: tier, role: role }, position: { x: xPos, y: yPos } };
+
+  cy.add(newEl);
+  persistNewElement(newEl);
+  document.getElementById('custom_node_label').value = '';
+  refreshEdgeFormSelectors();
+  setStatus('Node "' + lbl + '" created.', 'success');
+}
+
+function refreshEdgeFormSelectors() {
+  const srcSel = document.getElementById('new_edge_source');
+  const tgtSel = document.getElementById('new_edge_target');
+  if (!cy) { srcSel.innerHTML = ''; tgtSel.innerHTML = ''; return; }
+  const opts = cy.nodes().map(n => `<option value="${n.id()}">${n.data('label')} [${n.data('tier')}]</option>`).join('');
+  srcSel.innerHTML = opts;
+  tgtSel.innerHTML = opts;
+}
+
+function addCustomEdge() {
+  if (!currentSentenceId || !cy) { setStatus('Load or save a sentence first.', 'error'); return; }
+  const source = document.getElementById('new_edge_source').value;
+  const target = document.getElementById('new_edge_target').value;
+  const relation = document.getElementById('new_edge_relation').value;
+  if (!source || !target) { setStatus('Pick both a source and a target node.', 'error'); return; }
+  if (source === target) { setStatus('Source and target must be different nodes.', 'error'); return; }
+
+  const preset = RELATION_PRESETS.find(p => p.rel === relation);
+  const eid = "edge_manual_" + Date.now();
+  const newEl = { group: "edges", data: { id: eid, source, target, type: (preset ? preset.type : "maroon"), relation } };
+  cy.add(newEl);
+  persistNewElement(newEl);
+  setStatus('Edge created: ' + relation, 'success');
+}
+
+async function refreshSentenceList() {
+  const res = await fetch('/api/sentences');
+  sentenceCache = await res.json();
+  const el = document.getElementById('sentence_list');
+  if (!sentenceCache.length) { el.innerHTML = '<div style="font-size:12px;color:var(--gray)">Nothing saved yet.</div>'; return; }
+  el.innerHTML = '';
+  sentenceCache.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'sentence-card' + (s.id === currentSentenceId ? ' active' : '');
+    div.innerHTML = `<span class="txt" onclick="loadSentence(${s.id})">${s.text}</span><span class="badge ${s.verified ? 'verified' : ''}">${s.verified ? '✓' : ''}</span><span class="del" onclick="deleteSentenceCard(${s.id}, event)">✕</span>`;
+    el.appendChild(div);
+  });
+}
+
+async function deleteSentenceCard(id, ev) {
+  ev.stopPropagation();
+  if (!confirm('Delete this sentence and all its graph data?')) return;
+  await fetch(`/api/sentences/${id}`, { method: 'DELETE' });
+  if (currentSentenceId === id) {
+    currentSentenceId = null;
+    if (cy) { cy.destroy(); cy = null; }
+    refreshEdgeFormSelectors();
+    document.getElementById('inspector_empty').style.display = 'block';
+    document.getElementById('inspector_form').style.display = 'none';
+  }
+  refreshSentenceList();
+}
+
+async function parseAndSave() {
+  const sentence = document.getElementById('sentence_input').value.trim();
+  const sbWords = document.getElementById('json_input').value.trim();
+  if (!sbWords) { setStatus('Paste sb_words model output first.', 'error'); return; }
+  try {
+    const res = await fetch('/api/sentences', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        sentence, sb_words: sbWords,
+        model_raw_sb_words: lastGeneratedSbWords,
+        model_name: lastGeneratedModelName,
+      })
+    });
+    const payload = await res.json();
+    if (payload.error) throw new Error(payload.error);
+    currentSentenceId = payload.id;
+    renderGraph(payload.elements);
+    _showModelOutput(lastGeneratedSbWords);
+    lastGeneratedSbWords = null; lastGeneratedModelName = null;
+    refreshSentenceList();
+    setStatus('Sentence parsed and saved.', 'success');
+  } catch (e) { setStatus('Error: ' + e.message, 'error'); }
+}
+
+async function loadSentence(id) {
+  try {
+    const res = await fetch(`/api/sentences/${id}/elements`);
+    const payload = await res.json();
+    if (payload.error) throw new Error(payload.error);
+    currentSentenceId = id;
+    renderGraph(payload.elements);
+    _syncSbWordsBox(payload.raw_sb_words);
+    _showModelOutput(payload.model_raw_sb_words);
+    refreshSentenceList();
+    setStatus('Loaded sentence #' + id + '.', 'success');
+  } catch (e) { setStatus('Error: ' + e.message, 'error'); }
+}
+
+function _showModelOutput(modelRawSbWords) {
+  const wrap = document.getElementById('model_output_wrap');
+  const box = document.getElementById('model_output_box');
+  if (modelRawSbWords) {
+    box.value = modelRawSbWords;
+    wrap.style.display = 'block';
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+async function syncSbWords() {
+  if (!currentSentenceId) { setStatus('Load a sentence first.', 'error'); return; }
+  try {
+    const res = await fetch(`/api/sentences/${currentSentenceId}/sync_sb_words`, { method: 'POST' });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    _syncSbWordsBox(data.raw_sb_words);
+    setStatus('sb_words synced from the current graph.', 'success');
+  } catch (e) {
+    setStatus('Error: ' + e.message, 'error');
+  }
+}
+
+async function toggleVerified() {
+  if (!currentSentenceId) { setStatus('Load a sentence first.', 'error'); return; }
+  const s = sentenceCache.find(x => x.id === currentSentenceId);
+  const next = !(s && s.verified);
+  try {
+    const res = await fetch(`/api/sentences/${currentSentenceId}/verify`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({verified: next}) });
+    const data = await res.json();
+    if (next && data.raw_sb_words) {
+      document.getElementById('json_input').value = data.raw_sb_words;
+      setStatus('Marked verified — sb_words regenerated from the current graph and saved to the database.', 'success');
+    } else {
+      setStatus(next ? 'Marked verified.' : 'Unmarked verified.', 'success');
+    }
+    refreshSentenceList();
+  } catch (e) {
+    setStatus('Error: ' + e.message, 'error');
+  }
+}
+
+function _syncSbWordsBox(raw_sb_words) {
+  if (typeof raw_sb_words === 'string') {
+    document.getElementById('json_input').value = raw_sb_words;
+  }
+}
+
+function persistNewElement(el) {
+  if (!currentSentenceId) return;
+  fetch(`/api/sentences/${currentSentenceId}/elements`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({element: el}) })
+    .then(r => r.json()).then(d => {
+      if (d.error) { setStatus('Error: ' + d.error, 'error'); loadSentence(currentSentenceId); return; }
+      _syncSbWordsBox(d.raw_sb_words);
+    }).catch(() => {});
+}
+
+function persistPatch(elementId, patch) {
+  if (!currentSentenceId) return;
+  fetch(`/api/sentences/${currentSentenceId}/elements/${elementId}`, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(patch) })
+    .then(r => r.json()).then(d => {
+      if (d.error) { setStatus('Error: ' + d.error, 'error'); loadSentence(currentSentenceId); return; }
+      _syncSbWordsBox(d.raw_sb_words);
+    }).catch(() => {});
+}
+
+function setupInspectorListeners() {
+  document.getElementById('ins_label').addEventListener('input', (e) => { if (activeElement) { activeElement.data('label', e.target.value); persistPatch(activeElement.id(), {data: {label: e.target.value}}); refreshEdgeFormSelectors(); } });
+  document.getElementById('ins_role').addEventListener('change', (e) => { if (activeElement) { activeElement.data('role', e.target.value); persistPatch(activeElement.id(), {data: {role: e.target.value}}); } });
+  document.getElementById('ins_rel').addEventListener('input', (e) => { if (activeElement) { activeElement.data('relation', e.target.value); persistPatch(activeElement.id(), {data: {relation: e.target.value}}); } });
+}
+
+function showInspector(elem) {
+  document.getElementById('inspector_empty').style.display = 'none';
+  document.getElementById('inspector_form').style.display = 'block';
+  const isNode = elem.isNode();
+  document.getElementById('ins_type').textContent = isNode ? "Node" : "Edge";
+  document.getElementById('ins_id').textContent = elem.id();
+  if (isNode) {
+    document.getElementById('node_fields').style.display = 'block';
+    document.getElementById('edge_fields').style.display = 'none';
+    document.getElementById('ins_label').value = elem.data('label') || '';
+    document.getElementById('ins_role').value = elem.data('role') || '(त्यर्थ)';
+  } else {
+    document.getElementById('node_fields').style.display = 'none';
+    document.getElementById('edge_fields').style.display = 'block';
+    document.getElementById('ins_rel').value = elem.data('relation') || '';
+  }
+}
+
+async function deleteSelectedElement() {
+  if (!activeElement || !currentSentenceId) return;
+  const id = activeElement.id();
+  try {
+    const res = await fetch(`/api/sentences/${currentSentenceId}/elements/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    (data.removed || [id]).forEach(rid => { const e = cy.getElementById(rid); if (e && e.length) cy.remove(e); });
+    activeElement = null;
+    document.getElementById('inspector_empty').style.display = 'block';
+    document.getElementById('inspector_form').style.display = 'none';
+    refreshEdgeFormSelectors();
+    _syncSbWordsBox(data.raw_sb_words);
+    setStatus('Deleted.', 'success');
+  } catch (e) { setStatus('Error: ' + e.message, 'error'); }
+}
+
+function exportDatasetItem() {
+  if (!currentSentenceId) { setStatus('Load a sentence first.', 'error'); return; }
+  window.location = `/api/sentences/${currentSentenceId}/export`;
+}
+
+function renderGraph(elements) {
+  if (cy) cy.destroy();
+
+  const nodeIds = new Set(elements.filter(e => !e.data.source).map(e => e.data.id));
+  const safeElements = elements.filter(e => !e.data.source || (nodeIds.has(e.data.source) && nodeIds.has(e.data.target)));
+
+  cy = cytoscape({
+    container: document.getElementById('cy'),
+    elements: safeElements,
+    style: [
+      { selector: 'node', style: { 'label': 'data(label)', 'text-valign': 'center', 'text-halign': 'center', 'font-size': '12px', 'background-color': '#D5E8D4', 'border-width': 1.5, 'border-color': '#82B366', 'width': 90, 'height': 40, 'shape': 'round-rectangle', 'font-family': 'Noto Sans Devanagari' }},
+      { selector: 'node[tier="pada"]', style: { 'background-color': '#D6E4F0', 'border-color': '#5B9BD5', 'font-weight': 'bold' }},
+      { selector: 'node[tier="vakyartha"]', style: { 'background-color': '#FFD7D7', 'border-color': '#C0504D', 'shape': 'ellipse' }},
+      { selector: 'edge', style: { 'width': 2, 'line-color': '#7F8C8D', 'target-arrow-color': '#7F8C8D', 'target-arrow-shape': 'triangle', 'curve-style': 'bezier', 'control-point-step-size': 40 }},
+      { selector: 'edge[type="maroon"]', style: { 'line-color': '#A0003B', 'target-arrow-color': '#A0003B', 'label': 'data(relation)', 'font-size': '9px', 'text-background-opacity': 1, 'text-background-color': '#ffffff', 'font-family': 'Noto Sans Devanagari' }}
+    ],
+    layout: { name: 'preset' }
+  });
+
+  cy.on('tap', (evt) => {
+    if (evt.target === cy) return;
+    if (relinkMode && relinkPendingEdgeId && evt.target.isNode()) {
+      persistPatch(relinkPendingEdgeId, { data: { target: evt.target.id() } });
+      relinkPendingEdgeId = null;
+      loadSentence(currentSentenceId);
+      return;
+    }
+    if (relinkMode && evt.target.isEdge()) { relinkPendingEdgeId = evt.target.id(); setStatus("Now click the new target node."); return; }
+    activeElement = evt.target;
+    showInspector(activeElement);
+  });
+
+  cy.on('dragfree', 'node', (evt) => { persistPatch(evt.target.id(), {position: evt.target.position()}); });
+
+  cy.on('cxttap', 'edge', (evt) => {
+    radialTargetEdgeId = evt.target.id();
+    if (evt.originalEvent) showRadialMenu(evt.originalEvent.clientX, evt.originalEvent.clientY);
+  });
+
+  eh = cy.edgehandles({
+    canConnect: (src, tgt) => src.id() !== tgt.id() && src.data('tier') !== 'pada' && tgt.data('tier') !== 'pada',
+    edgeParams: () => ({ data: { type: 'maroon', relation: 'प्रकारतानिरूपितविशेष्यता-' } })
+  });
+  eh.disable();
+
+  cy.on('ehcomplete', (event, src, tgt, addedEdge) => {
+    persistNewElement({ group: "edges", data: addedEdge.data() });
+    refreshEdgeFormSelectors();
+  });
+
+  refreshEdgeFormSelectors();
+}
+
+function toggleConnectMode() {
+  if (!cy || !eh) { setStatus('Load a sentence first.', 'error'); return; }
+  drawMode = !drawMode; relinkMode = false; relinkPendingEdgeId = null;
+  if (drawMode) eh.enable(); else eh.disable();
+  updateBadges();
+}
+function toggleRelinkMode() {
+  if (!cy) { setStatus('Load a sentence first.', 'error'); return; }
+  relinkMode = !relinkMode; drawMode = false; relinkPendingEdgeId = null;
+  if (eh) eh.disable();
+  updateBadges();
+}
+function updateBadges() {
+  const b = document.getElementById('mode_badge');
+  b.textContent = drawMode ? "Mode: Draw Edge (drag node → node)" : relinkMode ? "Mode: Relink Edge (click edge, then node)" : "Mode: View & Move Nodes";
+  document.getElementById('btn_draw').classList.toggle('active', drawMode);
+  document.getElementById('btn_relink').classList.toggle('active', relinkMode);
+}
+
+function showRadialMenu(x, y) {
+  const menu = document.getElementById('radial_menu');
+  menu.innerHTML = '';
+  RELATION_PRESETS.forEach((p, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'radial-btn';
+    btn.textContent = p.rel;
+    btn.style.left = (80 * Math.cos(2 * Math.PI * i / RELATION_PRESETS.length)) + 'px';
+    btn.style.top = (80 * Math.sin(2 * Math.PI * i / RELATION_PRESETS.length)) + 'px';
+    btn.onclick = () => {
+      persistPatch(radialTargetEdgeId, { data: { relation: p.rel, type: p.type } });
+      hideRadialMenu();
+      loadSentence(currentSentenceId);
+    };
+    menu.appendChild(btn);
+  });
+  menu.style.left = x + 'px'; menu.style.top = y + 'px'; menu.style.display = 'block';
+}
+function hideRadialMenu() { document.getElementById('radial_menu').style.display = 'none'; }
+</script>
+</body>
+</html>

@@ -1,0 +1,733 @@
+{
+  "sentences": [
+    {
+      "id": 17,
+      "text": "रामः वनम् गच्छति।",
+      "raw_sb_words": "(प्रकृ-राम_प्रनि-त्यर्थ-राम_सम्बन्ध-विशेषण-विशेष्य-कृष्ण_वि)(प्रकृ-सु_प्रनि-कर्तृ_वि)\n(प्रकृ-वन_प्रनि-त्यर्थ-वन_वि)(प्रकृ-अम्_प्रनि-कर्म_वि)\n(प्रकृ-ति_प्रनि-प्रथमपुरुष_वि)(प्रकृ-गम्_प्रनि-व्यापार_वि)(प्रकृ-ति_प्रनि-वर्तमानकाल_वि)(प्रकृ-ति_प्रनि-एकवचन_वि)",
+      "verified": 1,
+      "created_at": "2026-07-22 11:04:30",
+      "model_generated_at": null,
+      "model_name": null,
+      "model_raw_sb_words": null
+    },
+    {
+      "id": 22,
+      "text": "आवां मन्दिरं गमिष्यावः।",
+      "raw_sb_words": "(प्रकृ-अस्मद्_प्रनि-त्यर्थ-अस्मद्_वि)(प्रकृ-औ_प्रनि-कर्तृ_वि)\n(प्रकृ-मन्दिर_प्रनि-त्यर्थ-मन्दिर_वि)(प्रकृ-अम्_प्रनि-कर्म_वि)\n(प्रकृ-स्यावस्_प्रनि-भविष्यत्काल_वि)(प्रकृ-गम्_प्रनि-व्यापार_वि)(प्रकृ-स्यावस्_प्रनि-उत्तमपुरुष_वि)(प्रकृ-स्यावस्_प्रनि-द्विवचन_वि)",
+      "verified": 0,
+      "created_at": "2026-09-16 21:43:41",
+      "model_generated_at": "2026-09-16 21:43:41",
+      "model_name": "gemini-2.5-pro-sb:8107363886371438592",
+      "model_raw_sb_words": "(प्रकृ-अस्मद्_प्रनि-त्यर्थ-अस्मद्_वि)(प्रकृ-औ_प्रनि-कर्तृ_वि)\n(प्रकृ-मन्दिर_प्रनि-त्यर्थ-मन्दिर_वि)(प्रकृ-अम्_प्रनि-कर्म_वि)\n(प्रकृ-गम्_प्रनि-व्यापार_वि)(प्रकृ-स्यावस्_प्रनि-भविष्यत्काल_वि)(प्रकृ-स्यावस्_प्रनि-उत्तमपुरुष_वि)(प्रकृ-स्यावस्_प्रनि-द्विवचन_वि)"
+    }
+  ],
+  "elements": [
+    {
+      "id": "pada_0",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "pada_0",
+        "label": "राम",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 120,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_0",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "node_0",
+        "label": "राम",
+        "role": "(त्यर्थ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 38.84732104467113,
+        "y": 356.4205744882158
+      }
+    },
+    {
+      "id": "edge_seg_node_0",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_0",
+        "source": "pada_0",
+        "target": "node_0",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "node_1",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "node_1",
+        "label": "सु",
+        "role": "(कर्तृ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 200.0,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_1",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_1",
+        "source": "pada_0",
+        "target": "node_1",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_1",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "pada_1",
+        "label": "वन",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 440,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_2",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "node_2",
+        "label": "वन",
+        "role": "(त्यर्थ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 360.0,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_2",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_2",
+        "source": "pada_1",
+        "target": "node_2",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "node_3",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "node_3",
+        "label": "अम्",
+        "role": "(कर्म)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 520.0,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_3",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_3",
+        "source": "pada_1",
+        "target": "node_3",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_2",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "pada_2",
+        "label": "गच्छति",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 760,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_4",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "node_4",
+        "label": "गम्",
+        "role": "(व्यापार)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 653.4805295312404,
+        "y": 560.6286546450023
+      }
+    },
+    {
+      "id": "edge_seg_node_4",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_4",
+        "source": "pada_2",
+        "target": "node_4",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "node_5",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "node_5",
+        "label": "ति",
+        "role": "(प्रथमपुरुष)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 631.2567297952776,
+        "y": 179.61619874984385
+      }
+    },
+    {
+      "id": "edge_seg_node_5",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_5",
+        "source": "pada_2",
+        "target": "node_5",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "node_6",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "node_6",
+        "label": "ति",
+        "role": "(वर्तमानकाल)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 821.6031201743779,
+        "y": 262.1779374620691
+      }
+    },
+    {
+      "id": "edge_seg_node_6",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_6",
+        "source": "pada_2",
+        "target": "node_6",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "node_7",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "node_7",
+        "label": "ति",
+        "role": "(एकवचन)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 960.8574806894044,
+        "y": 319.8465597281472
+      }
+    },
+    {
+      "id": "edge_seg_node_7",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_7",
+        "source": "pada_2",
+        "target": "node_7",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "vakyartha_root",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "vakyartha_root",
+        "label": "वाक्यार्थ",
+        "role": "(सम्पूर्ण अर्थ)",
+        "tier": "vakyartha"
+      },
+      "position": {
+        "x": 406.30397727272725,
+        "y": 564.1784090909092
+      }
+    },
+    {
+      "id": "rel_v_node_4",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "rel_v_node_4",
+        "source": "node_4",
+        "target": "vakyartha_root",
+        "type": "maroon",
+        "relation": "मुख्य-विशेष्य"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_k_node_1",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "rel_k_node_1",
+        "source": "node_1",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_k_node_3",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "rel_k_node_3",
+        "source": "node_3",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_s_node_5",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "rel_s_node_5",
+        "source": "node_5",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_s_node_6",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "rel_s_node_6",
+        "source": "node_6",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_s_node_7",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "rel_s_node_7",
+        "source": "node_7",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "node_custom_1784718792703",
+      "sentence_id": 17,
+      "kind": "node",
+      "data": {
+        "id": "node_custom_1784718792703",
+        "label": "कृष्ण",
+        "tier": "padartha",
+        "role": "(विशेषण)"
+      },
+      "position": {
+        "x": 236.192867769484,
+        "y": 534.8963633874488
+      }
+    },
+    {
+      "id": "edge_manual_1784719289763",
+      "sentence_id": 17,
+      "kind": "edge",
+      "data": {
+        "id": "edge_manual_1784719289763",
+        "source": "node_0",
+        "target": "node_custom_1784718792703",
+        "type": "maroon",
+        "relation": "विशेषण-विशेष्य"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_0",
+      "sentence_id": 22,
+      "kind": "node",
+      "data": {
+        "id": "pada_0",
+        "label": "अस्मद्",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 120,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_0",
+      "sentence_id": 22,
+      "kind": "node",
+      "data": {
+        "id": "node_0",
+        "label": "अस्मद्",
+        "role": "(त्यर्थ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 40.0,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_0",
+      "sentence_id": 22,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_0",
+        "source": "pada_0",
+        "target": "node_0",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "node_1",
+      "sentence_id": 22,
+      "kind": "node",
+      "data": {
+        "id": "node_1",
+        "label": "औ",
+        "role": "(कर्तृ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 200.0,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_1",
+      "sentence_id": 22,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_1",
+        "source": "pada_0",
+        "target": "node_1",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_1",
+      "sentence_id": 22,
+      "kind": "node",
+      "data": {
+        "id": "pada_1",
+        "label": "मन्दिर",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 440,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_2",
+      "sentence_id": 22,
+      "kind": "node",
+      "data": {
+        "id": "node_2",
+        "label": "मन्दिर",
+        "role": "(त्यर्थ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 324.26,
+        "y": 158.84041666666667
+      }
+    },
+    {
+      "id": "edge_seg_node_2",
+      "sentence_id": 22,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_2",
+        "source": "pada_1",
+        "target": "node_2",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "node_3",
+      "sentence_id": 22,
+      "kind": "node",
+      "data": {
+        "id": "node_3",
+        "label": "अम्",
+        "role": "(कर्म)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 446.28624999999994,
+        "y": 260.1037500000001
+      }
+    },
+    {
+      "id": "edge_seg_node_3",
+      "sentence_id": 22,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_3",
+        "source": "pada_1",
+        "target": "node_3",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_2",
+      "sentence_id": 22,
+      "kind": "node",
+      "data": {
+        "id": "pada_2",
+        "label": "word_2",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 760,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_4",
+      "sentence_id": 22,
+      "kind": "node",
+      "data": {
+        "id": "node_4",
+        "label": "गम्",
+        "role": "(व्यापार)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 639.7925,
+        "y": 357.64416666666665
+      }
+    },
+    {
+      "id": "edge_seg_node_4",
+      "sentence_id": 22,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_4",
+        "source": "pada_2",
+        "target": "node_4",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "node_5",
+      "sentence_id": 22,
+      "kind": "node",
+      "data": {
+        "id": "node_5",
+        "label": "स्यावस्",
+        "role": "(भविष्यत्काल)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 615.6891666666667,
+        "y": 207.23833333333334
+      }
+    },
+    {
+      "id": "edge_seg_node_5",
+      "sentence_id": 22,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_5",
+        "source": "pada_2",
+        "target": "node_5",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "node_6",
+      "sentence_id": 22,
+      "kind": "node",
+      "data": {
+        "id": "node_6",
+        "label": "स्यावस्",
+        "role": "(उत्तमपुरुष)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 797.8354166666667,
+        "y": 454.43999999999994
+      }
+    },
+    {
+      "id": "edge_seg_node_6",
+      "sentence_id": 22,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_6",
+        "source": "pada_2",
+        "target": "node_6",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "node_7",
+      "sentence_id": 22,
+      "kind": "node",
+      "data": {
+        "id": "node_7",
+        "label": "स्यावस्",
+        "role": "(द्विवचन)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 919.6704166666667,
+        "y": 364.3454166666666
+      }
+    },
+    {
+      "id": "edge_seg_node_7",
+      "sentence_id": 22,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_7",
+        "source": "pada_2",
+        "target": "node_7",
+        "type": "gray",
+        "relation": "segment"
+      },
+      "position": null
+    },
+    {
+      "id": "vakyartha_root",
+      "sentence_id": 22,
+      "kind": "node",
+      "data": {
+        "id": "vakyartha_root",
+        "label": "वाक्यार्थ",
+        "role": "(सम्पूर्ण अर्थ)",
+        "tier": "vakyartha"
+      },
+      "position": {
+        "x": 320,
+        "y": 420
+      }
+    },
+    {
+      "id": "rel_v_node_4",
+      "sentence_id": 22,
+      "kind": "edge",
+      "data": {
+        "id": "rel_v_node_4",
+        "source": "node_4",
+        "target": "vakyartha_root",
+        "type": "maroon",
+        "relation": "मुख्य-विशेष्य"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_k_node_1",
+      "sentence_id": 22,
+      "kind": "edge",
+      "data": {
+        "id": "rel_k_node_1",
+        "source": "node_1",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_k_node_3",
+      "sentence_id": 22,
+      "kind": "edge",
+      "data": {
+        "id": "rel_k_node_3",
+        "source": "node_3",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    }
+  ]
+}

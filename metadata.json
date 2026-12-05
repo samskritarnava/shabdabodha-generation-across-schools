@@ -1,0 +1,8 @@
+{
+  "name": "Sanskrit Shabdabodha Expert Curation Workbench",
+  "description": "An interactive computational platform to parse, model, visualize, curate, and serialize Sanskrit semantic representations (Shabdabodha) on a 3-tier Cytoscape.js canvas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
