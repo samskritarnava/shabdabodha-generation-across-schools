@@ -1,182 +1,89 @@
 # Sanskrit Shabdabodha Expert Curation Workbench
 
-An interactive, human-in-the-loop computational platform designed to parse, model, visualize, curate, and serialize Sanskrit semantic representations (*Śābdabodha*)[cite: 1, 2]. The platform interfaces with deployed Google Cloud Vertex AI models to automatically predict syntactic and semantic relations, renders them on a 3-tier Cytoscape.js canvas, and maintains full bidirectional state synchronization via SQLite[cite: 1, 2, 3].
+An interactive computational platform to parse, model, visualize, curate, and serialize Sanskrit semantic representations (*Śābdabodha*) on a 3-tier Cytoscape.js canvas.
+
+> **Credits:** Developed by **Tapas Khanra**, Technical Assistance by **Shruti Patel**, and Guidance by **Malhar Kulkarni** at **IIT Bombay**.
 
 ---
 
-## 1. Prerequisites & Required Packages
+## Features
 
-### Python Environment
-* Python 3.9 or higher
+- **AI-Assisted Śābdabodha Generation**: Enter a Sanskrit sentence and generate word-level (`sb_words`), sentence-level bracketing (`sb_sentence`), and traditional paraphrase (`traditional_view`) using Gemini (`@google/genai`).
+- **3-Tier Semantic Graph Canvas**:
+  - **Step 1 — Pada Level (Top)**: Surface words annotated with active (*कर्तृवाच्य*) or passive (*कर्मवाच्य*) voice.
+  - **Step 2 — Padārtha Level (Middle)**: Denoted meanings, roots, affixes, and the finite verb head (*मुख्यविशेष्य*).
+  - **Step 3 — Vākya-ārtha Integration (Bottom)**: Integrated traditional *Śābdabodha* paraphrase.
+- **Interactive Visual Curation**:
+  - **Click / Double-click** any node or arrow to edit labels, *Prakṛti*, grammatical roles, or relations.
+  - **Draw Edge Mode**: Drag from node to node to create semantic links.
+  - **Relink Edge Mode**: Click an edge and click a new target node to re-target relations.
+  - **Right-click Radial Menu**: Apply standard relation presets quickly on any edge.
+  - **Undo / Redo** (`Ctrl+Z` / `Ctrl+Y`) and automatic persistence.
+- **Bidirectional Sync & Verification**: Sync edited graphs back to `sb_words`, mark sentences as verified (`✓`), and keep immutable original model outputs for comparison.
+- **Built-in Śābdabodha Assistant**: Context-aware Pāṇinian chat drawer that inspects the active sentence, `sb_words`, `sb_sentence`, and selected graph elements.
+- **Exports**: Download per-sentence Graph JSON, Bracket JSON, PNG, SVG, or full dataset/correction-pair exports.
 
-### Install Dependencies
-Run the following command to install the required external packages:
+---
+
+## Quick Start
+
+### Prerequisites
+- **Node.js 22+** and **npm**
+- A Gemini API key (`GEMINI_API_KEY`) for AI generation and the built-in Assistant
+
+### Installation & Running
 
 ```bash
-pip install flask google-cloud-aiplatform google-genai matplotlib
-
+npm install
+cp .env.example .env
+# Add your GEMINI_API_KEY in .env
+npm run dev
 ```
 
-### Package Roles
+Open `http://localhost:3000` in your browser.
 
-* **`flask`**: Serves the interactive web interface and provides REST API endpoints.
+### Environment Variables (`.env.example`)
 
-
-* **`google-cloud-aiplatform`**: Connects directly to deployed custom Vertex AI model endpoints via Application Default Credentials (ADC).
-
-
-* **`google-genai`**: Handles Gemini API client requests and configuration.
-
-
-* **`matplotlib`**: Renders dependency tree images for the static prototype (`app_2.py`).
-
-
-
-> Note: Built-in Python modules (`sqlite3`, `json`, `re`, `os`, `traceback`, `base64`, `io`, `time`) do not require separate installation.
-> 
-> 
-
----
-
-## 2. Google Cloud Authentication Setup
-
-Because organization policies disallow plain API keys, authentication must use Application Default Credentials (ADC):
-
-1. **Log in with ADC**:
-```bash
-gcloud auth application-default login
-
-```
-
-
-2. **Set the active Google Cloud project**:
-```bash
-gcloud config set project shabdabodha-503806
-
-```
-
-
-
----
-
-## 3. Running the Application
-
-Set the required environment variables and launch the Flask server:
-
-### Windows Command Prompt (`cmd`):
-
-```cmd
-set GOOGLE_CLOUD_PROJECT=shabdabodha-503806
-set GOOGLE_CLOUD_LOCATION=us-central1
-set GEMINI_ENDPOINT_ID=8107363886371438592
-python app.py
-
-```
-
-### Windows PowerShell:
-
-```powershell
-$env:GOOGLE_CLOUD_PROJECT="shabdabodha-503806"
-$env:GOOGLE_CLOUD_LOCATION="us-central1"
-$env:GEMINI_ENDPOINT_ID="8107363886371438592"
-python app.py
-
-```
-
-### Linux / macOS:
-
-```bash
-export GOOGLE_CLOUD_PROJECT="shabdabodha-503806"
-export GOOGLE_CLOUD_LOCATION="us-central1"
-export GEMINI_ENDPOINT_ID="8107363886371438592"
-python app.py
-
-```
-
-Open your browser and navigate to `http://localhost:5000`.
-
----
-
-## 4. How to Use the Application
-
-1. **Sentence Input & AI Generation**:
-* Enter a Sanskrit sentence in the **Sentence Label** field (e.g., `रामः वनम् गच्छति।`).
-
-
-* Click **✨ Generate sb_words from sentence**.
-
-
-* The backend queries the Vertex AI endpoint and converts the output into the canonical 3-tier `sb_words` format in the textarea.
-
-
-
-
-2. **Graph Construction**:
-* Click **Parse & Save to Database**.
-
-
-* The Cytoscape canvas renders three distinct tiers:
-
-
-* **Tier 1 (Top, $Y=60$)**: Pada level (words).
-
-
-* **Tier 2 (Middle, $Y=240$)**: Padārtha level (denoted meanings, roots, and affixes).
-
-
-* **Tier 3 (Bottom, $Y=420$)**: Vākyārtha integration root.
-
-
-
-
-
-
-3. **Interactive Visual Curation**:
-* **View & Move**: Drag nodes freely to position them; coordinates are persisted automatically via SQLite patches.
-
-
-* **Draw Edge Mode**: Click and drag between node handles to create relations.
-
-
-* **Relink Edge Mode**: Select an edge and click a new target node to re-target relations without re-entering labels.
-
-
-* **Radial Menu**: Right-click any edge to pick standard dependency relations (*Viśeṣaṇa-viśeṣya*, *Kartṛ*, *Karma*, etc.).
-
-
-* **Properties Inspector**: Select any node or edge to edit labels and roles or delete elements with cascading cleanup.
-
-
-
-
-4. **Verification & Dataset Export**:
-* Click **Mark Verified ✓** to finalize ground truth.
-
-
-* Click **Export Verified Data** (or fetch `/api/export/corrections`) to download aligned `(model_raw_sb_words, raw_sb_words)` pairs for downstream model fine-tuning.
-
-
-
-
-
----
-
-## 5. Repository File Overview
-
-| File | Description |
+| Variable | Description |
 | --- | --- |
-| **`app.py`** | Main Flask application. Implements the REST API endpoints, composite model normalizer, bidirectional graph-to-text compiler, and Cytoscape.js curation interface.
+| `GEMINI_API_KEY` | Required for `Generate sb_words` and the `Assistant` chat drawer. |
+| `GEMINI_MODEL_ID` | Optional Gemini model override (defaults to `gemini-4-hydrogen`). |
 
- |
-| **`database.py`** | SQLite relational persistence layer. Manages tables (`sentences`, `elements`), cascading deletions, word-segment token exclusivity checks, and non-destructive schema migrations.
+---
 
- |
-| **`gemini_client.py`** | Vertex AI interface. Uses few-shot Paninian prompting and queries the deployed custom Gemini endpoint to extract structured JSON responses.
+## How to Use (Short Guide)
 
- |
-| **`sanskrit.db`** | SQLite database file storing sentence records, immutable AI baselines, human-curated ground truth, and element coordinates.
+1. **Input or Load**: Type a Sanskrit sentence in the left panel and click **Generate sb_words from sentence**, or click one of the preset examples / saved sentences.
+2. **Render Graph**: Click **Parse & Save to Database** to build and save the 3-tier Cytoscape graph.
+3. **Curate Graph**:
+   - Drag nodes to reposition them.
+   - Click or double-click any node/arrow to edit text, *Prakṛti*, or grammatical role.
+   - Use **Draw Edge Mode** (drag node → node), **Relink Edge Mode**, or **right-click** an edge for quick relation presets.
+   - Use **Undo / Redo** (`Ctrl+Z` / `Ctrl+Y`) if needed.
+4. **Sync & Verify**: Click **Sync sb_words from Graph** to regenerate bracket text from your edits, then **Mark Verified ✓** when finalized.
+5. **Export**: Download **Graph JSON**, **Bracket JSON**, **PNG**, or **SVG** from the toolbar/sidebar.
 
- |
-| **`app_2.py`** | Previous static prototype. Parses flat `sb_words` and outputs a non-interactive Base64-encoded Matplotlib plot image.
+---
 
- |
+## Project Structure
+
+| File | Purpose |
+| --- | --- |
+| `server.ts` | Express server (port `3000`) and REST API routes |
+| `src/gemini.ts` | Server-side Gemini client for `sb_words` generation and context-aware assistant |
+| `src/graph.ts` | Bidirectional parser/compiler (`sb_words` / `sb_sentence` ↔ Cytoscape elements) & traditional view synthesizer |
+| `src/db.ts` | In-memory store backed by `seed_data.json` and `saved_bracket_data.json` |
+| `public/index.html` | Interactive 3-tier Cytoscape.js curation UI, inspector, exports, and assistant drawer |
+| `seed_data.json` | Initial persisted sentences and graph elements |
+
+---
+
+## API Overview
+
+- `POST /api/generate_sb_words` — Generate `sb_words`, `sb_sentence`, and `traditional_view` from a Sanskrit sentence.
+- `POST /api/chat` — Context-aware Śābdabodha assistant endpoint.
+- `GET /api/sentences` / `POST /api/sentences` / `DELETE /api/sentences/:id` — List, create/parse, and delete sentences.
+- `GET /api/sentences/:id/elements` / `PUT /api/sentences/:id/elements` — Fetch or replace graph elements.
+- `POST /api/sentences/:id/sync_sb_words` — Compile current graph back to `sb_words`.
+- `POST /api/sentences/:id/verify` — Toggle verification status.
+- `GET /api/sentences/:id/export` | `GET /api/export/all` | `GET /api/export/corrections` — Export dataset JSON and verified correction pairs.
