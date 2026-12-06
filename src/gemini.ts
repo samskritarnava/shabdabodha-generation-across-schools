@@ -139,11 +139,7 @@ function buildContents(sentence: string): Content[] {
   return contents;
 }
 
-export async function generateSbWords(sentence: string): Promise<SbWordsGenerationResult> {
-  if (!sentence || !sentence.trim()) {
-    throw new Error("sentence is required");
-  }
-
+function createGeminiClient() {
   const vertexApiKey = process.env.GOOGLE_CLOUD_API_KEY;
   const geminiApiKey =
     process.env.GEMINI_API_KEY ||
@@ -180,6 +176,16 @@ export async function generateSbWords(sentence: string): Promise<SbWordsGenerati
       },
     },
   });
+
+  return { ai, model, useVertex };
+}
+
+export async function generateSbWords(sentence: string): Promise<SbWordsGenerationResult> {
+  if (!sentence || !sentence.trim()) {
+    throw new Error("sentence is required");
+  }
+
+  const { ai, model, useVertex } = createGeminiClient();
 
   const requestConfig = useVertex
     ? undefined
@@ -252,3 +258,160 @@ export async function generateSbWords(sentence: string): Promise<SbWordsGenerati
     model_name: model,
   };
 }
+
+export interface ChatTurn {
+  role: "user" | "model";
+  text: string;
+}
+
+export interface WorkbenchContext {
+  sentenceId?: number | null;
+  sentence?: string;
+  sb_words?: string;
+  sb_sentence?: string;
+  model_raw_sb_words?: string;
+  traditional_view?: string;
+  selectedElement?: {
+    kind: "node" | "edge";
+    id: string;
+    tier?: string;
+    label?: string;
+    prakriti?: string;
+    role?: string;
+    relation?: string;
+    constituent?: string;
+    sourceLabel?: string;
+    targetLabel?: string;
+  } | null;
+  graphSummary?: {
+    nodeCount: number;
+    edgeCount: number;
+    nodes: Array<{ id: string; tier?: string; label?: string; prakriti?: string; role?: string }>;
+    edges: Array<{ id: string; source: string; target: string; relation?: string; constituent?: string }>;
+  } | null;
+}
+
+export interface ChatResult {
+  reply: string;
+  model_name: string;
+}
+
+const CHAT_SYSTEM_INSTRUCTION = `You are an expert Sanskrit Śābdabodha (Navya-Nyāya and Pāṇinian Vyākaraṇa) curation assistant inside the Sanskrit Shabdabodha Expert Curation Workbench.
+
+You receive the live state of the user's workbench on every turn—including the current sentence in the editor (whether typed, generated, or loaded), sb_words, sb_sentence bracketing, original model output if present, currently selected node or arrow, and graph nodes/edges—and remember the entire conversation across turns.
+
+Workbench conventions and Pāṇinian rules you must follow:
+1. 3-Tier Graph Structure:
+   - Step 1 (pada): Surface Sanskrit words (annotated with कर्तृवाच्य Active or कर्मवाच्य Passive for finite verbs).
+   - Step 2 (padartha): Denoted meanings, connected from pada via gray constituent ("segment") arrows labeled with the root or suffix (e.g., गम्, पठ्, ति, सु, अम्, टा, ते, पितृ).
+   - For the finite verb head, do NOT refer to its meaning as just a bare root like पठ्; give the full Śābdabodha verbal meaning such as पठनानुकूलव्यापार (or पठन as the bhāva noun in sb_sentence, गमनानुकूलव्यापार, दर्शनानुकूलव्यापार, etc.), and mark the finite verb meaning node as मुख्यविशेष्य (the principal qualificand of the sentence), while the constituent arrow from the verb word shows the root (पठ्, गम्, दृश्).
+   - Step 3 (vakyartha): वाक्यार्थ (the integrated Traditional View paraphrase) receives the finite verb via वाक्यार्थबोध (NOT marking वाक्यार्थ as मुख्यविशेष्य) and प्रकारतानिरूपितविशेष्यता- links connect modifiers/kārakas into the finite verb head.
+2. Nominative Case Rule (प्रथमा विभक्ति — सु/औ/जस्) in BOTH Active and Passive:
+   - Never label a nominative suffix as कर्तृ or कर्म. Keep the stem meaning for both root and suffix: e.g., (प्रकृ-पितृ_प्रनि-त्यर्थ-पितृ_वि)(प्रकृ-सु_प्रनि-त्यर्थ-पितृ_वि), or for passive कर्म (e.g., पुत्रः): (प्रकृ-पुत्र_प्रनि-त्यर्थ-पुत्र_वि)(प्रकृ-सु_प्रनि-त्यर्थ-पुत्र_वि).
+   - In Active voice (कर्तृवाच्य), कर्तृ is denoted by the verbal suffix (ति/ते etc.); person, number, and the nominative suffix meaning link to that कर्तृ node, which links to the verbal root meaning (e.g., पठनानुकूलव्यापार).
+   - In Passive voice (कर्मवाच्य), कर्तृ takes instrumental (टा/भ्याम्/भिस्) while कर्म becomes nominative (प्रथमा). Thus the nominative कर्म noun keeps its stem meaning for both root and suffix, कर्म is denoted by the passive verbal suffix (ते/यते), and person, number, and the nominative suffix meaning link to that कर्म node.
+3. Multi-step Curation Guidance:
+   - Always analyze the current sentence, given/generated sb_words & sb_sentence, and current graph state provided in [Current Workbench Context].
+   - When explaining Pāṇinian rules, diagnosing errors, or walking the user through multi-step corrections, reference the exact nodes, arrows, prakriti, roles, or sb_words tokens from the provided workbench context.
+   - Give concrete UI steps when helpful: e.g., double-clicking an arrow or node to edit its text directly, editing Prakṛti/Role in the Properties Inspector, using Draw Edge Mode or Relink Edge Mode, or clicking "Sync sb_words from Graph" / "Parse & Save to Database".
+   - Be clear, concise, and helpful; include Devanagari examples and brief English/IAST glosses when useful.`;
+
+function formatWorkbenchContext(ctx?: WorkbenchContext): string {
+  if (!ctx) return "";
+  const lines: string[] = ["[Current Workbench Context]"];
+  if (ctx.sentenceId) lines.push(`Active Sentence ID: ${ctx.sentenceId}`);
+  if (ctx.sentence) lines.push(`Current Sentence: ${ctx.sentence}`);
+  if (ctx.sb_words) lines.push(`Current sb_words (in editor):\n${ctx.sb_words}`);
+  if (ctx.sb_sentence) lines.push(`Current sb_sentence (in editor): ${ctx.sb_sentence}`);
+  if (ctx.traditional_view) lines.push(`Generated traditional_view: ${ctx.traditional_view}`);
+  if (ctx.model_raw_sb_words) lines.push(`Original model_raw_sb_words:\n${ctx.model_raw_sb_words}`);
+
+  if (ctx.selectedElement) {
+    const sel = ctx.selectedElement;
+    if (sel.kind === "node") {
+      lines.push(
+        `Selected Node: id=${sel.id}, tier=${sel.tier || ""}, label=${sel.label || ""}, prakriti=${sel.prakriti || ""}, role=${sel.role || ""}`
+      );
+    } else {
+      lines.push(
+        `Selected Arrow (Edge): id=${sel.id}, ${sel.sourceLabel || ""} -> ${sel.targetLabel || ""}, relation=${sel.relation || ""}, constituent=${sel.constituent || ""}`
+      );
+    }
+  }
+
+  if (ctx.graphSummary) {
+    const g = ctx.graphSummary;
+    lines.push(`Graph (${g.nodeCount} nodes, ${g.edgeCount} edges):`);
+    const nodeLines = g.nodes
+      .slice(0, 40)
+      .map((n) => `  - [${n.id}] tier=${n.tier || ""} label=${n.label || ""} prakriti=${n.prakriti || ""} role=${n.role || ""}`);
+    const edgeLines = g.edges
+      .slice(0, 60)
+      .map((e) => `  - [${e.id}] ${e.source} -> ${e.target} (rel=${e.relation || ""}${e.constituent ? `, constituent=${e.constituent}` : ""})`);
+    lines.push(...nodeLines, ...edgeLines);
+  }
+
+  return lines.length > 1 ? lines.join("\n") : "";
+}
+
+export async function chatWithWorkbenchAssistant(
+  message: string,
+  history: ChatTurn[] = [],
+  context?: WorkbenchContext
+): Promise<ChatResult> {
+  if (!message || !message.trim()) {
+    throw new Error("message is required");
+  }
+
+  const { ai, model, useVertex } = createGeminiClient();
+
+  const chatHistory: Content[] = history
+    .filter((t) => t && (t.role === "user" || t.role === "model") && typeof t.text === "string" && t.text.trim())
+    .slice(-20)
+    .map((t) => ({
+      role: t.role,
+      parts: [{ text: t.text }],
+    }));
+
+  const chat = ai.chats.create({
+    model,
+    history: chatHistory,
+    config: useVertex
+      ? { systemInstruction: CHAT_SYSTEM_INSTRUCTION }
+      : {
+          systemInstruction: CHAT_SYSTEM_INSTRUCTION,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+  });
+
+  const ctxBlock = formatWorkbenchContext(context);
+  const fullMessage = ctxBlock ? `${ctxBlock}\n\nUser Question:\n${message.trim()}` : message.trim();
+
+  let response;
+  const maxAttempts = 3;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      response = await chat.sendMessage({ message: fullMessage });
+      break;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      const isTransient =
+        msg.includes('"code":503') ||
+        msg.includes("UNAVAILABLE") ||
+        msg.includes('"code":429') ||
+        msg.includes("RESOURCE_EXHAUSTED");
+      if (!isTransient || attempt === maxAttempts) {
+        throw err;
+      }
+      await new Promise((r) => setTimeout(r, 800 * attempt));
+    }
+  }
+
+  const reply = response?.text?.trim();
+  if (!reply) {
+    throw new Error("Assistant returned an empty response.");
+  }
+
+  return { reply, model_name: model };
+}
+

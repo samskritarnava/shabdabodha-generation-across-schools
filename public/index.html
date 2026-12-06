@@ -37,13 +37,26 @@
   header .title-area p { font-size: 12px; color: var(--gray); }
   .credits-banner { width: 100%; display: flex; justify-content: center; align-items: center; text-align: center; background: #EEF3FF; border-bottom: 1px solid #C8D9FA; padding: 7px 16px; font-size: 13px; color: var(--text); }
   .credits-banner strong { color: var(--accent); font-weight: 600; }
-  header .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .workspace { flex: 1; display: grid; grid-template-columns: 330px 1fr 330px; overflow: hidden; }
-  .panel { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; padding: 18px; }
+  header .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-left: auto; }
+  .workspace { flex: 1; display: grid; grid-template-columns: 330px 1fr 330px; overflow: hidden; transition: grid-template-columns 0.2s ease; }
+  .workspace.left-collapsed { grid-template-columns: 0px 1fr 330px; }
+  .workspace.right-collapsed { grid-template-columns: 330px 1fr 0px; }
+  .workspace.left-collapsed.right-collapsed { grid-template-columns: 0px 1fr 0px; }
+  .panel { background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; padding: 18px; min-width: 0; transition: opacity 0.15s ease; }
   .panel-right { border-right: none; border-left: 1px solid var(--border); }
-  .canvas-container { position: relative; background: #FAFAFA; height: 100%; width: 100%; }
-  #cy { width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 1; }
-  .tier-bg-label { position: absolute; left: 15px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; pointer-events: none; z-index: 0; color: rgba(0,0,0,0.35); }
+  .workspace.left-collapsed .panel-left,
+  .workspace.right-collapsed .panel-right { padding: 0; border: none; overflow: hidden; opacity: 0; pointer-events: none; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .panel-head h2 { margin-bottom: 0; }
+  .panel-collapse-btn { background: #EEF3FF; color: var(--accent); border: 1px solid #C8D9FA; border-radius: 6px; padding: 3px 9px; font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .panel-collapse-btn:hover { background: #DCE7FF; }
+  .canvas-container { display: flex; flex-direction: column; background: #FAFAFA; height: 100%; width: 100%; min-width: 0; overflow: hidden; }
+  .canvas-toolbar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; background: #FFFFFF; border-bottom: 1px solid var(--border); z-index: 25; flex-wrap: wrap; }
+  .canvas-toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .canvas-scroll { flex: 1; overflow: auto; position: relative; background: #FAFAFA; }
+  #cy_stage { position: relative; width: 100%; height: 100%; min-width: 100%; min-height: 100%; }
+  #cy { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; }
+  .tier-bg-label { position: absolute; left: 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; pointer-events: none; z-index: 0; color: rgba(0,0,0,0.32); }
   h2 { font-size: 12px; text-transform: uppercase; color: var(--gray); margin-bottom: 10px; letter-spacing: 0.04em; }
   h2.spaced { margin-top: 22px; }
   label { display: block; font-size: 12px; font-weight: 500; margin-bottom: 6px; }
@@ -72,7 +85,18 @@
   .kv-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px dashed var(--border); }
   .kv-row span:first-child { color: var(--gray); }
   .hint { font-size: 11px; color: var(--gray); background: #F0F4FF; border: 1px solid #D2E0F9; border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; }
-  .mode-badge { position: absolute; top: 15px; right: 15px; z-index: 10; background: rgba(0,0,0,0.8); color: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; pointer-events: none; }
+  .mode-badge { background: #1C2434; color: white; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 500; pointer-events: none; white-space: nowrap; }
+  .canvas-sidebar-toggle { background: #FFFFFF; color: var(--accent); border: 1px solid #C8D9FA; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: background 0.15s, color 0.15s; white-space: nowrap; }
+  .canvas-sidebar-toggle:hover { background: #EEF3FF; }
+  .canvas-sidebar-toggle.collapsed { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+  .canvas-sidebar-toggle.collapsed:hover { background: #1344A3; }
+  .canvas-expand-btn { background: #F4F6F9; color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .canvas-expand-btn:hover { background: #EEF3FF; border-color: var(--accent); color: var(--accent); }
+  .canvas-expand-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+  .zoom-pill { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 999px; background: #F4F6F9; overflow: hidden; }
+  .zoom-pill button { border: none; background: transparent; padding: 4px 8px; font-size: 11.5px; font-weight: 600; color: var(--text); cursor: pointer; }
+  .zoom-pill button:hover { background: #E4E9F2; color: var(--accent); }
+  .zoom-pill span { font-size: 11px; font-weight: 600; color: var(--gray); padding: 0 4px; min-width: 38px; text-align: center; }
   #status_line { font-size: 12px; color: var(--gray); margin-top: 10px; min-height: 16px; }
   #status_line.error { color: #C62828; }
   #status_line.success { color: #2E7D32; }
@@ -80,6 +104,28 @@
   .radial-btn { position: absolute; width: 84px; height: 30px; margin-left: -42px; margin-top: -15px; border-radius: 15px; border: 1px solid var(--maroon); background: white; color: var(--maroon); font-size: 11px; font-family: 'Noto Sans Devanagari', sans-serif; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
   .radial-btn:hover { background: var(--maroon); color: white; transform: scale(1.08); }
   .radial-center { position: absolute; width: 10px; height: 10px; margin-left: -5px; margin-top: -5px; border-radius: 50%; background: var(--maroon); }
+  #chat_drawer { display: none; position: fixed; right: 18px; bottom: 18px; width: 390px; max-width: calc(100vw - 36px); height: 540px; max-height: calc(100vh - 90px); background: var(--surface); border: 1px solid #C8D9FA; border-radius: 10px; box-shadow: 0 12px 32px rgba(28,36,52,0.2); z-index: 2200; flex-direction: column; overflow: hidden; }
+  #chat_drawer.open { display: flex; }
+  .chat-header { background: #EEF3FF; border-bottom: 1px solid #C8D9FA; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .chat-header-title { font-size: 13px; font-weight: 600; color: var(--accent); }
+  .chat-context-bar { background: #F8FAFE; border-bottom: 1px solid var(--border); padding: 6px 14px; font-size: 11px; color: var(--gray); font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; background: #FAFBFD; }
+  .chat-msg { max-width: 88%; padding: 9px 12px; border-radius: 8px; font-size: 12.5px; line-height: 1.5; word-break: break-word; font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+  .chat-msg.user { align-self: flex-end; background: var(--accent); color: #FFFFFF; border-bottom-right-radius: 2px; }
+  .chat-msg.model { align-self: flex-start; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 2px; }
+  .chat-msg.error { align-self: flex-start; background: #FDECEA; color: #A93226; border: 1px solid #F5C6CB; }
+  .chat-msg code { background: rgba(0,0,0,0.06); padding: 1px 4px; border-radius: 3px; font-family: monospace; font-size: 11px; }
+  .chat-starters { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .chat-starter-btn { text-align: left; background: var(--surface); border: 1px solid #D2E0F9; border-radius: 6px; padding: 7px 10px; font-size: 12px; color: var(--accent); cursor: pointer; font-family: inherit; }
+  .chat-starter-btn:hover { background: #EEF3FF; }
+  .chat-input-wrap { border-top: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; align-items: flex-end; background: var(--surface); }
+  .chat-input-wrap textarea { height: 42px; min-height: 42px; max-height: 110px; margin-bottom: 0; font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; font-size: 12.5px; flex: 1; }
+  #btn_chat_toggle { border-radius: 999px; background: linear-gradient(135deg, #1A56C6 0%, #7B1FA2 100%); color: #FFFFFF; padding: 9px 18px; font-weight: 600; border: 2px solid #FFFFFF; box-shadow: 0 3px 12px rgba(26, 86, 198, 0.35); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+  #btn_chat_toggle:hover { transform: translateY(-1px); box-shadow: 0 5px 16px rgba(123, 31, 162, 0.45); }
+  #btn_chat_toggle.active { box-shadow: 0 0 0 3px rgba(123, 31, 162, 0.32); }
+  #btn_chat_fab { position: fixed; right: 18px; bottom: 18px; height: 46px; padding: 0 18px; border-radius: 999px; border: 2px solid #FFFFFF; background: linear-gradient(135deg, #1A56C6 0%, #7B1FA2 100%); color: #FFFFFF; font-size: 13.5px; font-weight: 600; line-height: 1; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; z-index: 2150; box-shadow: 0 6px 20px rgba(26, 86, 198, 0.42), 0 0 0 4px rgba(123, 31, 162, 0.18); transition: transform 0.16s ease, box-shadow 0.16s ease; }
+  #btn_chat_fab:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 8px 24px rgba(123, 31, 162, 0.5), 0 0 0 6px rgba(123, 31, 162, 0.24); }
+  #btn_chat_fab.hidden { display: none; }
 </style>
 </head>
 <body>
@@ -98,15 +144,20 @@
     <button class="btn btn-sec" id="btn_verify" onclick="toggleVerified()">Mark Verified ✓</button>
     <button class="btn" onclick="exportDatasetItem()">Export Graph JSON</button>
     <button class="btn btn-sec" onclick="exportGraphPng()">Export PNG</button>
+    <button class="btn btn-sec" onclick="exportGraphSvg()">Export SVG</button>
+    <button class="btn" id="btn_chat_toggle" onclick="toggleChatDrawer()">💬 Assistant</button>
   </div>
 </header>
 <div class="credits-banner">
   <span><strong>Developed by:</strong> Tapas Khanra, <strong>Technical Assistance:</strong> Shruti Patel, and <strong>Guidance:</strong> Malhar Kulkarni at <strong>IIT Bombay</strong></span>
 </div>
 
-<div class="workspace">
-  <div class="panel">
-    <h2>Add New Sentence</h2>
+<div class="workspace" id="workspace">
+  <div class="panel panel-left">
+    <div class="panel-head">
+      <h2>Add New Sentence</h2>
+      <button type="button" class="panel-collapse-btn" onclick="toggleLeftSidebar()" title="Collapse left sidebar">◀ Hide</button>
+    </div>
     <label>Sentence Label</label>
     <input type="text" id="sentence_input" placeholder="e.g. रामः वनम् गच्छति।"/>
     <button class="btn btn-sec btn-block" onclick="generateSbWords()">
@@ -117,6 +168,7 @@
     <label>sb_sentence Bracketing <span style="color:var(--gray); font-weight:400;">(drives graph linking)</span></label>
     <textarea id="sb_sentence_input" style="height:68px;" placeholder="(वर्तमान_प्रनि-(..._वि))"></textarea>
     <button class="btn btn-block" onclick="parseAndSave()">Parse &amp; Save to Database</button>
+    <button type="button" class="btn btn-sec btn-block" onclick="downloadBracketData()">⬇ Download Bracket JSON</button>
 
     <div id="model_output_wrap" style="display:none;">
       <label>Original Model Output <span style="color:var(--gray); font-weight:400;">(immutable reference — never overwritten by edits)</span></label>
@@ -134,11 +186,31 @@
   </div>
 
   <div class="canvas-container">
-    <div class="mode-badge" id="mode_badge">Mode: View &amp; Move Nodes</div>
-    <div class="tier-bg-label" style="top: 12%;">Step 1 — Pada Level (Words)</div>
-    <div class="tier-bg-label" style="top: 45%;">Step 2 — Padārtha Level (Denoted Meanings)</div>
-    <div class="tier-bg-label" style="top: 80%;">Step 3 — Vākya-ārtha Integration</div>
-    <div id="cy"></div>
+    <div class="canvas-toolbar">
+      <div class="canvas-toolbar-group">
+        <button type="button" class="canvas-sidebar-toggle" id="btn_toggle_left" onclick="toggleLeftSidebar()" title="Collapse or expand left sidebar">◀ Sentences</button>
+        <div class="mode-badge" id="mode_badge">Mode: View &amp; Move Nodes</div>
+      </div>
+      <div class="canvas-toolbar-group">
+        <div class="zoom-pill" title="Canvas zoom controls (scrollbars appear automatically)">
+          <button type="button" onclick="adjustCanvasZoom(-0.15)" title="Zoom out">−</button>
+          <span id="zoom_level_label">100%</span>
+          <button type="button" onclick="adjustCanvasZoom(0.15)" title="Zoom in">+</button>
+          <button type="button" onclick="resetCanvasZoom(1)" title="Reset to 100% scrollable view">100%</button>
+          <button type="button" onclick="fitCanvasToView()" title="Fit entire graph in viewport">Fit</button>
+        </div>
+        <button type="button" class="canvas-expand-btn" id="btn_full_canvas" onclick="toggleFullCanvas()" title="Collapse or expand both sidebars">⛶ Full Canvas</button>
+        <button type="button" class="canvas-sidebar-toggle" id="btn_toggle_right" onclick="toggleRightSidebar()" title="Collapse or expand right sidebar">Inspector ▶</button>
+      </div>
+    </div>
+    <div class="canvas-scroll" id="canvas_scroll">
+      <div id="cy_stage">
+        <div class="tier-bg-label" id="tier_lbl_1" style="top: 16px;">Step 1 — Pada Level (Words)</div>
+        <div class="tier-bg-label" id="tier_lbl_2" style="top: 196px;">Step 2 — Padārtha Level (Denoted Meanings)</div>
+        <div class="tier-bg-label" id="tier_lbl_3" style="top: 376px;">Step 3 — Vākya-ārtha Integration</div>
+        <div id="cy"></div>
+      </div>
+    </div>
     <div id="radial_menu"></div>
     <div id="inline_editor" style="display:none; position:fixed; z-index:2100; background:#FFFFFF; border:1px solid #C8D9FA; border-radius:8px; box-shadow:0 8px 24px rgba(28,36,52,0.18); padding:12px; width:270px;">
       <div id="inline_editor_title" style="font-size:11px; font-weight:600; text-transform:uppercase; color:var(--gray); margin-bottom:8px;">Edit Element</div>
@@ -151,7 +223,10 @@
   </div>
 
   <div class="panel panel-right">
-    <h2>Add New Node</h2>
+    <div class="panel-head">
+      <h2>Add New Node</h2>
+      <button type="button" class="panel-collapse-btn" onclick="toggleRightSidebar()" title="Collapse right sidebar">Hide ▶</button>
+    </div>
     <label>Node Text / Label</label>
     <input type="text" id="custom_node_label" placeholder="e.g. राम"/>
     <label>Grammatical Layer Tier</label>
@@ -168,6 +243,7 @@
       <option value="(सम्प्रदान)">सम्प्रदान (Recipient)</option>
       <option value="(अपादान)">अपादान (Ablative)</option>
       <option value="(अधिकरण)">अधिकरण (Locative)</option>
+      <option value="(मुख्यविशेष्य)">मुख्यविशेष्य (Finite Verb Head)</option>
       <option value="(व्यापार)">व्यापार (Action/Activity)</option>
       <option value="(फल)">फल (Result)</option>
       <option value="(विशेषण)">विशेषण (Modifier)</option>
@@ -213,6 +289,7 @@
           <option value="(सम्प्रदान)">सम्प्रदान (Recipient)</option>
           <option value="(अपादान)">अपादान (Ablative)</option>
           <option value="(अधिकरण)">अधिकरण (Locative)</option>
+          <option value="(मुख्यविशेष्य)">मुख्यविशेष्य (Finite Verb Head)</option>
           <option value="(व्यापार)">व्यापार (Action/Activity)</option>
           <option value="(फल)">फल (Result)</option>
           <option value="(विशेषण)">विशेषण (Modifier)</option>
@@ -246,30 +323,33 @@ const EXAMPLES = {
   rama: {
     sentence: "रामः वनम् गच्छति।",
     sb_words: "(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)(प्रकृ-सु_प्रनि-त्यर्थ-राम_वि)\n(प्रकृ-वन_प्रनि-त्यर्थ-वन_वि)(प्रकृ-अम्_प्रनि-कर्म_वि)\n(प्रकृ-गम्_प्रनि-व्यापार_वि)(प्रकृ-ति_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ति_प्रनि-वर्तमानकाल_वि)(प्रकृ-ति_प्रनि-एकवचन_वि)",
-    sb_sentence: "(वर्तमान_प्रनि-((प्रकृ-वन_प्रनि-कर्म_वि)_प्रनि-(((प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-गमन_वि)_वि)_वि)"
+    sb_sentence: "(वर्तमान_प्रनि-((प्रकृ-वन_प्रनि-कर्म_वि)_प्रनि-(((प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-गमन_वि)_वि)_वि)",
+    traditional_view: "वर्तमानकालिकः वनकर्मकः रामाभिन्न-प्रथमपुरुषैकवचन-कर्तृकः गमनानुकूलव्यापारः"
   },
   krishna: {
     sentence: "कृष्णः गोकुलात् आगच्छति।",
     sb_words: "(प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)(प्रकृ-सु_प्रनि-त्यर्थ-कृष्ण_वि)\n(प्रकृ-गोकुल_प्रनि-त्यर्थ-गोकुल_वि)(प्रकृ-ङसि_प्रनि-अपादान_वि)\n(प्रकृ-आगम्_प्रनि-व्यापार_वि)(प्रकृ-ति_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ति_प्रनि-वर्तमानकाल_वि)(प्रकृ-ति_प्रनि-एकवचन_वि)",
-    sb_sentence: "(वर्तमान_प्रनि-((प्रकृ-गोकुल_प्रनि-अपादान_वि)_प्रनि-(((प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-आगमन_वि)_वि)_वि)"
+    sb_sentence: "(वर्तमान_प्रनि-((प्रकृ-गोकुल_प्रनि-अपादान_वि)_प्रनि-(((प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-आगमन_वि)_वि)_वि)",
+    traditional_view: "वर्तमानकालिकः गोकुल-अपादानकः कृष्णभिन्न-प्रथमपुरुषैकवचन-कर्तृकः आगमनानुकूलव्यापारः"
   },
   devadatta: {
     sentence: "देवदत्तः वैयाकरणेषु श्रेष्ठः वर्तते।",
     sb_words: "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-त्यर्थ-देवदत्त_वि)\n(प्रकृ-वैयाकरण_प्रनि-त्यर्थ-वैयाकरण_वि)(प्रकृ-सुप्_प्रनि-अधिकरण_वि)\n(प्रकृ-श्रेष्ठ_प्रनि-विशेषण_वि)(प्रकृ-सु_प्रनि-त्यर्थ-श्रेष्ठ_वि)\n(प्रकृ-वृत्_प्रनि-व्यापार_वि)(प्रकृ-ते_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ते_प्रनि-वर्तमानकाल_वि)(प्रकृ-ते_प्रनि-एकवचन_वि)",
-    sb_sentence: "(वर्तमान_प्रनि-(((प्रकृ-वैयाकरण_प्रनि-निर्धारण_वि)_प्रनि-(प्रकृ-श्रेष्ठ_प्रनि_विशेषण_वि)_वि)_प्रनि-(((प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-वर्तन_वि)_वि)_वि)"
+    sb_sentence: "(वर्तमान_प्रनि-(((प्रकृ-वैयाकरण_प्रनि-निर्धारण_वि)_प्रनि-(प्रकृ-श्रेष्ठ_प्रनि_विशेषण_वि)_वि)_प्रनि-(((प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-वर्तन_वि)_वि)_वि)",
+    traditional_view: "वर्तमानकालिकः वैयाकरणनिर्धारणविशिष्ट-श्रेष्ठविशेषणविशिष्ट-देवदत्ताभिन्न-प्रथमपुरुषैकवचन-कर्तृकः वर्तनानुकूलव्यापारः"
   }
 };
 
 const RELATION_PRESETS = [
   {rel: "प्रकारतानिरूपितविशेष्यता-", type: "maroon"}, {rel: "विशेषण-विशेष्य", type: "maroon"},
-  {rel: "मुख्य-विशेष्य", type: "maroon"}, {rel: "कर्तृ", type: "maroon"},
+  {rel: "वाक्यार्थबोध", type: "maroon"}, {rel: "कर्तृ", type: "maroon"},
   {rel: "कर्म", type: "maroon"}, {rel: "segment", type: "gray"}
 ];
 
 let cy = null, eh = null, activeElement = null, drawMode = false, relinkMode = false,
     currentSentenceId = null, sentenceCache = [], relinkPendingEdgeId = null, radialTargetEdgeId = null,
-    inlineTargetElement = null,
-    lastGeneratedSbWords = null, lastGeneratedModelName = null,
+    inlineTargetElement = null, chatHistory = [], chatBusy = false,
+    lastGeneratedSbWords = null, lastGeneratedModelName = null, lastGeneratedTraditionalView = null,
     undoStack = [], redoStack = [], dragStartSnapshot = null, inspectorDirtyPushed = false;
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -302,8 +382,175 @@ document.addEventListener("DOMContentLoaded", () => {
       redoEdit();
     }
   });
+  const chatInp = document.getElementById('chat_input');
+  if (chatInp) {
+    chatInp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChatMessage();
+      }
+    });
+  }
+  ['sentence_input', 'json_input', 'sb_sentence_input'].forEach(id => {
+    const inp = document.getElementById(id);
+    if (inp) inp.addEventListener('input', () => updateChatContextBar());
+  });
+  window.addEventListener('resize', () => {
+    resizeAndFitGraph();
+  });
+  updateSidebarToggleButtons();
+  renderChatMessages();
   refreshSentenceList();
 });
+
+let leftCollapsed = false;
+let rightCollapsed = false;
+let canvasZoom = 1.0;
+let canvasFitMode = false;
+
+function updateZoomLabel() {
+  const lbl = document.getElementById('zoom_level_label');
+  if (!lbl) return;
+  lbl.textContent = canvasFitMode ? 'Fit' : `${Math.round(canvasZoom * 100)}%`;
+}
+
+function layoutCanvasStage() {
+  const scrollEl = document.getElementById('canvas_scroll');
+  const stageEl = document.getElementById('cy_stage');
+  if (!scrollEl || !stageEl) return;
+
+  const vw = Math.max(300, scrollEl.clientWidth);
+  const vh = Math.max(260, scrollEl.clientHeight);
+
+  if (!cy || cy.nodes().length === 0 || canvasFitMode) {
+    stageEl.style.width = '100%';
+    stageEl.style.height = '100%';
+    if (cy) {
+      cy.resize();
+      if (cy.nodes().length > 0) {
+        cy.fit(undefined, 36);
+      }
+    }
+    updateZoomLabel();
+    return;
+  }
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  cy.nodes().forEach(n => {
+    const p = n.position();
+    const tier = n.data('tier');
+    const isMv = Boolean(n.data('mukhyaVisheshya') || n.data('role') === '(मुख्यविशेष्य)');
+    const hw = tier === 'vakyartha' ? 215 : (isMv ? 86 : 75);
+    const hh = tier === 'vakyartha' ? 46 : (isMv ? 34 : 32);
+    minX = Math.min(minX, p.x - hw);
+    minY = Math.min(minY, p.y - hh);
+    maxX = Math.max(maxX, p.x + hw);
+    maxY = Math.max(maxY, p.y + hh);
+  });
+
+  const padX = 90;
+  const padY = 64;
+  const contentW = Math.ceil((maxX - minX) * canvasZoom + padX * 2);
+  const contentH = Math.ceil((maxY - minY) * canvasZoom + padY * 2);
+  const stageW = Math.max(vw, contentW);
+  const stageH = Math.max(vh, contentH);
+
+  stageEl.style.width = stageW + 'px';
+  stageEl.style.height = stageH + 'px';
+
+  cy.resize();
+
+  const graphScaledW = (maxX - minX) * canvasZoom;
+  const graphScaledH = (maxY - minY) * canvasZoom;
+  const offsetX = Math.max(padX, Math.round((stageW - graphScaledW) / 2));
+  const offsetY = Math.max(padY, Math.round((stageH - graphScaledH) / 2));
+  const panX = offsetX - minX * canvasZoom;
+  const panY = offsetY - minY * canvasZoom;
+
+  cy.viewport({
+    zoom: canvasZoom,
+    pan: { x: panX, y: panY }
+  });
+
+  const t1 = document.getElementById('tier_lbl_1');
+  const t2 = document.getElementById('tier_lbl_2');
+  const t3 = document.getElementById('tier_lbl_3');
+  if (t1) t1.style.top = Math.max(10, Math.round(panY + 60 * canvasZoom - 46)) + 'px';
+  if (t2) t2.style.top = Math.max(110, Math.round(panY + 240 * canvasZoom - 46)) + 'px';
+  if (t3) t3.style.top = Math.max(220, Math.round(panY + 420 * canvasZoom - 54)) + 'px';
+
+  updateZoomLabel();
+}
+
+function adjustCanvasZoom(delta) {
+  canvasFitMode = false;
+  canvasZoom = Math.min(2.0, Math.max(0.5, Math.round((canvasZoom + delta) * 100) / 100));
+  layoutCanvasStage();
+}
+
+function resetCanvasZoom(z) {
+  canvasFitMode = false;
+  canvasZoom = z || 1.0;
+  layoutCanvasStage();
+}
+
+function fitCanvasToView() {
+  canvasFitMode = true;
+  layoutCanvasStage();
+}
+
+function resizeAndFitGraph() {
+  if (!cy) return;
+  requestAnimationFrame(() => layoutCanvasStage());
+  setTimeout(() => layoutCanvasStage(), 230);
+}
+
+function updateSidebarToggleButtons() {
+  const ws = document.getElementById('workspace');
+  if (ws) {
+    ws.classList.toggle('left-collapsed', leftCollapsed);
+    ws.classList.toggle('right-collapsed', rightCollapsed);
+  }
+  const btnLeft = document.getElementById('btn_toggle_left');
+  if (btnLeft) {
+    btnLeft.classList.toggle('collapsed', leftCollapsed);
+    btnLeft.textContent = leftCollapsed ? '▶ Sentences' : '◀ Sentences';
+    btnLeft.title = leftCollapsed ? 'Expand left sidebar' : 'Collapse left sidebar';
+  }
+  const btnRight = document.getElementById('btn_toggle_right');
+  if (btnRight) {
+    btnRight.classList.toggle('collapsed', rightCollapsed);
+    btnRight.textContent = rightCollapsed ? '◀ Inspector' : 'Inspector ▶';
+    btnRight.title = rightCollapsed ? 'Expand right sidebar' : 'Collapse right sidebar';
+  }
+  const btnFull = document.getElementById('btn_full_canvas');
+  if (btnFull) {
+    const both = leftCollapsed && rightCollapsed;
+    btnFull.classList.toggle('active', both);
+    btnFull.textContent = both ? '◫ Show Panels' : '⛶ Full Canvas';
+    btnFull.title = both ? 'Restore both sidebars' : 'Collapse both sidebars for full canvas';
+  }
+}
+
+function toggleLeftSidebar() {
+  leftCollapsed = !leftCollapsed;
+  updateSidebarToggleButtons();
+  resizeAndFitGraph();
+}
+
+function toggleRightSidebar() {
+  rightCollapsed = !rightCollapsed;
+  updateSidebarToggleButtons();
+  resizeAndFitGraph();
+}
+
+function toggleFullCanvas() {
+  const bothCollapsed = leftCollapsed && rightCollapsed;
+  leftCollapsed = !bothCollapsed;
+  rightCollapsed = !bothCollapsed;
+  updateSidebarToggleButtons();
+  resizeAndFitGraph();
+}
 
 function captureSnapshot(excludeId) {
   if (!cy) return [];
@@ -391,13 +638,28 @@ function setStatus(msg, cls) {
   el.className = cls || '';
   el.textContent = msg || '';
 }
+function _renderModelMeta(traditionalView, sbSentence) {
+  const metaWrap = document.getElementById('model_meta_wrap');
+  if (traditionalView || sbSentence) {
+    metaWrap.innerHTML =
+      (traditionalView ? `<div><strong>Traditional View:</strong> ${escapeHtml(traditionalView)}</div>` : '') +
+      (sbSentence ? `<div style="margin-top:4px; word-break:break-all;"><strong>sb_sentence:</strong> ${escapeHtml(sbSentence)}</div>` : '');
+    metaWrap.style.display = 'block';
+  } else {
+    metaWrap.style.display = 'none';
+  }
+}
+
 function loadExample(key) {
   document.getElementById('sentence_input').value = EXAMPLES[key].sentence;
   document.getElementById('json_input').value = EXAMPLES[key].sb_words;
   document.getElementById('sb_sentence_input').value = EXAMPLES[key].sb_sentence || '';
-  lastGeneratedSbWords = null; lastGeneratedModelName = null;
+  lastGeneratedSbWords = null;
+  lastGeneratedModelName = null;
+  lastGeneratedTraditionalView = EXAMPLES[key].traditional_view || null;
   document.getElementById('model_output_wrap').style.display = 'none';
-  document.getElementById('model_meta_wrap').style.display = 'none';
+  _renderModelMeta(lastGeneratedTraditionalView, EXAMPLES[key].sb_sentence || '');
+  updateChatContextBar();
 }
 
 async function generateSbWords() {
@@ -424,15 +686,9 @@ async function generateSbWords() {
     document.getElementById('sb_sentence_input').value = data.sb_sentence || '';
     lastGeneratedSbWords = data.sb_words;
     lastGeneratedModelName = data.model_name || 'gemini';
-    const metaWrap = document.getElementById('model_meta_wrap');
-    if (data.traditional_view || data.sb_sentence) {
-      metaWrap.innerHTML =
-        (data.traditional_view ? `<div><strong>Traditional View:</strong> ${data.traditional_view}</div>` : '') +
-        (data.sb_sentence ? `<div style="margin-top:4px; word-break:break-all;"><strong>sb_sentence:</strong> ${data.sb_sentence}</div>` : '');
-      metaWrap.style.display = 'block';
-    } else {
-      metaWrap.style.display = 'none';
-    }
+    lastGeneratedTraditionalView = data.traditional_view || null;
+    _renderModelMeta(data.traditional_view, data.sb_sentence);
+    updateChatContextBar();
     setStatus('Generated — review it below, then click "Parse & Save".', 'success');
   } catch (e) {
     setStatus('Error generating: ' + e.message, 'error');
@@ -479,15 +735,25 @@ function formatNodeDisplay(n) {
     return voice ? `${label}\n[${voice}]` : label;
   }
   if (tier === 'padartha') {
+    const isMv = roleRaw === 'मुख्यविशेष्य' || Boolean(n.data('mukhyaVisheshya'));
+    if (isMv) {
+      return `${label || 'व्यापार'}\n(मुख्यविशेष्य)`;
+    }
     if (roleRaw === 'त्यर्थ') return label;
     if (roleRaw.includes('व्यापार') || roleRaw.includes('फल') || roleRaw === 'विशेषण') {
-      return label && label !== roleRaw ? `${label}\n(${roleRaw})` : roleRaw;
+      if (!label || label === roleRaw) return roleRaw;
+      if (label.includes(roleRaw)) return label;
+      return `${label}\n(${roleRaw})`;
     }
     if (!roleRaw || label === roleRaw) return label || roleRaw;
     if (AFFIX_DISPLAY_OVERRIDES.has(label) || (prakriti && label === prakriti)) {
       return roleRaw;
     }
     return label ? `${label}\n(${roleRaw})` : roleRaw;
+  }
+  if (tier === 'vakyartha') {
+    if (!label || label === 'वाक्यार्थ') return 'वाक्यार्थ';
+    return label.startsWith('वाक्यार्थ') ? label : `वाक्यार्थ:\n${label}`;
   }
   return label;
 }
@@ -570,6 +836,7 @@ async function deleteSentenceCard(id, ev) {
     refreshEdgeFormSelectors();
     document.getElementById('inspector_empty').style.display = 'block';
     document.getElementById('inspector_form').style.display = 'none';
+    updateChatContextBar();
   }
   refreshSentenceList();
 }
@@ -585,6 +852,7 @@ async function parseAndSave() {
       body: JSON.stringify({
         sentence, sb_words: sbWords,
         sb_sentence: sbSentence,
+        traditional_view: lastGeneratedTraditionalView || '',
         model_raw_sb_words: lastGeneratedSbWords,
         model_name: lastGeneratedModelName,
       })
@@ -596,8 +864,11 @@ async function parseAndSave() {
     renderGraph(payload.elements);
     _showModelOutput(lastGeneratedSbWords);
     lastGeneratedSbWords = null; lastGeneratedModelName = null;
-    refreshSentenceList();
-    setStatus('Sentence parsed and saved to database.', 'success');
+    lastGeneratedTraditionalView = payload.traditional_view || lastGeneratedTraditionalView || null;
+    _renderModelMeta(lastGeneratedTraditionalView, payload.sb_sentence || sbSentence);
+    await refreshSentenceList();
+    updateChatContextBar();
+    setStatus('Sentence parsed, rendered with Traditional View, and saved.', 'success');
   } catch (e) { setStatus('Error: ' + e.message, 'error'); }
 }
 
@@ -609,10 +880,15 @@ async function loadSentence(id, preserveHistory) {
     currentSentenceId = id;
     if (!preserveHistory) clearHistory();
     renderGraph(payload.elements);
+    const cached = sentenceCache.find(s => s.id === id);
+    document.getElementById('sentence_input').value = payload.sentence || (cached && cached.text) || '';
     _syncSbWordsBox(payload.raw_sb_words);
     document.getElementById('sb_sentence_input').value = payload.sb_sentence || '';
+    lastGeneratedTraditionalView = payload.traditional_view || null;
     _showModelOutput(payload.model_raw_sb_words);
-    refreshSentenceList();
+    _renderModelMeta(payload.traditional_view, payload.sb_sentence);
+    await refreshSentenceList();
+    updateChatContextBar();
     setStatus('Loaded sentence #' + id + '.', 'success');
   } catch (e) { setStatus('Error: ' + e.message, 'error'); }
 }
@@ -663,6 +939,7 @@ async function toggleVerified() {
 function _syncSbWordsBox(raw_sb_words) {
   if (typeof raw_sb_words === 'string') {
     document.getElementById('json_input').value = raw_sb_words;
+    updateChatContextBar();
   }
 }
 
@@ -726,8 +1003,12 @@ function setupInspectorListeners() {
   document.getElementById('ins_role').addEventListener('change', (e) => {
     if (activeElement && activeElement.isNode()) {
       _ensureInspectorUndoSnapshot();
-      activeElement.data('role', e.target.value);
-      persistPatch(activeElement.id(), { data: { role: e.target.value } });
+      const nextRole = e.target.value;
+      const isMv = nextRole === '(मुख्यविशेष्य)';
+      activeElement.data('role', nextRole);
+      activeElement.data('mukhyaVisheshya', isMv);
+      if (cy) cy.style().update();
+      persistPatch(activeElement.id(), { data: { role: nextRole, mukhyaVisheshya: isMv } });
       refreshEdgeFormSelectors();
     }
   });
@@ -792,6 +1073,7 @@ function showInspector(elem) {
     }
     document.getElementById('ins_rel').value = elem.data('relation') || '';
   }
+  updateChatContextBar();
 }
 
 async function deleteSelectedElement() {
@@ -812,37 +1094,211 @@ async function deleteSelectedElement() {
   } catch (e) { setStatus('Error: ' + e.message, 'error'); }
 }
 
+function triggerFileDownload(filename, contentOrBlob, mimeType) {
+  const blob = contentOrBlob instanceof Blob
+    ? contentOrBlob
+    : new Blob([contentOrBlob], { type: mimeType || 'application/octet-stream' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.style.display = 'none';
+  a.href = url;
+  a.download = filename;
+  a.target = '_self';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => a.remove(), 100);
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+
+function downloadBracketData() {
+  const sentence = document.getElementById('sentence_input').value.trim();
+  const sbWords = document.getElementById('json_input').value.trim();
+  const sbSentence = document.getElementById('sb_sentence_input').value.trim();
+  if (!sentence && !sbWords && !sbSentence) {
+    setStatus('Generate or enter a sentence and bracket data first.', 'error');
+    return;
+  }
+  const modelWrap = document.getElementById('model_output_wrap');
+  const modelBox = document.getElementById('model_output_box');
+  const modelRaw = (modelWrap && modelWrap.style.display !== 'none' && modelBox && modelBox.value.trim())
+    ? modelBox.value.trim()
+    : (lastGeneratedSbWords || null);
+  const payload = {
+    id: currentSentenceId || null,
+    sentence,
+    sb_words: sbWords,
+    sb_sentence: sbSentence,
+    traditional_view: lastGeneratedTraditionalView || null,
+    model_raw_sb_words: modelRaw,
+    exported_at: new Date().toISOString()
+  };
+  const filename = currentSentenceId
+    ? `sentence_${currentSentenceId}_bracket_data.json`
+    : 'shabdabodha_bracket_data.json';
+  triggerFileDownload(filename, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+  setStatus(`Downloaded ${filename}.`, 'success');
+}
+
 async function exportDatasetItem() {
-  if (!currentSentenceId) { setStatus('Load a sentence first.', 'error'); return; }
+  const typedSentence = document.getElementById('sentence_input').value.trim();
+  const editorSbWords = document.getElementById('json_input').value.trim();
+  const editorSbSentence = document.getElementById('sb_sentence_input').value.trim();
   try {
-    const res = await fetch(`/api/sentences/${currentSentenceId}/export`);
-    const data = await res.json();
-    if (data.error) throw new Error(data.error);
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `sentence_${currentSentenceId}_shabdabodha.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    setStatus(`Exported sentence #${currentSentenceId} graph JSON.`, 'success');
+    if (currentSentenceId) {
+      const res = await fetch(`/api/sentences/${currentSentenceId}/export`);
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+      const filename = `sentence_${currentSentenceId}_shabdabodha.json`;
+      triggerFileDownload(filename, JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+      setStatus(`Exported sentence #${currentSentenceId} graph JSON.`, 'success');
+      return;
+    }
+    if (!typedSentence && !editorSbWords && !editorSbSentence && !cy) {
+      setStatus('Generate or load a sentence first.', 'error');
+      return;
+    }
+    const draftPayload = {
+      sentence: typedSentence,
+      sb_words: editorSbWords,
+      sb_sentence: editorSbSentence,
+      traditional_view: lastGeneratedTraditionalView || null,
+      model_raw_sb_words: lastGeneratedSbWords || null,
+      elements: cy ? cy.elements().jsons() : []
+    };
+    triggerFileDownload('shabdabodha_draft_graph.json', JSON.stringify(draftPayload, null, 2), 'application/json;charset=utf-8');
+    setStatus('Exported current draft JSON.', 'success');
   } catch (e) {
     setStatus('Export error: ' + e.message, 'error');
   }
 }
 
 function exportGraphPng() {
-  if (!currentSentenceId || !cy) { setStatus('Load a sentence first.', 'error'); return; }
-  const dataUrl = cy.png({ full: true, bg: '#FAFAFA', scale: 2 });
-  const a = document.createElement('a');
-  a.href = dataUrl;
-  a.download = `sentence_${currentSentenceId}_graph.png`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setStatus(`Exported sentence #${currentSentenceId} graph PNG.`, 'success');
+  if (!cy || cy.nodes().length === 0) { setStatus('Render or load a graph first.', 'error'); return; }
+  const blob = cy.png({ output: 'blob', full: true, bg: '#FAFAFA', scale: 2 });
+  const filename = currentSentenceId ? `sentence_${currentSentenceId}_graph.png` : 'shabdabodha_graph.png';
+  triggerFileDownload(filename, blob, 'image/png');
+  setStatus(`Exported ${filename}.`, 'success');
+}
+
+function exportGraphSvg() {
+  if (!cy || cy.nodes().length === 0) { setStatus('Render or load a graph first.', 'error'); return; }
+  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const nodes = cy.nodes();
+  const edges = cy.edges();
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  nodes.forEach(n => {
+    const bb = n.boundingBox({ includeLabels: true });
+    minX = Math.min(minX, bb.x1);
+    minY = Math.min(minY, bb.y1);
+    maxX = Math.max(maxX, bb.x2);
+    maxY = Math.max(maxY, bb.y2);
+  });
+  const pad = 48;
+  const vx = Math.floor(minX - pad);
+  const vy = Math.floor(minY - pad);
+  const vw = Math.max(400, Math.ceil((maxX - minX) + pad * 2));
+  const vh = Math.max(300, Math.ceil((maxY - minY) + pad * 2));
+
+  const svgParts = [
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${vw}" height="${vh}" viewBox="${vx} ${vy} ${vw} ${vh}">`,
+    `<defs>`,
+    `  <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#7F8C8D"/></marker>`,
+    `  <marker id="arrow-maroon" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#A0003B"/></marker>`,
+    `</defs>`,
+    `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" fill="#FAFAFA"/>`
+  ];
+
+  // Track parallel edge offsets
+  const pairCounts = new Map();
+  edges.forEach(e => {
+    const key = [e.source().id(), e.target().id()].sort().join('|');
+    pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+  });
+  const pairSeen = new Map();
+
+  edges.forEach(e => {
+    const src = e.source();
+    const tgt = e.target();
+    if (!src.length || !tgt.length) return;
+    const sp = e.sourceEndpoint();
+    const tp = e.targetEndpoint();
+    const isSeg = e.data('relation') === 'segment' || e.data('type') === 'gray';
+    const stroke = isSeg ? '#7F8C8D' : '#A0003B';
+    const marker = isSeg ? 'url(#arrow-gray)' : 'url(#arrow-maroon)';
+    const labelText = isSeg ? formatSegmentLabel(e) : (e.data('relation') || '');
+
+    const key = [src.id(), tgt.id()].sort().join('|');
+    const total = pairCounts.get(key) || 1;
+    const idx = pairSeen.get(key) || 0;
+    pairSeen.set(key, idx + 1);
+
+    const mx = (sp.x + tp.x) / 2;
+    const my = (sp.y + tp.y) / 2;
+    const dx = tp.x - sp.x;
+    const dy = tp.y - sp.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const curveOffset = total > 1 ? (idx - (total - 1) / 2) * 38 : (isSeg ? 0 : 18);
+    const cx = mx - (dy / len) * curveOffset;
+    const cyPt = my + (dx / len) * curveOffset;
+
+    svgParts.push(`<path d="M ${sp.x.toFixed(1)} ${sp.y.toFixed(1)} Q ${cx.toFixed(1)} ${cyPt.toFixed(1)} ${tp.x.toFixed(1)} ${tp.y.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="2" marker-end="${marker}"/>`);
+    if (labelText) {
+      const lx = 0.25 * sp.x + 0.5 * cx + 0.25 * tp.x;
+      const ly = 0.25 * sp.y + 0.5 * cyPt + 0.25 * tp.y;
+      const pillW = Math.max(28, labelText.length * 7.2 + 12);
+      svgParts.push(`<rect x="${(lx - pillW / 2).toFixed(1)}" y="${(ly - 9).toFixed(1)}" width="${pillW.toFixed(1)}" height="18" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>`);
+      svgParts.push(`<text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" font-family="Noto Sans Devanagari, Inter, sans-serif" font-size="10" font-weight="600" fill="${isSeg ? '#2C3E50' : '#4A001E'}">${esc(labelText)}</text>`);
+    }
+  });
+
+  nodes.forEach(n => {
+    const pos = n.position();
+    const tier = n.data('tier');
+    const isMv = Boolean(n.data('mukhyaVisheshya') || n.data('role') === '(मुख्यविशेष्य)');
+    const w = tier === 'vakyartha' ? 410 : (isMv ? 158 : 134);
+    const h = tier === 'vakyartha' ? 78 : (isMv ? 54 : 50);
+    const x = pos.x - w / 2;
+    const y = pos.y - h / 2;
+    const fill = tier === 'pada' ? '#D6E4F0' : tier === 'vakyartha' ? '#FFE2E2' : (isMv ? '#E8F5E9' : '#D5E8D4');
+    const stroke = tier === 'pada' ? '#5B9BD5' : tier === 'vakyartha' ? '#C0504D' : (isMv ? '#2E7D32' : '#82B366');
+    const sw = tier === 'vakyartha' ? '2' : (isMv ? '2.5' : '1.5');
+    svgParts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w}" height="${h}" rx="10" ry="10" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
+
+    const rawText = formatNodeDisplay(n);
+    const maxChars = tier === 'vakyartha' ? 50 : (isMv ? 20 : 18);
+    const wrappedLines = [];
+    rawText.split('\n').forEach(line => {
+      if (line.length <= maxChars) {
+        wrappedLines.push(line);
+      } else {
+        const words = line.split(/\s+/);
+        let cur = '';
+        words.forEach(wd => {
+          if ((cur + ' ' + wd).trim().length > maxChars && cur) {
+            wrappedLines.push(cur);
+            cur = wd;
+          } else {
+            cur = cur ? cur + ' ' + wd : wd;
+          }
+        });
+        if (cur) wrappedLines.push(cur);
+      }
+    });
+    const lineHeight = 14;
+    const startY = pos.y - ((wrappedLines.length - 1) * lineHeight) / 2 + 4;
+    const fontWeight = (tier === 'pada' || tier === 'vakyartha' || isMv) ? '600' : '400';
+    svgParts.push(`<text x="${pos.x.toFixed(1)}" y="${startY.toFixed(1)}" text-anchor="middle" font-family="Noto Sans Devanagari, Inter, sans-serif" font-size="11.5" font-weight="${fontWeight}" fill="#1C2434">`);
+    wrappedLines.forEach((ln, idx) => {
+      svgParts.push(`<tspan x="${pos.x.toFixed(1)}" dy="${idx === 0 ? 0 : lineHeight}">${esc(ln)}</tspan>`);
+    });
+    svgParts.push(`</text>`);
+  });
+
+  svgParts.push(`</svg>`);
+  const filename = currentSentenceId ? `sentence_${currentSentenceId}_graph.svg` : 'shabdabodha_graph.svg';
+  triggerFileDownload(filename, svgParts.join('\n'), 'image/svg+xml;charset=utf-8');
+  setStatus(`Exported ${filename}.`, 'success');
 }
 
 function renderGraph(elements) {
@@ -854,10 +1310,12 @@ function renderGraph(elements) {
   cy = cytoscape({
     container: document.getElementById('cy'),
     elements: safeElements,
+    userZoomingEnabled: false,
     style: [
-      { selector: 'node', style: { 'label': (ele) => formatNodeDisplay(ele), 'text-valign': 'center', 'text-halign': 'center', 'text-wrap': 'wrap', 'text-max-width': '108px', 'font-size': '11px', 'background-color': '#D5E8D4', 'border-width': 1.5, 'border-color': '#82B366', 'width': 116, 'height': 46, 'shape': 'round-rectangle', 'font-family': 'Noto Sans Devanagari' }},
+      { selector: 'node', style: { 'label': (ele) => formatNodeDisplay(ele), 'text-valign': 'center', 'text-halign': 'center', 'text-wrap': 'wrap', 'text-max-width': '124px', 'font-size': '11px', 'background-color': '#D5E8D4', 'border-width': 1.5, 'border-color': '#82B366', 'width': 134, 'height': 50, 'shape': 'round-rectangle', 'font-family': 'Noto Sans Devanagari' }},
       { selector: 'node[tier="pada"]', style: { 'background-color': '#D6E4F0', 'border-color': '#5B9BD5', 'font-weight': 'bold' }},
-      { selector: 'node[tier="vakyartha"]', style: { 'background-color': '#FFD7D7', 'border-color': '#C0504D', 'shape': 'ellipse' }},
+      { selector: 'node[?mukhyaVisheshya], node[role="(मुख्यविशेष्य)"]', style: { 'background-color': '#E8F5E9', 'border-color': '#2E7D32', 'border-width': 2.5, 'font-weight': '600', 'width': 158, 'height': 54, 'text-max-width': '146px' }},
+      { selector: 'node[tier="vakyartha"]', style: { 'background-color': '#FFE2E2', 'border-color': '#C0504D', 'border-width': 2, 'shape': 'round-rectangle', 'width': 410, 'height': 78, 'text-max-width': '384px', 'font-size': '11.5px', 'font-weight': '600', 'padding': '10px' }},
       { selector: 'edge', style: { 'width': 2, 'line-color': '#7F8C8D', 'target-arrow-color': '#7F8C8D', 'target-arrow-shape': 'triangle', 'curve-style': 'bezier', 'control-point-step-size': 40 }},
       { selector: 'edge[relation="segment"]', style: { 'label': (ele) => formatSegmentLabel(ele), 'font-size': '10px', 'font-weight': '600', 'color': '#2C3E50', 'text-background-opacity': 1, 'text-background-color': '#FAFAFA', 'text-background-padding': '2px', 'text-background-shape': 'roundrectangle', 'font-family': 'Noto Sans Devanagari' }},
       { selector: 'edge[type="maroon"]', style: { 'line-color': '#A0003B', 'target-arrow-color': '#A0003B', 'label': 'data(relation)', 'font-size': '9px', 'text-background-opacity': 1, 'text-background-color': '#ffffff', 'font-family': 'Noto Sans Devanagari' }}
@@ -865,7 +1323,9 @@ function renderGraph(elements) {
     layout: { name: 'preset' }
   });
 
-  cy.fit(undefined, 36);
+  canvasFitMode = false;
+  canvasZoom = 1.0;
+  layoutCanvasStage();
 
   cy.on('tap', (evt) => {
     if (evt.target === cy) {
@@ -1133,8 +1593,12 @@ async function saveInlineEditor() {
       });
     }
     if (roleSel) {
-      patchData.role = roleSel.value;
-      elem.data('role', roleSel.value);
+      const nextRole = roleSel.value;
+      const isMv = nextRole === '(मुख्यविशेष्य)';
+      patchData.role = nextRole;
+      patchData.mukhyaVisheshya = isMv;
+      elem.data('role', nextRole);
+      elem.data('mukhyaVisheshya', isMv);
     }
     if (cy) cy.style().update();
     persistPatch(elem.id(), { data: patchData });
@@ -1150,6 +1614,251 @@ function hideInlineEditor() {
   document.getElementById('inline_editor').style.display = 'none';
   inlineTargetElement = null;
 }
+
+function toggleChatDrawer() {
+  const drawer = document.getElementById('chat_drawer');
+  const isOpen = drawer.classList.toggle('open');
+  document.getElementById('btn_chat_toggle').classList.toggle('active', isOpen);
+  const fab = document.getElementById('btn_chat_fab');
+  if (fab) fab.classList.toggle('hidden', isOpen);
+  if (isOpen) {
+    updateChatContextBar();
+    document.getElementById('chat_input').focus();
+  }
+}
+
+function clearChatHistory() {
+  chatHistory = [];
+  renderChatMessages();
+}
+
+function collectWorkbenchContext() {
+  const activeSentenceObj = currentSentenceId ? sentenceCache.find(s => s.id === currentSentenceId) : null;
+  const typedSentence = document.getElementById('sentence_input').value.trim();
+  const sentence = typedSentence || (activeSentenceObj && activeSentenceObj.text) || '';
+  const sb_words = document.getElementById('json_input').value.trim();
+  const sb_sentence = document.getElementById('sb_sentence_input').value.trim();
+  const modelWrap = document.getElementById('model_output_wrap');
+  const modelBox = document.getElementById('model_output_box');
+  const model_raw_sb_words = (modelWrap && modelWrap.style.display !== 'none' && modelBox && modelBox.value.trim())
+    ? modelBox.value.trim()
+    : (lastGeneratedSbWords || '');
+  const traditional_view = lastGeneratedTraditionalView || '';
+  const effectiveSentenceId = (activeSentenceObj && typedSentence && activeSentenceObj.text !== typedSentence)
+    ? null
+    : currentSentenceId;
+
+  const graphIsStale = Boolean(activeSentenceObj && typedSentence && activeSentenceObj.text !== typedSentence);
+
+  let selectedElement = null;
+  if (!graphIsStale && activeElement && activeElement.length && cy) {
+    if (activeElement.isNode()) {
+      selectedElement = {
+        kind: 'node',
+        id: activeElement.id(),
+        tier: activeElement.data('tier') || '',
+        label: activeElement.data('label') || '',
+        prakriti: activeElement.data('prakriti') || '',
+        role: activeElement.data('role') || '',
+      };
+    } else if (activeElement.isEdge()) {
+      const isSeg = activeElement.data('relation') === 'segment' || activeElement.data('type') === 'gray';
+      selectedElement = {
+        kind: 'edge',
+        id: activeElement.id(),
+        relation: activeElement.data('relation') || '',
+        constituent: isSeg ? formatSegmentLabel(activeElement) : '',
+        sourceLabel: activeElement.source().data('label') || activeElement.data('source') || '',
+        targetLabel: activeElement.target().data('label') || activeElement.data('target') || '',
+      };
+    }
+  }
+
+  let graphSummary = null;
+  if (!graphIsStale && cy) {
+    const nodes = cy.nodes().map(n => ({
+      id: n.id(),
+      tier: n.data('tier') || '',
+      label: n.data('label') || '',
+      prakriti: n.data('prakriti') || '',
+      role: n.data('role') || '',
+    }));
+    const edges = cy.edges().map(e => ({
+      id: e.id(),
+      source: e.data('source') || '',
+      target: e.data('target') || '',
+      relation: e.data('relation') || '',
+      constituent: (e.data('relation') === 'segment' || e.data('type') === 'gray') ? formatSegmentLabel(e) : '',
+    }));
+    graphSummary = {
+      nodeCount: nodes.length,
+      edgeCount: edges.length,
+      nodes,
+      edges,
+    };
+  }
+
+  return {
+    sentenceId: effectiveSentenceId,
+    sentence,
+    sb_words,
+    sb_sentence,
+    model_raw_sb_words,
+    traditional_view,
+    selectedElement,
+    graphSummary,
+  };
+}
+
+function updateChatContextBar() {
+  const bar = document.getElementById('chat_context_bar');
+  if (!bar) return;
+  const ctx = collectWorkbenchContext();
+  const parts = [];
+  if (ctx.sentence) parts.push(`Sentence: ${ctx.sentence}`);
+  if (ctx.selectedElement) {
+    if (ctx.selectedElement.kind === 'node') {
+      parts.push(`Selected: ${ctx.selectedElement.label || ctx.selectedElement.id}`);
+    } else {
+      const edgeText = ctx.selectedElement.constituent || ctx.selectedElement.relation || ctx.selectedElement.id;
+      parts.push(`Selected arrow: ${edgeText}`);
+    }
+  }
+  bar.textContent = parts.length ? parts.join(' • ') : 'Context: Ready (load or enter a sentence)';
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatChatText(text) {
+  let html = escapeHtml(text);
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\n/g, '<br/>');
+  return html;
+}
+
+function renderChatMessages(pending = false, errorMsg = '') {
+  const box = document.getElementById('chat_messages');
+  if (!box) return;
+  box.innerHTML = '';
+
+  if (chatHistory.length === 0 && !pending && !errorMsg) {
+    const intro = document.createElement('div');
+    intro.className = 'chat-msg model';
+    intro.textContent = 'Ask me about Pāṇinian rules, nominative कर्तृ/कर्म in active & passive voice, vibhakti links, or step-by-step corrections for the active graph.';
+    box.appendChild(intro);
+
+    const starters = document.createElement('div');
+    starters.className = 'chat-starters';
+    [
+      'Explain the Pāṇinian analysis of the current sentence',
+      'Check the current graph for nominative or passive voice issues',
+      'How should I fix or relink the selected element?',
+      'Give the traditional Śābdabodha paraphrase for this sentence'
+    ].forEach(prompt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chat-starter-btn';
+      btn.textContent = prompt;
+      btn.onclick = () => sendChatMessage(prompt);
+      starters.appendChild(btn);
+    });
+    box.appendChild(starters);
+    return;
+  }
+
+  chatHistory.forEach(turn => {
+    const div = document.createElement('div');
+    div.className = 'chat-msg ' + (turn.role === 'user' ? 'user' : 'model');
+    div.innerHTML = formatChatText(turn.text);
+    box.appendChild(div);
+  });
+
+  if (pending) {
+    const waitDiv = document.createElement('div');
+    waitDiv.className = 'chat-msg model';
+    waitDiv.style.color = 'var(--gray)';
+    waitDiv.textContent = 'Thinking…';
+    box.appendChild(waitDiv);
+  }
+  if (errorMsg) {
+    const errDiv = document.createElement('div');
+    errDiv.className = 'chat-msg error';
+    errDiv.textContent = errorMsg;
+    box.appendChild(errDiv);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendChatMessage(presetText) {
+  if (chatBusy) return;
+  const inp = document.getElementById('chat_input');
+  const sendBtn = document.getElementById('chat_send_btn');
+  const text = (typeof presetText === 'string' ? presetText : inp.value).trim();
+  if (!text) return;
+
+  if (typeof presetText !== 'string') inp.value = '';
+  const priorHistory = chatHistory.slice();
+  chatHistory.push({ role: 'user', text });
+  chatBusy = true;
+  if (sendBtn) sendBtn.disabled = true;
+  renderChatMessages(true);
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: text,
+        history: priorHistory,
+        context: collectWorkbenchContext(),
+      }),
+    });
+    const rawText = await res.text();
+    let data;
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      throw new Error(`Server returned HTTP ${res.status}. Please retry.`);
+    }
+    if (!res.ok || data.error) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    chatHistory.push({ role: 'model', text: data.reply });
+    renderChatMessages(false);
+  } catch (e) {
+    chatHistory.pop();
+    if (typeof presetText !== 'string' && inp) inp.value = text;
+    renderChatMessages(false, 'Error: ' + e.message);
+  } finally {
+    chatBusy = false;
+    if (sendBtn) sendBtn.disabled = false;
+  }
+}
 </script>
+
+<div id="chat_drawer">
+  <div class="chat-header">
+    <span class="chat-header-title">💬 Śābdabodha Assistant</span>
+    <div style="display:flex; gap:6px;">
+      <button type="button" class="btn btn-sec" style="padding:4px 8px; font-size:11px;" onclick="clearChatHistory()" title="Start new conversation">↺ Clear</button>
+      <button type="button" class="btn btn-sec" style="padding:4px 8px; font-size:11px;" onclick="toggleChatDrawer()" title="Close">✕</button>
+    </div>
+  </div>
+  <div class="chat-context-bar" id="chat_context_bar">Context: Ready</div>
+  <div class="chat-messages" id="chat_messages"></div>
+  <div class="chat-input-wrap">
+    <textarea id="chat_input" placeholder="Ask about Pāṇinian rules, passive कर्म, or graph edits..."></textarea>
+    <button type="button" class="btn" id="chat_send_btn" style="padding:10px 14px;" onclick="sendChatMessage()">Send</button>
+  </div>
+</div>
+<button type="button" id="btn_chat_fab" onclick="toggleChatDrawer()" title="Open Śābdabodha Assistant" aria-label="Open Śābdabodha Assistant">💬 Assistant</button>
 </body>
 </html>

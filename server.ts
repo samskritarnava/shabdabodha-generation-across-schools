@@ -1,8 +1,12 @@
 import path from "node:path";
 import express from "express";
 import * as db from "./src/db.js";
-import { buildCytoscapeElements, graphToSbWords } from "./src/graph.js";
-import { generateSbWords } from "./src/gemini.js";
+import {
+  buildCytoscapeElements,
+  graphToSbWords,
+  normalizeDisplayElements,
+} from "./src/graph.js";
+import { chatWithWorkbenchAssistant, generateSbWords, type ChatTurn, type WorkbenchContext } from "./src/gemini.js";
 
 const app = express();
 app.use(express.json({ limit: "2mb" }));
@@ -25,6 +29,30 @@ app.post("/api/generate_sb_words", async (req, res) => {
   try {
     const sentence = typeof req.body?.sentence === "string" ? req.body.sentence : "";
     const result = await generateSbWords(sentence);
+    db.recordGeneratedBracketData({
+      sentence: sentence.trim(),
+      sb_words: result.sb_words,
+      sb_sentence: result.sb_sentence,
+      traditional_view: result.traditional_view,
+      model_name: result.model_name,
+    });
+    res.json(result);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    const status = message.includes("GEMINI_API_KEY is not configured") ? 503 : 400;
+    res.status(status).json({ error: message });
+  }
+});
+
+app.post("/api/chat", async (req, res) => {
+  try {
+    const message = typeof req.body?.message === "string" ? req.body.message : "";
+    const history = Array.isArray(req.body?.history) ? (req.body.history as ChatTurn[]) : [];
+    const context =
+      req.body?.context && typeof req.body.context === "object"
+        ? (req.body.context as WorkbenchContext)
+        : undefined;
+    const result = await chatWithWorkbenchAssistant(message, history, context);
     res.json(result);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -43,11 +71,25 @@ app.post("/api/sentences", (req, res) => {
     const sbWords = typeof body.sb_words === "string" ? body.sb_words : "";
     const sentenceText = typeof body.sentence === "string" ? body.sentence : "";
     const sbSentence = typeof body.sb_sentence === "string" ? body.sb_sentence : "";
-    const elements = buildCytoscapeElements(sbWords, sentenceText, sbSentence);
+    const explicitTraditionalView =
+      typeof body.traditional_view === "string" ? body.traditional_view.trim() : "";
+    const elements = buildCytoscapeElements(
+      sbWords,
+      sentenceText,
+      sbSentence,
+      explicitTraditionalView
+    );
     if (elements.length === 0) {
       res.status(400).json({ error: "Could not parse any words out of sb_words — check the format." });
       return;
     }
+    const vakyarthaNode = elements.find((el) => el.data.source === undefined && el.data.tier === "vakyartha");
+    const resolvedTraditionalView =
+      explicitTraditionalView ||
+      (vakyarthaNode?.data.label && vakyarthaNode.data.label !== "वाक्यार्थ"
+        ? vakyarthaNode.data.label
+        : "") ||
+      null;
     const modelRawSbWords = body.model_raw_sb_words || null;
     const modelName = body.model_name || null;
     const sid = db.createSentence(
@@ -55,10 +97,16 @@ app.post("/api/sentences", (req, res) => {
       sbWords,
       modelRawSbWords,
       modelName,
-      sbSentence || null
+      sbSentence || null,
+      resolvedTraditionalView
     );
     db.bulkInsertElements(sid, elements);
-    res.json({ id: sid, elements, sb_sentence: sbSentence || null });
+    res.json({
+      id: sid,
+      elements,
+      sb_sentence: sbSentence || null,
+      traditional_view: resolvedTraditionalView,
+    });
   } catch (err) {
     console.error("Error in POST /api/sentences:", err);
     res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
@@ -78,10 +126,18 @@ app.get("/api/sentences/:sentenceId/elements", (req, res) => {
     res.status(404).json({ error: "Sentence not found" });
     return;
   }
+  const { elements, traditionalView } = normalizeDisplayElements(
+    db.getElements(sentenceId),
+    s.sb_sentence ?? "",
+    s.traditional_view ?? ""
+  );
   res.json({
-    elements: db.getElements(sentenceId),
+    sentence: s.text,
+    verified: Boolean(s.verified),
+    elements,
     raw_sb_words: s.raw_sb_words,
     sb_sentence: s.sb_sentence ?? null,
+    traditional_view: traditionalView || null,
     model_raw_sb_words: s.model_raw_sb_words,
   });
 });
@@ -114,15 +170,44 @@ app.get("/api/sentences/:sentenceId/export", (req, res) => {
     res.status(404).json({ error: "Sentence not found" });
     return;
   }
-  res.json({
+  const { elements, traditionalView } = normalizeDisplayElements(
+    db.getElements(sentenceId),
+    s.sb_sentence ?? "",
+    s.traditional_view ?? ""
+  );
+  const payload = {
+    id: s.id,
     sentence: s.text,
     verified: Boolean(s.verified),
-    elements: db.getElements(sentenceId),
-    model_raw_sb_words: s.model_raw_sb_words,
+    sb_words: s.raw_sb_words,
     raw_sb_words: s.raw_sb_words,
     sb_sentence: s.sb_sentence ?? null,
+    traditional_view: traditionalView || null,
+    model_raw_sb_words: s.model_raw_sb_words,
     model_name: s.model_name,
-  });
+    elements,
+  };
+  if (req.query.download === "1") {
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="sentence_${sentenceId}_shabdabodha.json"`
+    );
+  }
+  res.json(payload);
+});
+
+app.get("/api/export/all", (req, res) => {
+  const payload = {
+    exported_at: new Date().toISOString(),
+    sentences: db.exportAllSentences(),
+  };
+  if (req.query.download === "1") {
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="shabdabodha_bracket_dataset.json"'
+    );
+  }
+  res.json(payload);
 });
 
 app.get("/api/export/corrections", (req, res) => {
@@ -143,6 +228,10 @@ app.put("/api/sentences/:sentenceId/elements", (req, res) => {
       return;
     }
     db.replaceElements(sentenceId, elements);
+    const vNode = elements.find((el) => el.data.source === undefined && el.data.tier === "vakyartha");
+    if (vNode && typeof vNode.data.label === "string" && vNode.data.label.trim()) {
+      db.updateTraditionalView(sentenceId, vNode.data.label.trim());
+    }
     const rawSbWords = resyncSbWords(sentenceId);
     res.json({ ok: true, elements: db.getElements(sentenceId), raw_sb_words: rawSbWords });
   } catch (err) {
@@ -216,6 +305,10 @@ app.put("/api/sentences/:sentenceId/elements/:elementId", (req, res) => {
         }
       }
       db.patchElementData(sentenceId, elementId, body.data);
+      const updated = db.getElements(sentenceId).find((el) => el.data.id === elementId);
+      if (updated && updated.data.tier === "vakyartha" && typeof updated.data.label === "string") {
+        db.updateTraditionalView(sentenceId, updated.data.label.trim() || null);
+      }
     }
     if (body.position) {
       db.patchElementPosition(sentenceId, elementId, body.position);

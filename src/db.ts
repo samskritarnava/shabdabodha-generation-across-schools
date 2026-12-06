@@ -30,6 +30,7 @@ export interface SentenceRecord {
   text: string;
   raw_sb_words: string | null;
   sb_sentence?: string | null;
+  traditional_view?: string | null;
   model_raw_sb_words: string | null;
   model_name: string | null;
   model_generated_at: string | null;
@@ -50,8 +51,18 @@ interface SeedData {
   elements: StoredElement[];
 }
 
+interface GeneratedBracketEntry {
+  sentence: string;
+  sb_words: string;
+  sb_sentence?: string | null;
+  traditional_view?: string | null;
+  model_name: string;
+  generated_at: string;
+}
+
 const sentencesStore = new Map<number, SentenceRecord>();
 const elementsStore = new Map<number, StoredElement[]>();
+let generatedHistory: GeneratedBracketEntry[] = [];
 let nextSentenceId = 1;
 
 function cloneElement(el: StoredElement): CyElement {
@@ -98,6 +109,81 @@ export function initDb(): void {
   } catch (err) {
     console.warn("[db] Failed to load seed_data.json:", err);
   }
+  const bracketPath = path.join(process.cwd(), "saved_bracket_data.json");
+  if (fs.existsSync(bracketPath)) {
+    try {
+      const existing = JSON.parse(fs.readFileSync(bracketPath, "utf-8")) as {
+        generated_history?: GeneratedBracketEntry[];
+      };
+      if (Array.isArray(existing.generated_history)) {
+        generatedHistory = existing.generated_history;
+      }
+    } catch {
+      // ignore malformed bracket file
+    }
+  } else {
+    persistDbToDisk();
+  }
+}
+
+function persistDbToDisk(): void {
+  try {
+    const sentences = Array.from(sentencesStore.values()).sort((a, b) => a.id - b.id);
+    const elements: StoredElement[] = [];
+    for (const s of sentences) {
+      const list = elementsStore.get(s.id) ?? [];
+      for (const el of list) {
+        elements.push(el);
+      }
+    }
+    const seedPath = path.join(process.cwd(), "seed_data.json");
+    const tmpSeedPath = path.join(process.cwd(), "seed_data.json.tmp");
+    fs.writeFileSync(tmpSeedPath, JSON.stringify({ sentences, elements }, null, 2), "utf-8");
+    fs.renameSync(tmpSeedPath, seedPath);
+
+    const bracketPath = path.join(process.cwd(), "saved_bracket_data.json");
+    const tmpBracketPath = path.join(process.cwd(), "saved_bracket_data.json.tmp");
+    const bracketExport = {
+      updated_at: new Date().toISOString(),
+      sentences: sentences.map((s) => ({
+        id: s.id,
+        sentence: s.text,
+        verified: Boolean(s.verified),
+        sb_words: s.raw_sb_words,
+        sb_sentence: s.sb_sentence ?? null,
+        traditional_view: s.traditional_view ?? null,
+        model_raw_sb_words: s.model_raw_sb_words,
+        model_name: s.model_name,
+        created_at: s.created_at,
+      })),
+      generated_history: generatedHistory,
+    };
+    fs.writeFileSync(tmpBracketPath, JSON.stringify(bracketExport, null, 2), "utf-8");
+    fs.renameSync(tmpBracketPath, bracketPath);
+  } catch (err) {
+    console.warn("[db] Failed to persist data to disk:", err);
+  }
+}
+
+export function recordGeneratedBracketData(entry: {
+  sentence: string;
+  sb_words: string;
+  sb_sentence?: string;
+  traditional_view?: string;
+  model_name: string;
+}): void {
+  generatedHistory.unshift({
+    sentence: entry.sentence,
+    sb_words: entry.sb_words,
+    sb_sentence: entry.sb_sentence ?? null,
+    traditional_view: entry.traditional_view ?? null,
+    model_name: entry.model_name,
+    generated_at: new Date().toISOString(),
+  });
+  if (generatedHistory.length > 100) {
+    generatedHistory = generatedHistory.slice(0, 100);
+  }
+  persistDbToDisk();
 }
 
 export function createSentence(
@@ -105,7 +191,8 @@ export function createSentence(
   rawSbWords: string,
   modelRawSbWords: string | null = null,
   modelName: string | null = null,
-  sbSentence: string | null = null
+  sbSentence: string | null = null,
+  traditionalView: string | null = null
 ): number {
   const id = nextSentenceId++;
   const now = new Date().toISOString().replace("T", " ").slice(0, 19);
@@ -114,6 +201,7 @@ export function createSentence(
     text,
     raw_sb_words: rawSbWords,
     sb_sentence: sbSentence,
+    traditional_view: traditionalView,
     model_raw_sb_words: modelRawSbWords,
     model_name: modelRawSbWords ? modelName : null,
     model_generated_at: modelRawSbWords ? now : null,
@@ -121,6 +209,7 @@ export function createSentence(
     created_at: now,
   });
   elementsStore.set(id, []);
+  persistDbToDisk();
   return id;
 }
 
@@ -144,12 +233,14 @@ export function getSentence(sentenceId: number): SentenceRecord | null {
 export function deleteSentence(sentenceId: number): void {
   sentencesStore.delete(sentenceId);
   elementsStore.delete(sentenceId);
+  persistDbToDisk();
 }
 
 export function setVerified(sentenceId: number, verified: boolean): void {
   const s = sentencesStore.get(sentenceId);
   if (s) {
     s.verified = verified ? 1 : 0;
+    persistDbToDisk();
   }
 }
 
@@ -157,6 +248,15 @@ export function updateRawSbWords(sentenceId: number, rawSbWords: string): void {
   const s = sentencesStore.get(sentenceId);
   if (s) {
     s.raw_sb_words = rawSbWords;
+    persistDbToDisk();
+  }
+}
+
+export function updateTraditionalView(sentenceId: number, traditionalView: string | null): void {
+  const s = sentencesStore.get(sentenceId);
+  if (s) {
+    s.traditional_view = traditionalView;
+    persistDbToDisk();
   }
 }
 
@@ -182,6 +282,7 @@ export function bulkInsertElements(sentenceId: number, elements: CyElement[]): v
       list.push(stored);
     }
   }
+  persistDbToDisk();
 }
 
 export function upsertElement(sentenceId: number, element: CyElement): void {
@@ -246,6 +347,7 @@ export function patchElementData(
   if (!item) return false;
   item.data = { ...item.data, ...patch };
   item.kind = kindOf(item.data);
+  persistDbToDisk();
   return true;
 }
 
@@ -259,6 +361,7 @@ export function patchElementPosition(
   const item = list.find((el) => el.id === elementId);
   if (item) {
     item.position = { x: position.x, y: position.y };
+    persistDbToDisk();
   }
 }
 
@@ -282,7 +385,25 @@ export function deleteElementCascade(sentenceId: number, elementId: string): str
     sentenceId,
     list.filter((r) => !removedIds.has(r.id))
   );
+  persistDbToDisk();
   return Array.from(removedIds);
+}
+
+export function exportAllSentences() {
+  return Array.from(sentencesStore.values())
+    .sort((a, b) => a.id - b.id)
+    .map((s) => ({
+      id: s.id,
+      sentence: s.text,
+      verified: Boolean(s.verified),
+      sb_words: s.raw_sb_words,
+      sb_sentence: s.sb_sentence ?? null,
+      traditional_view: s.traditional_view ?? null,
+      model_raw_sb_words: s.model_raw_sb_words,
+      model_name: s.model_name,
+      created_at: s.created_at,
+      elements: getElements(s.id),
+    }));
 }
 
 export function listCorrectionPairs(verifiedOnly = true) {
