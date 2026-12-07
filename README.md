@@ -1,27 +1,34 @@
-# Sanskrit Shabdabodha Expert Curation Workbench
+# Sanskrit Shabdabodha Generation Across Schools
 
-An interactive computational platform to parse, model, visualize, curate, and serialize Sanskrit semantic representations (*Śābdabodha*) on a 3-tier Cytoscape.js canvas.
+An interactive computational workbench to parse, model, visualize, curate, and serialize Sanskrit semantic representations (*Śābdabodha*) on a 3-tier Cytoscape.js canvas across four classical Indian śāstra traditions.
 
-> **Credits:** Developed by **Tapas Khanra** and Guidance by **Prof. Malhar Kulkarni** at **IIT Bombay**.
+> **Credits:** Developed by **Tapas Khanra** under the Guidance of **Prof. Malhar Kulkarni** at **IIT Bombay**.
 
 ---
 
-## Features
+## Supported Schools & Opinions
 
-- **AI-Assisted Śābdabodha Generation**: Enter a Sanskrit sentence and generate word-level (`sb_words`), sentence-level bracketing (`sb_sentence`), and traditional paraphrase (`traditional_view`) using Gemini (`@google/genai`).
+Each tradition has its own dedicated page, rule set, presets, grammatical roles, Gemini prompt pipeline, and context-aware Assistant:
+
+| School / Opinion | Route | Principal Head (*मुख्यविशेष्य*) | Example (*देवदत्तः तण्डुलं पचति।*) |
+| --- | --- | --- | --- |
+| **Vyākaraṇa** | `/vyakarana` | Verbal root action (`धात्वर्थ-व्यापारः`) | *वर्तमानकालिकः तण्डुलकर्मकः देवदत्ताभिन्न-प्रथमपुरुषैकवचन-कर्तृकः पाकानुकूलव्यापारः* |
+| **Nyāya-Vaiśeṣika** | `/nyaya` | Nominative substantive (`प्रथमान्तपदार्थः`) | *तण्डुलनिष्ठकर्मतानिरूपक-पाकानुकूल-वर्तमानकालीन-कृतिमान् देवदत्तः* |
+| **Bhāṭṭa Mīmāṃsā** | `/mimamsa` | Verbal suffix effort (`आख्यातार्थ-भावना`) | *देवदत्तसमवेता तण्डुलकर्मक-पाकानुकूला वर्तमानकालिनी भावना* |
+| **Vedānta Deśika** | `/desika` | Verbal suffix agent/object (`आख्यातार्थ-कर्तृ / कर्म`) | *देवदत्ताभिन्नः तण्डुलकर्मकपाककर्ता* |
+
+---
+
+## Key Features
+
+- **School-Specific AI Generation**: Generate word-level (`sb_words`), nested sentence-level (`sb_sentence`), and traditional one-line (`traditional_view`) representations using Gemini (`@google/genai`).
 - **3-Tier Semantic Graph Canvas**:
-  - **Step 1 — Pada Level (Top)**: Surface words annotated with active (*कर्तृवाच्य*) or passive (*कर्मवाच्य*) voice.
-  - **Step 2 — Padārtha Level (Middle)**: Denoted meanings, roots, affixes, and the finite verb head (*मुख्यविशेष्य*).
-  - **Step 3 — Vākya-ārtha Integration (Bottom)**: Integrated traditional *Śābdabodha* paraphrase.
-- **Interactive Visual Curation**:
-  - **Click / Double-click** any node or arrow to edit labels, *Prakṛti*, grammatical roles, or relations.
-  - **Draw Edge Mode**: Drag from node to node to create semantic links.
-  - **Relink Edge Mode**: Click an edge and click a new target node to re-target relations.
-  - **Right-click Radial Menu**: Apply standard relation presets quickly on any edge.
-  - **Undo / Redo** (`Ctrl+Z` / `Ctrl+Y`) and automatic persistence.
-- **Bidirectional Sync & Verification**: Sync edited graphs back to `sb_words`, mark sentences as verified (`✓`), and keep immutable original model outputs for comparison.
-- **Built-in Śābdabodha Assistant**: Context-aware Pāṇinian chat drawer that inspects the active sentence, `sb_words`, `sb_sentence`, and selected graph elements.
-- **Exports**: Download per-sentence Graph JSON, Bracket JSON, PNG, SVG, or full dataset/correction-pair exports.
+  1. **Step 1 — Pada Level**: Surface words (with active *कर्तृवाच्य* / passive *कर्मवाच्य* tags).
+  2. **Step 2 — Padārtha Level**: Roots, affixes, kārakas, and the highlighted `मुख्यविशेष्य` head.
+  3. **Step 3 — Vākya-ārtha Integration**: Integrated traditional *Śābdabodha* paraphrase.
+- **Interactive Graph Curation**: Drag nodes, double-click nodes/arrows to edit, draw or relink edges, right-click edges for school-specific relation presets, and use Undo/Redo (`Ctrl+Z` / `Ctrl+Y`).
+- **Bidirectional Sync & Export**: Compile edited graphs back to `(प्रकृ-..._प्रनि-..._वि)` bracket notation, mark entries verified (`✓`), and export JSON, PNG, SVG, or full correction-pair datasets.
+- **School-Aware Assistant**: Built-in chat drawer inspecting the active school, sentence, brackets, and selected graph elements.
 
 ---
 
@@ -29,39 +36,18 @@ An interactive computational platform to parse, model, visualize, curate, and se
 
 ### Prerequisites
 - **Node.js 22+** and **npm**
-- A Gemini API key (`GEMINI_API_KEY`) for AI generation and the built-in Assistant
+- A Gemini API key (`GEMINI_API_KEY`) for AI generation and the Assistant
 
-### Installation & Running
+### Run Locally
 
 ```bash
 npm install
 cp .env.example .env
-# Add your GEMINI_API_KEY in .env
+# Add GEMINI_API_KEY=... in .env
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser.
-
-### Environment Variables (`.env.example`)
-
-| Variable | Description |
-| --- | --- |
-| `GEMINI_API_KEY` | Required for `Generate sb_words` and the `Assistant` chat drawer. |
-| `GEMINI_MODEL_ID` | Optional Gemini model override (defaults to `gemini-4-hydrogen`). |
-
----
-
-## How to Use (Short Guide)
-
-1. **Input or Load**: Type a Sanskrit sentence in the left panel and click **Generate sb_words from sentence**, or click one of the preset examples / saved sentences.
-2. **Render Graph**: Click **Parse & Save to Database** to build and save the 3-tier Cytoscape graph.
-3. **Curate Graph**:
-   - Drag nodes to reposition them.
-   - Click or double-click any node/arrow to edit text, *Prakṛti*, or grammatical role.
-   - Use **Draw Edge Mode** (drag node → node), **Relink Edge Mode**, or **right-click** an edge for quick relation presets.
-   - Use **Undo / Redo** (`Ctrl+Z` / `Ctrl+Y`) if needed.
-4. **Sync & Verify**: Click **Sync sb_words from Graph** to regenerate bracket text from your edits, then **Mark Verified ✓** when finalized.
-5. **Export**: Download **Graph JSON**, **Bracket JSON**, **PNG**, or **SVG** from the toolbar/sidebar.
+Open `http://localhost:3000` (redirects/defaults to Vyākaraṇa) or navigate directly to `/vyakarana`, `/nyaya`, `/mimamsa`, or `/desika`.
 
 ---
 
@@ -69,21 +55,8 @@ Open `http://localhost:3000` in your browser.
 
 | File | Purpose |
 | --- | --- |
-| `server.ts` | Express server (port `3000`) and REST API routes |
-| `src/gemini.ts` | Server-side Gemini client for `sb_words` generation and context-aware assistant |
-| `src/graph.ts` | Bidirectional parser/compiler (`sb_words` / `sb_sentence` ↔ Cytoscape elements) & traditional view synthesizer |
-| `src/db.ts` | In-memory store backed by `seed_data.json` and `saved_bracket_data.json` |
-| `public/index.html` | Interactive 3-tier Cytoscape.js curation UI, inspector, exports, and assistant drawer |
-| `seed_data.json` | Initial persisted sentences and graph elements |
-
----
-
-## API Overview
-
-- `POST /api/generate_sb_words` — Generate `sb_words`, `sb_sentence`, and `traditional_view` from a Sanskrit sentence.
-- `POST /api/chat` — Context-aware Śābdabodha assistant endpoint.
-- `GET /api/sentences` / `POST /api/sentences` / `DELETE /api/sentences/:id` — List, create/parse, and delete sentences.
-- `GET /api/sentences/:id/elements` / `PUT /api/sentences/:id/elements` — Fetch or replace graph elements.
-- `POST /api/sentences/:id/sync_sb_words` — Compile current graph back to `sb_words`.
-- `POST /api/sentences/:id/verify` — Toggle verification status.
-- `GET /api/sentences/:id/export` | `GET /api/export/all` | `GET /api/export/corrections` — Export dataset JSON and verified correction pairs.
+| `server.ts` | Express server (port `3000`), school page routes, and REST APIs |
+| `src/db.ts` | School-scoped store persisted to `seed_data.json` and `saved_bracket_data.json` |
+| `src/graph.ts` | Bidirectional `(प्रकृ-..._प्रनि-..._वि)` & `sb_sentence` graph builder, synthesizer, and serializer |
+| `src/gemini.ts` | School-specific Gemini generation prompts and context-aware Assistant |
+| `public/index.html` | Multi-school 3-tier Cytoscape.js curation UI, inspector, exports, and Assistant |
