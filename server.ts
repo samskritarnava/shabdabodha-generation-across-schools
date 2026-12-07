@@ -14,29 +14,84 @@ app.use(express.static(path.join(process.cwd(), "public")));
 
 db.initDb();
 
+function seedNyayaDefaultsIfEmpty(): void {
+  if (db.hasSentencesForSchool("nyaya")) return;
+  const starterSamples = [
+    {
+      sentence: "रामः वनम् गच्छति।",
+      sb_words:
+        "(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-वन_प्रनि-त्यर्थ-वन_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-गम्_प्रनि-गमन_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-कृति_वि)",
+      sb_sentence:
+        "((वर्तमानत्व_प्रनि-(((प्रकृ-वन_प्रनि-कर्मत्व_वि)_प्रनि-गमन_वि)_प्रनि-कृति_वि)_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)_वि)_वि)",
+      traditional_view:
+        "वननिष्ठकर्मतानिरूपक-गमनानुकूल-वर्तमानकालीन-कृतिमान् एकत्वविशिष्टः रामः",
+      verified: true,
+    },
+    {
+      sentence: "देवदत्तेन ग्रामः गम्यते।",
+      sb_words:
+        "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-टा_प्रनि-कृति_वि)\n(प्रकृ-ग्राम_प्रनि-त्यर्थ-ग्राम_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-गम्_प्रनि-गमन_वि)(प्रकृ-ते_प्रनि-फल_वि)(प्रकृ-ते_प्रनि-वर्तमानत्व_वि)",
+      sb_sentence:
+        "(((वर्तमानत्व_प्रनि-((प्रकृ-देवदत्त_प्रनि-कृति_वि)_प्रनि-गमन_वि)_वि)_प्रनि-फल_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-ग्राम_प्रनि-त्यर्थ-ग्राम_वि)_वि)_वि)",
+      traditional_view:
+        "देवदत्तवृत्तिकृतिजन्य-वर्तमानकालीन-गमनजन्य-फलशाली एकत्वविशिष्टः ग्रामः",
+      verified: false,
+    },
+  ];
+  for (const sample of starterSamples) {
+    const elements = buildCytoscapeElements(
+      sample.sb_words,
+      sample.sentence,
+      sample.sb_sentence,
+      sample.traditional_view,
+      "nyaya"
+    );
+    if (elements.length === 0) continue;
+    const sid = db.createSentence(
+      sample.sentence,
+      sample.sb_words,
+      null,
+      null,
+      sample.sb_sentence,
+      sample.traditional_view,
+      "nyaya"
+    );
+    db.bulkInsertElements(sid, elements);
+    if (sample.verified) {
+      db.setVerified(sid, true);
+    }
+  }
+}
+
+seedNyayaDefaultsIfEmpty();
+
 function resyncSbWords(sentenceId: number): string {
+  const s = db.getSentence(sentenceId);
+  const school: db.SchoolId = s?.school ?? "vyakarana";
   const elements = db.getElements(sentenceId);
-  const newSbWords = graphToSbWords(elements);
+  const newSbWords = graphToSbWords(elements, school);
   db.updateRawSbWords(sentenceId, newSbWords);
   return newSbWords;
 }
 
-app.get("/", (_req, res) => {
+app.get(["/", "/vyakarana", "/nyaya"], (_req, res) => {
   res.sendFile(path.join(process.cwd(), "public", "index.html"));
 });
 
 app.post("/api/generate_sb_words", async (req, res) => {
   try {
     const sentence = typeof req.body?.sentence === "string" ? req.body.sentence : "";
-    const result = await generateSbWords(sentence);
+    const school = db.normalizeSchool(req.body?.school);
+    const result = await generateSbWords(sentence, school);
     db.recordGeneratedBracketData({
+      school,
       sentence: sentence.trim(),
       sb_words: result.sb_words,
       sb_sentence: result.sb_sentence,
       traditional_view: result.traditional_view,
       model_name: result.model_name,
     });
-    res.json(result);
+    res.json({ ...result, school });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     const status = message.includes("GEMINI_API_KEY is not configured") ? 503 : 400;
@@ -61,13 +116,15 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-app.get("/api/sentences", (_req, res) => {
-  res.json(db.listSentences());
+app.get("/api/sentences", (req, res) => {
+  const school = req.query.school ? db.normalizeSchool(req.query.school) : undefined;
+  res.json(db.listSentences(school));
 });
 
 app.post("/api/sentences", (req, res) => {
   try {
     const body = req.body ?? {};
+    const school = db.normalizeSchool(body.school);
     const sbWords = typeof body.sb_words === "string" ? body.sb_words : "";
     const sentenceText = typeof body.sentence === "string" ? body.sentence : "";
     const sbSentence = typeof body.sb_sentence === "string" ? body.sb_sentence : "";
@@ -77,7 +134,8 @@ app.post("/api/sentences", (req, res) => {
       sbWords,
       sentenceText,
       sbSentence,
-      explicitTraditionalView
+      explicitTraditionalView,
+      school
     );
     if (elements.length === 0) {
       res.status(400).json({ error: "Could not parse any words out of sb_words — check the format." });
@@ -98,11 +156,13 @@ app.post("/api/sentences", (req, res) => {
       modelRawSbWords,
       modelName,
       sbSentence || null,
-      resolvedTraditionalView
+      resolvedTraditionalView,
+      school
     );
     db.bulkInsertElements(sid, elements);
     res.json({
       id: sid,
+      school,
       elements,
       sb_sentence: sbSentence || null,
       traditional_view: resolvedTraditionalView,
@@ -129,9 +189,11 @@ app.get("/api/sentences/:sentenceId/elements", (req, res) => {
   const { elements, traditionalView } = normalizeDisplayElements(
     db.getElements(sentenceId),
     s.sb_sentence ?? "",
-    s.traditional_view ?? ""
+    s.traditional_view ?? "",
+    s.school
   );
   res.json({
+    school: s.school,
     sentence: s.text,
     verified: Boolean(s.verified),
     elements,
@@ -173,10 +235,12 @@ app.get("/api/sentences/:sentenceId/export", (req, res) => {
   const { elements, traditionalView } = normalizeDisplayElements(
     db.getElements(sentenceId),
     s.sb_sentence ?? "",
-    s.traditional_view ?? ""
+    s.traditional_view ?? "",
+    s.school
   );
   const payload = {
     id: s.id,
+    school: s.school,
     sentence: s.text,
     verified: Boolean(s.verified),
     sb_words: s.raw_sb_words,
@@ -190,16 +254,18 @@ app.get("/api/sentences/:sentenceId/export", (req, res) => {
   if (req.query.download === "1") {
     res.setHeader(
       "Content-Disposition",
-      `attachment; filename="sentence_${sentenceId}_shabdabodha.json"`
+      `attachment; filename="sentence_${sentenceId}_${s.school}_shabdabodha.json"`
     );
   }
   res.json(payload);
 });
 
 app.get("/api/export/all", (req, res) => {
+  const school = req.query.school ? db.normalizeSchool(req.query.school) : undefined;
   const payload = {
     exported_at: new Date().toISOString(),
-    sentences: db.exportAllSentences(),
+    school: school ?? "all",
+    sentences: db.exportAllSentences(school),
   };
   if (req.query.download === "1") {
     res.setHeader(
@@ -212,7 +278,8 @@ app.get("/api/export/all", (req, res) => {
 
 app.get("/api/export/corrections", (req, res) => {
   const verifiedOnly = req.query.include_unverified !== "1";
-  res.json(db.listCorrectionPairs(verifiedOnly));
+  const school = req.query.school ? db.normalizeSchool(req.query.school) : undefined;
+  res.json(db.listCorrectionPairs(verifiedOnly, school));
 });
 
 app.put("/api/sentences/:sentenceId/elements", (req, res) => {

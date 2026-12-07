@@ -32,13 +32,24 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
-  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-  header .title-area h1 { font-size: 18px; font-weight: 600; font-family: 'Noto Sans Devanagari', sans-serif; color: var(--accent); }
-  header .title-area p { font-size: 12px; color: var(--gray); }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  header .title-area h1 { font-size: 18px; font-weight: 600; font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; color: var(--accent); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  header .title-area p { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .school-nav { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 24px; background: #F8FAFE; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .school-tabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .school-tab { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; transition: all 0.16s ease; }
+  .school-tab:hover { border-color: var(--accent); background: #EEF3FF; }
+  .school-tab.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); box-shadow: 0 2px 8px rgba(26, 86, 198, 0.22); }
+  .school-tab[data-school="nyaya"].active { background: #6A1B9A; border-color: #6A1B9A; box-shadow: 0 2px 8px rgba(106, 27, 154, 0.24); }
+  .school-tab-sub { font-size: 11px; font-weight: 500; opacity: 0.82; }
+  .school-rule-badge { font-size: 12px; color: var(--text); background: #EEF3FF; border: 1px solid #C8D9FA; border-radius: 6px; padding: 5px 11px; font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
+  body.school-nyaya .school-rule-badge { background: #F6EEFA; border-color: #DFC3EE; color: #4A148C; }
+  body.school-nyaya header .title-area h1 { color: #6A1B9A; }
   .credits-banner { width: 100%; display: flex; justify-content: center; align-items: center; text-align: center; background: #EEF3FF; border-bottom: 1px solid #C8D9FA; padding: 7px 16px; font-size: 13px; color: var(--text); }
   .credits-banner strong { color: var(--accent); font-weight: 600; }
   header .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-left: auto; }
-  .workspace { flex: 1; display: grid; grid-template-columns: 330px 1fr 330px; overflow: hidden; transition: grid-template-columns 0.2s ease; }
+  .workspace { flex: 1; display: grid; grid-template-columns: 330px 1fr 330px; overflow: hidden; transition: grid-template-columns 0.2s ease, opacity 0.16s ease; }
+  .workspace.school-switching { opacity: 0.35; }
   .workspace.left-collapsed { grid-template-columns: 0px 1fr 330px; }
   .workspace.right-collapsed { grid-template-columns: 330px 1fr 0px; }
   .workspace.left-collapsed.right-collapsed { grid-template-columns: 0px 1fr 0px; }
@@ -147,8 +158,8 @@
 
 <header>
   <div class="title-area">
-    <h1>संस्कृत — Shabdabodha Expert Curation Workbench</h1>
-    <p>Click or double-click any node or arrow to edit its text, drag node → node to add a relation, or right-click an edge for quick presets.</p>
+    <h1 id="page_title">व्याकरण-शाब्दबोधः — Vyākaraṇa School Workbench</h1>
+    <p id="page_subtitle">Pāṇinian Śābdabodha (व्यापार-मुख्यविशेष्यता) — Click or double-click any node or arrow to edit, drag node → node to add a relation, or right-click an edge for quick presets.</p>
   </div>
   <div class="actions">
     <button class="btn btn-sec" id="btn_undo" onclick="undoEdit()" disabled title="Undo (Ctrl+Z)">↶ Undo</button>
@@ -164,6 +175,21 @@
     <button class="btn" id="btn_chat_toggle" onclick="toggleChatDrawer()">💬 Assistant</button>
   </div>
 </header>
+<nav class="school-nav" aria-label="Śābdabodha School Pages">
+  <div class="school-tabs" role="tablist">
+    <button type="button" class="school-tab active" id="tab_vyakarana" data-school="vyakarana" role="tab" aria-selected="true" onclick="switchSchool('vyakarana')">
+      <span>व्याकरणशास्त्रम् — Vyākaraṇa School</span>
+      <span class="school-tab-sub">(Verb / व्यापार Head)</span>
+    </button>
+    <button type="button" class="school-tab" id="tab_nyaya" data-school="nyaya" role="tab" aria-selected="false" onclick="switchSchool('nyaya')">
+      <span>न्यायशास्त्रम् — Nyāya School</span>
+      <span class="school-tab-sub">(Nominative / प्रथमान्त Head)</span>
+    </button>
+  </div>
+  <div class="school-rule-badge" id="school_rule_badge">
+    <strong>Head Rule:</strong> मुख्यविशेष्य = धात्वर्थ-व्यापारः (Finite Verb Action)
+  </div>
+</nav>
 <div class="credits-banner">
   <span><strong>Developed by:</strong> Tapas Khanra, <strong>Technical Assistance:</strong> Shruti Patel, and <strong>Guidance:</strong> Malhar Kulkarni at <strong>IIT Bombay</strong></span>
 </div>
@@ -171,12 +197,12 @@
 <div class="workspace" id="workspace">
   <div class="panel panel-left">
     <div class="panel-head">
-      <h2>Add New Sentence</h2>
+      <h2 id="left_panel_heading">Add New Sentence (Vyākaraṇa)</h2>
       <button type="button" class="panel-collapse-btn" onclick="toggleLeftSidebar()" title="Collapse left sidebar">◀ Hide</button>
     </div>
     <details class="quick-guide-box">
       <summary><span>📖 How to Use (Quick Guide)</span><span>▾</span></summary>
-      <ol>
+      <ol id="quick_guide_list">
         <li><strong>Enter or Load:</strong> Type a Sanskrit sentence &amp; click <em>✨ Generate sb_words</em>, or pick a preset/saved sentence.</li>
         <li><strong>Build Graph:</strong> Click <em>Parse &amp; Save to Database</em> to view the 3-tier graph.</li>
         <li><strong>Edit:</strong> Drag nodes, double-click any node/arrow to edit, use <em>Draw/Relink Edge Mode</em>, or right-click an edge for presets.</li>
@@ -201,11 +227,9 @@
     </div>
     <div id="model_meta_wrap" class="hint" style="display:none;"></div>
 
-    <div class="example-card" onclick="loadExample('rama')">रामः वनम् गच्छति। <span style="color:var(--gray)">(preset)</span></div>
-    <div class="example-card" onclick="loadExample('krishna')">कृष्णः गोकुलात् आगच्छति। <span style="color:var(--gray)">(preset)</span></div>
-    <div class="example-card" onclick="loadExample('devadatta')">देवदत्तः वैयाकरणेषु श्रेष्ठः वर्तते। <span style="color:var(--gray)">(preset)</span></div>
+    <div id="example_cards"></div>
 
-    <h2 class="spaced">Saved Sentences (Database)</h2>
+    <h2 class="spaced" id="saved_heading">Saved Sentences (Vyākaraṇa)</h2>
     <div id="sentence_list"></div>
     <div id="status_line"></div>
   </div>
@@ -344,44 +368,306 @@
 </div>
 
 <script>
-const EXAMPLES = {
-  rama: {
-    sentence: "रामः वनम् गच्छति।",
-    sb_words: "(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)(प्रकृ-सु_प्रनि-त्यर्थ-राम_वि)\n(प्रकृ-वन_प्रनि-त्यर्थ-वन_वि)(प्रकृ-अम्_प्रनि-कर्म_वि)\n(प्रकृ-गम्_प्रनि-व्यापार_वि)(प्रकृ-ति_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ति_प्रनि-वर्तमानकाल_वि)(प्रकृ-ति_प्रनि-एकवचन_वि)",
-    sb_sentence: "(वर्तमान_प्रनि-((प्रकृ-वन_प्रनि-कर्म_वि)_प्रनि-(((प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-गमन_वि)_वि)_वि)",
-    traditional_view: "वर्तमानकालिकः वनकर्मकः रामाभिन्न-प्रथमपुरुषैकवचन-कर्तृकः गमनानुकूलव्यापारः"
+const SCHOOL_META = {
+  vyakarana: {
+    path: '/vyakarana',
+    documentTitle: 'Vyākaraṇa School — Sanskrit Shabdabodha Expert Curation Workbench',
+    pageTitle: 'व्याकरण-शाब्दबोधः — Vyākaraṇa School Workbench',
+    pageSubtitle: 'Pāṇinian Śābdabodha (व्यापार-मुख्यविशेष्यता) — Click or double-click any node or arrow to edit, drag node → node to add a relation, or right-click an edge for presets.',
+    ruleHtml: '<strong>Head Rule:</strong> मुख्यविशेष्य = धात्वर्थ-व्यापारः (Finite Verb Action)',
+    leftHeading: 'Add New Sentence (Vyākaraṇa)',
+    savedHeading: 'Saved Sentences (Vyākaraṇa)',
+    sentencePlaceholder: 'e.g. रामः वनम् गच्छति।',
+    sbSentencePlaceholder: '(वर्तमान_प्रनि-(..._वि))',
+    chatTitle: '💬 Vyākaraṇa Assistant',
+    chatIntro: 'Ask me about Pāṇinian rules, nominative कर्तृ/कर्म in active & passive voice, vibhakti links, or step-by-step corrections for the active graph.',
+    chatInputPlaceholder: 'Ask about Pāṇinian rules, passive कर्म, or graph edits...',
+    chatStarters: [
+      'Explain the Pāṇinian analysis of the current sentence',
+      'Check the current graph for nominative or passive voice issues',
+      'How should I fix or relink the selected element?',
+      'Give the traditional Śābdabodha paraphrase for this sentence'
+    ],
+    guideTip: 'In Vyākaraṇa, the finite verb\'s व्यापार is the principal head (मुख्यविशेष्य). Use the school tabs above to switch cleanly between Vyākaraṇa and Nyāya.'
   },
-  krishna: {
-    sentence: "कृष्णः गोकुलात् आगच्छति।",
-    sb_words: "(प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)(प्रकृ-सु_प्रनि-त्यर्थ-कृष्ण_वि)\n(प्रकृ-गोकुल_प्रनि-त्यर्थ-गोकुल_वि)(प्रकृ-ङसि_प्रनि-अपादान_वि)\n(प्रकृ-आगम्_प्रनि-व्यापार_वि)(प्रकृ-ति_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ति_प्रनि-वर्तमानकाल_वि)(प्रकृ-ति_प्रनि-एकवचन_वि)",
-    sb_sentence: "(वर्तमान_प्रनि-((प्रकृ-गोकुल_प्रनि-अपादान_वि)_प्रनि-(((प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-आगमन_वि)_वि)_वि)",
-    traditional_view: "वर्तमानकालिकः गोकुल-अपादानकः कृष्णभिन्न-प्रथमपुरुषैकवचन-कर्तृकः आगमनानुकूलव्यापारः"
-  },
-  devadatta: {
-    sentence: "देवदत्तः वैयाकरणेषु श्रेष्ठः वर्तते।",
-    sb_words: "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-त्यर्थ-देवदत्त_वि)\n(प्रकृ-वैयाकरण_प्रनि-त्यर्थ-वैयाकरण_वि)(प्रकृ-सुप्_प्रनि-अधिकरण_वि)\n(प्रकृ-श्रेष्ठ_प्रनि-विशेषण_वि)(प्रकृ-सु_प्रनि-त्यर्थ-श्रेष्ठ_वि)\n(प्रकृ-वृत्_प्रनि-व्यापार_वि)(प्रकृ-ते_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ते_प्रनि-वर्तमानकाल_वि)(प्रकृ-ते_प्रनि-एकवचन_वि)",
-    sb_sentence: "(वर्तमान_प्रनि-(((प्रकृ-वैयाकरण_प्रनि-निर्धारण_वि)_प्रनि-(प्रकृ-श्रेष्ठ_प्रनि_विशेषण_वि)_वि)_प्रनि-(((प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-वर्तन_वि)_वि)_वि)",
-    traditional_view: "वर्तमानकालिकः वैयाकरणनिर्धारणविशिष्ट-श्रेष्ठविशेषणविशिष्ट-देवदत्ताभिन्न-प्रथमपुरुषैकवचन-कर्तृकः वर्तनानुकूलव्यापारः"
+  nyaya: {
+    path: '/nyaya',
+    documentTitle: 'Nyāya School — Sanskrit Shabdabodha Expert Curation Workbench',
+    pageTitle: 'न्याय-शाब्दबोधः — Nyāya School Workbench',
+    pageSubtitle: 'Nyāya-Vaiśeṣika Śābdabodha (प्रथमान्त-मुख्यविशेष्यता) — Nominative substantive is head; active verbs denote कृति/व्यापार and passive verbs denote फल.',
+    ruleHtml: '<strong>Head Rule:</strong> मुख्यविशेष्य = प्रथमान्तपदार्थः (Nominative Noun Head)',
+    leftHeading: 'Add New Sentence (Nyāya)',
+    savedHeading: 'Saved Sentences (Nyāya)',
+    sentencePlaceholder: 'e.g. देवदत्तेन ग्रामः गम्यते। or गन्धवती पृथिवी।',
+    sbSentencePlaceholder: '((वर्तमानत्व_प्रनि-..._वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-..._वि)_वि)',
+    chatTitle: '💬 Nyāya Assistant',
+    chatIntro: 'Ask me about Tarkāmṛtam & Tarkasaṅgraha Śābdabodha rules, प्रथमान्त-मुख्यविशेष्यता, कृति/फल/व्यापार, or step-by-step edits for the active Nyāya graph.',
+    chatInputPlaceholder: 'Ask about प्रथमान्त head, कृति/फल, or Tarkāmṛtam rules...',
+    chatStarters: [
+      'Explain the Nyāya (Tarkāmṛtam) analysis of the current sentence',
+      'Verify that the nominative (प्रथमान्त) node is marked मुख्यविशेष्य',
+      'Compare active कृति vs passive फल in this Nyāya graph',
+      'Give the traditional Nyāya Śābdabodha paraphrase for this sentence'
+    ],
+    guideTip: 'In Nyāya (Tarkāmṛtam & Tarkasaṅgraha), the nominative noun (प्रथमान्त) is always मुख्यविशेष्य; active ति denotes कृति (or व्यापार for inanimate subjects) and passive ते denotes फल.'
   }
 };
 
-const RELATION_PRESETS = [
-  {rel: "प्रकारतानिरूपितविशेष्यता-", type: "maroon"}, {rel: "विशेषण-विशेष्य", type: "maroon"},
-  {rel: "वाक्यार्थबोध", type: "maroon"}, {rel: "कर्तृ", type: "maroon"},
-  {rel: "कर्म", type: "maroon"}, {rel: "segment", type: "gray"}
-];
+const EXAMPLES_BY_SCHOOL = {
+  vyakarana: {
+    rama: {
+      label: "रामः वनम् गच्छति।",
+      sentence: "रामः वनम् गच्छति।",
+      sb_words: "(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)(प्रकृ-सु_प्रनि-त्यर्थ-राम_वि)\n(प्रकृ-वन_प्रनि-त्यर्थ-वन_वि)(प्रकृ-अम्_प्रनि-कर्म_वि)\n(प्रकृ-गम्_प्रनि-व्यापार_वि)(प्रकृ-ति_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ति_प्रनि-वर्तमानकाल_वि)(प्रकृ-ति_प्रनि-एकवचन_वि)",
+      sb_sentence: "(वर्तमान_प्रनि-((प्रकृ-वन_प्रनि-कर्म_वि)_प्रनि-(((प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-गमन_वि)_वि)_वि)",
+      traditional_view: "वर्तमानकालिकः वनकर्मकः रामाभिन्न-प्रथमपुरुषैकवचन-कर्तृकः गमनानुकूलव्यापारः"
+    },
+    krishna: {
+      label: "कृष्णः गोकुलात् आगच्छति।",
+      sentence: "कृष्णः गोकुलात् आगच्छति।",
+      sb_words: "(प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)(प्रकृ-सु_प्रनि-त्यर्थ-कृष्ण_वि)\n(प्रकृ-गोकुल_प्रनि-त्यर्थ-गोकुल_वि)(प्रकृ-ङसि_प्रनि-अपादान_वि)\n(प्रकृ-आगम्_प्रनि-व्यापार_वि)(प्रकृ-ति_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ति_प्रनि-वर्तमानकाल_वि)(प्रकृ-ति_प्रनि-एकवचन_वि)",
+      sb_sentence: "(वर्तमान_प्रनि-((प्रकृ-गोकुल_प्रनि-अपादान_वि)_प्रनि-(((प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-आगमन_वि)_वि)_वि)",
+      traditional_view: "वर्तमानकालिकः गोकुल-अपादानकः कृष्णभिन्न-प्रथमपुरुषैकवचन-कर्तृकः आगमनानुकूलव्यापारः"
+    },
+    devadatta: {
+      label: "देवदत्तः वैयाकरणेषु श्रेष्ठः वर्तते।",
+      sentence: "देवदत्तः वैयाकरणेषु श्रेष्ठः वर्तते।",
+      sb_words: "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-त्यर्थ-देवदत्त_वि)\n(प्रकृ-वैयाकरण_प्रनि-त्यर्थ-वैयाकरण_वि)(प्रकृ-सुप्_प्रनि-अधिकरण_वि)\n(प्रकृ-श्रेष्ठ_प्रनि-विशेषण_वि)(प्रकृ-सु_प्रनि-त्यर्थ-श्रेष्ठ_वि)\n(प्रकृ-वृत्_प्रनि-व्यापार_वि)(प्रकृ-ते_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ते_प्रनि-वर्तमानकाल_वि)(प्रकृ-ते_प्रनि-एकवचन_वि)",
+      sb_sentence: "(वर्तमान_प्रनि-(((प्रकृ-वैयाकरण_प्रनि-निर्धारण_वि)_प्रनि-(प्रकृ-श्रेष्ठ_प्रनि_विशेषण_वि)_वि)_प्रनि-(((प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-वर्तन_वि)_वि)_वि)",
+      traditional_view: "वर्तमानकालिकः वैयाकरणनिर्धारणविशिष्ट-श्रेष्ठविशेषणविशिष्ट-देवदत्ताभिन्न-प्रथमपुरुषैकवचन-कर्तृकः वर्तनानुकूलव्यापारः"
+    }
+  },
+  nyaya: {
+    rama: {
+      label: "रामः वनम् गच्छति। (Active)",
+      sentence: "रामः वनम् गच्छति।",
+      sb_words: "(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-वन_प्रनि-त्यर्थ-वन_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-गम्_प्रनि-गमन_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-कृति_वि)",
+      sb_sentence: "((वर्तमानत्व_प्रनि-(((प्रकृ-वन_प्रनि-कर्मत्व_वि)_प्रनि-गमन_वि)_प्रनि-कृति_वि)_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)_वि)_वि)",
+      traditional_view: "वननिष्ठकर्मतानिरूपक-गमनानुकूल-वर्तमानकालीन-कृतिमान् एकत्वविशिष्टः रामः"
+    },
+    passive: {
+      label: "देवदत्तेन ग्रामः गम्यते। (Passive)",
+      sentence: "देवदत्तेन ग्रामः गम्यते।",
+      sb_words: "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-टा_प्रनि-कृति_वि)\n(प्रकृ-ग्राम_प्रनि-त्यर्थ-ग्राम_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-गम्_प्रनि-गमन_वि)(प्रकृ-ते_प्रनि-फल_वि)(प्रकृ-ते_प्रनि-वर्तमानत्व_वि)",
+      sb_sentence: "(((वर्तमानत्व_प्रनि-((प्रकृ-देवदत्त_प्रनि-कृति_वि)_प्रनि-गमन_वि)_वि)_प्रनि-फल_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-ग्राम_प्रनि-त्यर्थ-ग्राम_वि)_वि)_वि)",
+      traditional_view: "देवदत्तवृत्तिकृतिजन्य-वर्तमानकालीन-गमनजन्य-फलशाली एकत्वविशिष्टः ग्रामः"
+    },
+    tarka: {
+      label: "गन्धवती पृथिवी। (Tarkasaṅgraha)",
+      sentence: "गन्धवती पृथिवी।",
+      sb_words: "(प्रकृ-गन्ध_प्रनि-त्यर्थ-गन्ध_वि)(प्रकृ-मतुप्_प्रनि-अधिकरणतावान्_वि)\n(प्रकृ-पृथिवी_प्रनि-त्यर्थ-पृथिवी_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)",
+      sb_sentence: "((प्रकृ-गन्ध_प्रनि-अधिकरणतावान्_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-पृथिवी_प्रनि-त्यर्थ-पृथिवी_वि)_वि)_वि)",
+      traditional_view: "गन्धनिष्ठाधेयतानिरूपिताधिकरणतावान्-अभिन्ना एकत्वविशिष्टा पृथिवी"
+    }
+  }
+};
 
+const ROLES_BY_SCHOOL = {
+  vyakarana: [
+    ['(त्यर्थ)', 'त्यर्थ (Base Meaning)'],
+    ['(कर्तृ)', 'कर्तृ (Agent / Active Voice)'],
+    ['(कर्म)', 'कर्म (Object / Passive Voice)'],
+    ['(करण)', 'करण (Instrument)'],
+    ['(सम्प्रदान)', 'सम्प्रदान (Recipient)'],
+    ['(अपादान)', 'अपादान (Ablative)'],
+    ['(अधिकरण)', 'अधिकरण (Locative)'],
+    ['(मुख्यविशेष्य)', 'मुख्यविशेष्य (Finite Verb Head)'],
+    ['(व्यापार)', 'व्यापार (Action/Activity)'],
+    ['(फल)', 'फल (Result)'],
+    ['(विशेषण)', 'विशेषण (Modifier)'],
+    ['(प्रथमपुरुष)', 'प्रथमपुरुष (3rd Person)'],
+    ['(मध्यमपुरुष)', 'मध्यमपुरुष (2nd Person)'],
+    ['(उत्तमपुरुष)', 'उत्तमपुरुष (1st Person)'],
+    ['(एकवचन)', 'एकवचन (Singular)'],
+    ['(द्विवचन)', 'द्विवचन (Dual)'],
+    ['(बहुवचन)', 'बहुवचन (Plural)'],
+    ['(वर्तमानकाल)', 'वर्तमानकाल (Present Tense)'],
+    ['(भूतकाल)', 'भूतकाल (Past Tense)'],
+    ['(भविष्यत्काल)', 'भविष्यत्काल (Future Tense)']
+  ],
+  nyaya: [
+    ['(मुख्यविशेष्य)', 'मुख्यविशेष्य (Nominative Head — प्रथमान्त)'],
+    ['(त्यर्थ)', 'त्यर्थ (Base Stem Meaning)'],
+    ['(एकत्व)', 'एकत्व (Singular — सु)'],
+    ['(द्वित्व)', 'द्वित्व (Dual — औ)'],
+    ['(बहुत्व)', 'बहुत्व (Plural — जस्)'],
+    ['(कर्मत्व)', 'कर्मत्व (Objectness — अम्)'],
+    ['(करणत्व)', 'करणत्व (Instrumentality — टा)'],
+    ['(उद्देश्यत्व)', 'उद्देश्यत्व (Recipient — ङे)'],
+    ['(अवधित्व)', 'अवधित्व (Ablative Limit — ङसि)'],
+    ['(निरूपितत्व)', 'निरूपितत्व / स्वत्व (Genitive — ङस्)'],
+    ['(आधारत्व)', 'आधारत्व / अधिकरणत्व (Locative — ङि)'],
+    ['(अधिकरणतावान्)', 'अधिकरणतावान् (Possessor / Locus)'],
+    ['(धात्वर्थ)', 'धात्वर्थ (Verbal Root Meaning)'],
+    ['(कृति)', 'कृति (Volitional Effort — ति / टा)'],
+    ['(व्यापार)', 'व्यापार (Inanimate Operation — ति)'],
+    ['(फल)', 'फल (Passive Result — ते)'],
+    ['(वर्तमानत्व)', 'वर्तमानत्व (Present — लट्)'],
+    ['(भूतत्व)', 'भूतत्व (Past — लङ्/लिट्/लुङ्)'],
+    ['(भविष्यत्व)', 'भविष्यत्व (Future — लृट्)'],
+    ['(इष्टसाधनत्व)', 'इष्टसाधनत्व (Injunction — विधिलिङ्)'],
+    ['(वक्त्रिच्छाविषयत्व)', 'वक्त्रिच्छाविषयत्व (Imperative — लोट्)'],
+    ['(विशेषण)', 'विशेषण (Qualifier / प्रकार)'],
+    ['(प्रतियोगित्व)', 'प्रतियोगित्व (Counterpositive)'],
+    ['(अनुयोगित्व)', 'अनुयोगित्व (Substratum)']
+  ]
+};
+
+const RELATION_PRESETS_BY_SCHOOL = {
+  vyakarana: [
+    {rel: "प्रकारतानिरूपितविशेष्यता-", type: "maroon"}, {rel: "विशेषण-विशेष्य", type: "maroon"},
+    {rel: "वाक्यार्थबोध", type: "maroon"}, {rel: "कर्तृ", type: "maroon"},
+    {rel: "कर्म", type: "maroon"}, {rel: "segment", type: "gray"}
+  ],
+  nyaya: [
+    {rel: "प्रकारतानिरूपितविशेष्यता-", type: "maroon"}, {rel: "निरूपितत्व-", type: "maroon"},
+    {rel: "आश्रयता-", type: "maroon"}, {rel: "संसर्गमर्यादा-", type: "maroon"},
+    {rel: "वाक्यार्थबोध", type: "maroon"}, {rel: "segment", type: "gray"}
+  ]
+};
+
+function detectSchoolFromLocation() {
+  const path = (window.location.pathname || '').toLowerCase();
+  if (path.startsWith('/nyaya')) return 'nyaya';
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('school') === 'nyaya') return 'nyaya';
+  return 'vyakarana';
+}
+
+let currentSchool = detectSchoolFromLocation();
 let cy = null, eh = null, activeElement = null, drawMode = false, relinkMode = false,
     currentSentenceId = null, sentenceCache = [], relinkPendingEdgeId = null, radialTargetEdgeId = null,
-    inlineTargetElement = null, chatHistory = [], chatBusy = false,
+    inlineTargetElement = null, chatHistories = { vyakarana: [], nyaya: [] }, chatBusy = false,
     lastGeneratedSbWords = null, lastGeneratedModelName = null, lastGeneratedTraditionalView = null,
     undoStack = [], redoStack = [], dragStartSnapshot = null, inspectorDirtyPushed = false;
 
+function getRelationPresets() {
+  return RELATION_PRESETS_BY_SCHOOL[currentSchool] || RELATION_PRESETS_BY_SCHOOL.vyakarana;
+}
+
+function getExamples() {
+  return EXAMPLES_BY_SCHOOL[currentSchool] || EXAMPLES_BY_SCHOOL.vyakarana;
+}
+
+function applySchoolUI(skipHistoryPush) {
+  const meta = SCHOOL_META[currentSchool] || SCHOOL_META.vyakarana;
+  document.body.classList.toggle('school-nyaya', currentSchool === 'nyaya');
+  document.title = meta.documentTitle;
+  const pageTitleEl = document.getElementById('page_title');
+  if (pageTitleEl) pageTitleEl.textContent = meta.pageTitle;
+  const pageSubEl = document.getElementById('page_subtitle');
+  if (pageSubEl) pageSubEl.textContent = meta.pageSubtitle;
+  const ruleBadgeEl = document.getElementById('school_rule_badge');
+  if (ruleBadgeEl) ruleBadgeEl.innerHTML = meta.ruleHtml;
+
+  document.querySelectorAll('.school-tab').forEach(btn => {
+    const isAct = btn.getAttribute('data-school') === currentSchool;
+    btn.classList.toggle('active', isAct);
+    btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+  });
+
+  if (!skipHistoryPush && window.location.pathname !== meta.path) {
+    try {
+      window.history.pushState({ school: currentSchool }, '', meta.path);
+    } catch {}
+  }
+
+  const leftHead = document.getElementById('left_panel_heading');
+  if (leftHead) leftHead.textContent = meta.leftHeading;
+  const savedHead = document.getElementById('saved_heading');
+  if (savedHead) savedHead.textContent = meta.savedHeading;
+  const sentInp = document.getElementById('sentence_input');
+  if (sentInp) sentInp.placeholder = meta.sentencePlaceholder;
+  const sbSentInp = document.getElementById('sb_sentence_input');
+  if (sbSentInp) sbSentInp.placeholder = meta.sbSentencePlaceholder;
+
+  const exContainer = document.getElementById('example_cards');
+  if (exContainer) {
+    const examples = getExamples();
+    exContainer.innerHTML = Object.entries(examples).map(([key, item]) =>
+      `<div class="example-card" onclick="loadExample('${key}')">${escapeHtml(item.label || item.sentence)} <span style="color:var(--gray)">(preset)</span></div>`
+    ).join('');
+  }
+
+  const roles = ROLES_BY_SCHOOL[currentSchool] || ROLES_BY_SCHOOL.vyakarana;
+  const roleOptionsHtml = roles.map(([val, lbl]) => `<option value="${escapeHtml(val)}">${escapeHtml(lbl)}</option>`).join('');
+  ['custom_node_role', 'ins_role'].forEach(selId => {
+    const sel = document.getElementById(selId);
+    if (sel) sel.innerHTML = roleOptionsHtml;
+  });
+
+  const presets = getRelationPresets();
+  const datalist = document.getElementById('relation_presets_list');
+  if (datalist) {
+    datalist.innerHTML = presets.map(p => `<option value="${p.rel}"></option>`).join('');
+  }
+  const newEdgeRel = document.getElementById('new_edge_relation');
+  if (newEdgeRel) newEdgeRel.value = presets[0].rel;
+
+  const chatTitle = document.getElementById('chat_header_title');
+  if (chatTitle) chatTitle.textContent = meta.chatTitle;
+  const chatInput = document.getElementById('chat_input');
+  if (chatInput) chatInput.placeholder = meta.chatInputPlaceholder;
+  const guideTip = document.getElementById('guide_modal_tip');
+  if (guideTip) guideTip.innerHTML = `<strong>${currentSchool === 'nyaya' ? 'Nyāya Rule' : 'Vyākaraṇa Rule'}:</strong> ${escapeHtml(meta.guideTip)}`;
+
+  updateChatContextBar();
+  renderChatMessages();
+}
+
+function resetWorkbenchForSchoolSwitch() {
+  currentSentenceId = null;
+  activeElement = null;
+  drawMode = false;
+  relinkMode = false;
+  relinkPendingEdgeId = null;
+  radialTargetEdgeId = null;
+  inlineTargetElement = null;
+  lastGeneratedSbWords = null;
+  lastGeneratedModelName = null;
+  lastGeneratedTraditionalView = null;
+  clearHistory();
+  hideRadialMenu();
+  hideInlineEditor();
+  if (eh) { try { eh.disable(); } catch {} }
+  if (cy) { cy.destroy(); cy = null; }
+  updateBadges();
+
+  document.getElementById('sentence_input').value = '';
+  document.getElementById('json_input').value = '';
+  document.getElementById('sb_sentence_input').value = '';
+  document.getElementById('model_output_wrap').style.display = 'none';
+  document.getElementById('model_meta_wrap').style.display = 'none';
+  document.getElementById('inspector_empty').style.display = 'block';
+  document.getElementById('inspector_form').style.display = 'none';
+  refreshEdgeFormSelectors();
+  setStatus('', '');
+}
+
+async function switchSchool(nextSchool, skipHistoryPush) {
+  const target = nextSchool === 'nyaya' ? 'nyaya' : 'vyakarana';
+  if (target === currentSchool && !skipHistoryPush) return;
+
+  const ws = document.getElementById('workspace');
+  if (ws) ws.classList.add('school-switching');
+  currentSchool = target;
+  resetWorkbenchForSchoolSwitch();
+  applySchoolUI(Boolean(skipHistoryPush));
+  await refreshSentenceList();
+  setTimeout(() => {
+    if (ws) ws.classList.remove('school-switching');
+  }, 150);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   setupInspectorListeners();
-  document.getElementById('relation_presets_list').innerHTML =
-    RELATION_PRESETS.map(p => `<option value="${p.rel}"></option>`).join('');
-  document.getElementById('new_edge_relation').value = RELATION_PRESETS[0].rel;
+  applySchoolUI(true);
+  window.addEventListener('popstate', () => {
+    const next = detectSchoolFromLocation();
+    if (next !== currentSchool) {
+      switchSchool(next, true);
+    }
+  });
   document.addEventListener('click', (e) => {
     const menu = document.getElementById('radial_menu');
     if (menu.style.display === 'block' && !menu.contains(e.target)) hideRadialMenu();
@@ -677,14 +963,16 @@ function _renderModelMeta(traditionalView, sbSentence) {
 }
 
 function loadExample(key) {
-  document.getElementById('sentence_input').value = EXAMPLES[key].sentence;
-  document.getElementById('json_input').value = EXAMPLES[key].sb_words;
-  document.getElementById('sb_sentence_input').value = EXAMPLES[key].sb_sentence || '';
+  const examples = getExamples();
+  if (!examples[key]) return;
+  document.getElementById('sentence_input').value = examples[key].sentence;
+  document.getElementById('json_input').value = examples[key].sb_words;
+  document.getElementById('sb_sentence_input').value = examples[key].sb_sentence || '';
   lastGeneratedSbWords = null;
   lastGeneratedModelName = null;
-  lastGeneratedTraditionalView = EXAMPLES[key].traditional_view || null;
+  lastGeneratedTraditionalView = examples[key].traditional_view || null;
   document.getElementById('model_output_wrap').style.display = 'none';
-  _renderModelMeta(lastGeneratedTraditionalView, EXAMPLES[key].sb_sentence || '');
+  _renderModelMeta(lastGeneratedTraditionalView, examples[key].sb_sentence || '');
   updateChatContextBar();
 }
 
@@ -694,11 +982,11 @@ async function generateSbWords() {
 
   const spinner = document.getElementById('gen_spinner');
   spinner.style.display = 'inline';
-  setStatus('Calling the Gemini model…');
+  setStatus(`Calling the Gemini model (${currentSchool === 'nyaya' ? 'Nyāya' : 'Vyākaraṇa'})…`);
   try {
     const res = await fetch('/api/generate_sb_words', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({sentence})
+      body: JSON.stringify({ sentence, school: currentSchool })
     });
     const rawText = await res.text();
     let data;
@@ -829,7 +1117,7 @@ function addCustomEdge() {
   if (source === target) { setStatus('Source and target must be different nodes.', 'error'); return; }
 
   pushUndo(captureSnapshot());
-  const preset = RELATION_PRESETS.find(p => p.rel === relation);
+  const preset = getRelationPresets().find(p => p.rel === relation);
   const eid = "edge_manual_" + Date.now();
   const newEl = { group: "edges", data: { id: eid, source, target, type: (preset ? preset.type : "maroon"), relation } };
   cy.add(newEl);
@@ -838,10 +1126,10 @@ function addCustomEdge() {
 }
 
 async function refreshSentenceList() {
-  const res = await fetch('/api/sentences');
+  const res = await fetch(`/api/sentences?school=${encodeURIComponent(currentSchool)}`);
   sentenceCache = await res.json();
   const el = document.getElementById('sentence_list');
-  if (!sentenceCache.length) { el.innerHTML = '<div style="font-size:12px;color:var(--gray)">Nothing saved yet.</div>'; return; }
+  if (!sentenceCache.length) { el.innerHTML = '<div style="font-size:12px;color:var(--gray)">Nothing saved yet for this school.</div>'; return; }
   el.innerHTML = '';
   sentenceCache.forEach(s => {
     const div = document.createElement('div');
@@ -876,6 +1164,7 @@ async function parseAndSave() {
     const res = await fetch('/api/sentences', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
+        school: currentSchool,
         sentence, sb_words: sbWords,
         sb_sentence: sbSentence,
         traditional_view: lastGeneratedTraditionalView || '',
@@ -1151,6 +1440,7 @@ function downloadBracketData() {
     : (lastGeneratedSbWords || null);
   const payload = {
     id: currentSentenceId || null,
+    school: currentSchool,
     sentence,
     sb_words: sbWords,
     sb_sentence: sbSentence,
@@ -1159,8 +1449,8 @@ function downloadBracketData() {
     exported_at: new Date().toISOString()
   };
   const filename = currentSentenceId
-    ? `sentence_${currentSentenceId}_bracket_data.json`
-    : 'shabdabodha_bracket_data.json';
+    ? `sentence_${currentSentenceId}_${currentSchool}_bracket_data.json`
+    : `${currentSchool}_shabdabodha_bracket_data.json`;
   triggerFileDownload(filename, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
   setStatus(`Downloaded ${filename}.`, 'success');
 }
@@ -1174,7 +1464,7 @@ async function exportDatasetItem() {
       const res = await fetch(`/api/sentences/${currentSentenceId}/export`);
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
-      const filename = `sentence_${currentSentenceId}_shabdabodha.json`;
+      const filename = `sentence_${currentSentenceId}_${currentSchool}_shabdabodha.json`;
       triggerFileDownload(filename, JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
       setStatus(`Exported sentence #${currentSentenceId} graph JSON.`, 'success');
       return;
@@ -1184,6 +1474,7 @@ async function exportDatasetItem() {
       return;
     }
     const draftPayload = {
+      school: currentSchool,
       sentence: typedSentence,
       sb_words: editorSbWords,
       sb_sentence: editorSbSentence,
@@ -1191,7 +1482,7 @@ async function exportDatasetItem() {
       model_raw_sb_words: lastGeneratedSbWords || null,
       elements: cy ? cy.elements().jsons() : []
     };
-    triggerFileDownload('shabdabodha_draft_graph.json', JSON.stringify(draftPayload, null, 2), 'application/json;charset=utf-8');
+    triggerFileDownload(`${currentSchool}_shabdabodha_draft_graph.json`, JSON.stringify(draftPayload, null, 2), 'application/json;charset=utf-8');
     setStatus('Exported current draft JSON.', 'success');
   } catch (e) {
     setStatus('Export error: ' + e.message, 'error');
@@ -1445,12 +1736,13 @@ function showRadialMenu(x, y) {
   hideInlineEditor();
   const menu = document.getElementById('radial_menu');
   menu.innerHTML = '';
-  RELATION_PRESETS.forEach((p, i) => {
+  const presets = getRelationPresets();
+  presets.forEach((p, i) => {
     const btn = document.createElement('button');
     btn.className = 'radial-btn';
     btn.textContent = p.rel;
-    btn.style.left = (86 * Math.cos(2 * Math.PI * i / RELATION_PRESETS.length)) + 'px';
-    btn.style.top = (86 * Math.sin(2 * Math.PI * i / RELATION_PRESETS.length)) + 'px';
+    btn.style.left = (86 * Math.cos(2 * Math.PI * i / presets.length)) + 'px';
+    btn.style.top = (86 * Math.sin(2 * Math.PI * i / presets.length)) + 'px';
     btn.onclick = () => {
       pushUndo(captureSnapshot());
       persistPatch(radialTargetEdgeId, { data: { relation: p.rel, type: p.type } });
@@ -1654,7 +1946,7 @@ function toggleChatDrawer() {
 }
 
 function clearChatHistory() {
-  chatHistory = [];
+  chatHistories[currentSchool] = [];
   renderChatMessages();
 }
 
@@ -1725,6 +2017,7 @@ function collectWorkbenchContext() {
   }
 
   return {
+    school: currentSchool,
     sentenceId: effectiveSentenceId,
     sentence,
     sb_words,
@@ -1774,21 +2067,18 @@ function renderChatMessages(pending = false, errorMsg = '') {
   const box = document.getElementById('chat_messages');
   if (!box) return;
   box.innerHTML = '';
+  const historyList = chatHistories[currentSchool] || [];
+  const meta = SCHOOL_META[currentSchool] || SCHOOL_META.vyakarana;
 
-  if (chatHistory.length === 0 && !pending && !errorMsg) {
+  if (historyList.length === 0 && !pending && !errorMsg) {
     const intro = document.createElement('div');
     intro.className = 'chat-msg model';
-    intro.textContent = 'Ask me about Pāṇinian rules, nominative कर्तृ/कर्म in active & passive voice, vibhakti links, or step-by-step corrections for the active graph.';
+    intro.textContent = meta.chatIntro;
     box.appendChild(intro);
 
     const starters = document.createElement('div');
     starters.className = 'chat-starters';
-    [
-      'Explain the Pāṇinian analysis of the current sentence',
-      'Check the current graph for nominative or passive voice issues',
-      'How should I fix or relink the selected element?',
-      'Give the traditional Śābdabodha paraphrase for this sentence'
-    ].forEach(prompt => {
+    meta.chatStarters.forEach(prompt => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'chat-starter-btn';
@@ -1800,7 +2090,7 @@ function renderChatMessages(pending = false, errorMsg = '') {
     return;
   }
 
-  chatHistory.forEach(turn => {
+  historyList.forEach(turn => {
     const div = document.createElement('div');
     div.className = 'chat-msg ' + (turn.role === 'user' ? 'user' : 'model');
     div.innerHTML = formatChatText(turn.text);
@@ -1830,9 +2120,11 @@ async function sendChatMessage(presetText) {
   const text = (typeof presetText === 'string' ? presetText : inp.value).trim();
   if (!text) return;
 
+  const targetSchool = currentSchool;
+  const historyList = chatHistories[targetSchool] || (chatHistories[targetSchool] = []);
   if (typeof presetText !== 'string') inp.value = '';
-  const priorHistory = chatHistory.slice();
-  chatHistory.push({ role: 'user', text });
+  const priorHistory = historyList.slice();
+  historyList.push({ role: 'user', text });
   chatBusy = true;
   if (sendBtn) sendBtn.disabled = true;
   renderChatMessages(true);
@@ -1857,10 +2149,10 @@ async function sendChatMessage(presetText) {
     if (!res.ok || data.error) {
       throw new Error(data.error || `HTTP ${res.status}`);
     }
-    chatHistory.push({ role: 'model', text: data.reply });
+    historyList.push({ role: 'model', text: data.reply });
     renderChatMessages(false);
   } catch (e) {
-    chatHistory.pop();
+    historyList.pop();
     if (typeof presetText !== 'string' && inp) inp.value = text;
     renderChatMessages(false, 'Error: ' + e.message);
   } finally {
@@ -1872,7 +2164,7 @@ async function sendChatMessage(presetText) {
 
 <div id="chat_drawer">
   <div class="chat-header">
-    <span class="chat-header-title">💬 Śābdabodha Assistant</span>
+    <span class="chat-header-title" id="chat_header_title">💬 Śābdabodha Assistant</span>
     <div style="display:flex; gap:6px;">
       <button type="button" class="btn btn-sec" style="padding:4px 8px; font-size:11px;" onclick="clearChatHistory()" title="Start new conversation">↺ Clear</button>
       <button type="button" class="btn btn-sec" style="padding:4px 8px; font-size:11px;" onclick="toggleChatDrawer()" title="Close">✕</button>
@@ -1895,14 +2187,14 @@ async function sendChatMessage(presetText) {
     </div>
     <div class="guide-modal-body">
       <ol>
+        <li><strong>Select School Page:</strong> Switch cleanly between <strong>Vyākaraṇa School</strong> (verb व्यापार head) and <strong>Nyāya School</strong> (nominative प्रथमान्त head) using the top school tabs.</li>
         <li><strong>Add or Load a Sentence:</strong> Type a Sanskrit sentence and click <strong>✨ Generate sb_words from sentence</strong>, or click a preset / saved sentence on the left.</li>
         <li><strong>Build the 3-Tier Graph:</strong> Click <strong>Parse &amp; Save to Database</strong> to render <em>Pada</em> (words), <em>Padārtha</em> (meanings), and <em>Vākya-ārtha</em> (summary).</li>
         <li><strong>Curate Nodes &amp; Arrows:</strong>
           Click or double-click any node/arrow to edit text, <em>Prakṛti</em>, or role; use <strong>Draw Edge Mode</strong> (drag node → node), <strong>Relink Edge Mode</strong>, or <strong>right-click an edge</strong> for quick presets.</li>
-        <li><strong>Sync &amp; Verify:</strong> Click <strong>🔄 Sync sb_words from Graph</strong> after visual edits, then click <strong>Mark Verified ✓</strong> when finalized (use <strong>Undo / Redo</strong> anytime).</li>
-        <li><strong>Export or Ask AI:</strong> Export <strong>Graph JSON</strong>, <strong>Bracket JSON</strong>, <strong>PNG</strong>, or <strong>SVG</strong>, or open <strong>💬 Assistant</strong> for Pāṇinian guidance on the active graph.</li>
+        <li><strong>Sync, Verify &amp; Export:</strong> Click <strong>🔄 Sync sb_words from Graph</strong> after visual edits, click <strong>Mark Verified ✓</strong>, export JSON/PNG/SVG, or open <strong>💬 Assistant</strong>.</li>
       </ol>
-      <div class="guide-modal-tip">
+      <div class="guide-modal-tip" id="guide_modal_tip">
         <strong>Tip:</strong> Use the canvas toolbar to zoom, fit the graph, or collapse sidebars (<strong>⛶ Full Canvas</strong>) when working on longer sentences.
       </div>
     </div>

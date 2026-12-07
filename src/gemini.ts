@@ -1,4 +1,5 @@
 import { GoogleGenAI, ThinkingLevel, Type, type Content } from "@google/genai";
+import type { SchoolId } from "./db.js";
 
 export interface SbWordsGenerationResult {
   sb_words: string;
@@ -78,6 +79,75 @@ const RAW_EXCHANGES: Array<[string, { sb_words: string; sb_sentence: string; tra
   ],
 ];
 
+const NYAYA_RAW_EXCHANGES: Array<[string, { sb_words: string; sb_sentence: string; traditional_view: string }]> = [
+  [
+    "रामः वनम् गच्छति।",
+    {
+      sb_words:
+        "(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-वन_प्रनि-त्यर्थ-वन_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-गम्_प्रनि-गमन_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-कृति_वि)",
+      sb_sentence:
+        "((वर्तमानत्व_प्रनि-(((प्रकृ-वन_प्रनि-कर्मत्व_वि)_प्रनि-गमन_वि)_प्रनि-कृति_वि)_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)_वि)_वि)",
+      traditional_view:
+        "वननिष्ठकर्मतानिरूपक-गमनानुकूल-वर्तमानकालीन-कृतिमान् एकत्वविशिष्टः रामः",
+    },
+  ],
+  [
+    "देवदत्तेन ग्रामः गम्यते।",
+    {
+      sb_words:
+        "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-टा_प्रनि-कृति_वि)\n(प्रकृ-ग्राम_प्रनि-त्यर्थ-ग्राम_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-गम्_प्रनि-गमन_वि)(प्रकृ-ते_प्रनि-फल_वि)(प्रकृ-ते_प्रनि-वर्तमानत्व_वि)",
+      sb_sentence:
+        "(((वर्तमानत्व_प्रनि-((प्रकृ-देवदत्त_प्रनि-कृति_वि)_प्रनि-गमन_वि)_वि)_प्रनि-फल_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-ग्राम_प्रनि-त्यर्थ-ग्राम_वि)_वि)_वि)",
+      traditional_view:
+        "देवदत्तवृत्तिकृतिजन्य-वर्तमानकालीन-गमनजन्य-फलशाली एकत्वविशिष्टः ग्रामः",
+    },
+  ],
+  [
+    "रथः गच्छति।",
+    {
+      sb_words:
+        "(प्रकृ-रथ_प्रनि-त्यर्थ-रथ_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-गम्_प्रनि-गमन_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-व्यापार_वि)",
+      sb_sentence:
+        "((वर्तमानत्व_प्रनि-((प्रकृ-गम्_प्रनि-गमन_वि)_प्रनि-व्यापार_वि)_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-रथ_प्रनि-त्यर्थ-रथ_वि)_वि)_वि)",
+      traditional_view:
+        "गमनानुकूल-वर्तमानकालीन-व्यापारवान् एकत्वविशिष्टः रथः",
+    },
+  ],
+  [
+    "कृष्णः गोकुलात् आगच्छति।",
+    {
+      sb_words:
+        "(प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-गोकुल_प्रनि-त्यर्थ-गोकुल_वि)(प्रकृ-ङसि_प्रनि-अवधित्व_वि)\n(प्रकृ-आगम्_प्रनि-आगमन_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-कृति_वि)",
+      sb_sentence:
+        "((वर्तमानत्व_प्रनि-(((प्रकृ-गोकुल_प्रनि-अवधित्व_वि)_प्रनि-आगमन_वि)_प्रनि-कृति_वि)_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)_वि)_वि)",
+      traditional_view:
+        "गोकुलनिष्ठावधित्वनिरूपित-आगमनानुकूल-वर्तमानकालीन-कृतिमान् एकत्वविशिष्टः कृष्णः",
+    },
+  ],
+  [
+    "गन्धवती पृथिवी।",
+    {
+      sb_words:
+        "(प्रकृ-गन्ध_प्रनि-त्यर्थ-गन्ध_वि)(प्रकृ-मतुप्_प्रनि-अधिकरणतावान्_वि)\n(प्रकृ-पृथिवी_प्रनि-त्यर्थ-पृथिवी_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)",
+      sb_sentence:
+        "((प्रकृ-गन्ध_प्रनि-अधिकरणतावान्_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-पृथिवी_प्रनि-त्यर्थ-पृथिवी_वि)_वि)_वि)",
+      traditional_view:
+        "गन्धनिष्ठाधेयतानिरूपिताधिकरणतावान्-अभिन्ना एकत्वविशिष्टा पृथिवी",
+    },
+  ],
+  [
+    "देवदत्तः वैयाकरणेषु श्रेष्ठः वर्तते।",
+    {
+      sb_words:
+        "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-वैयाकरण_प्रनि-त्यर्थ-वैयाकरण_वि)(प्रकृ-सुप्_प्रनि-निर्धारण_वि)\n(प्रकृ-श्रेष्ठ_प्रनि-विशेषण_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-वृत्_प्रनि-वर्तन_वि)(प्रकृ-ते_प्रनि-वर्तमानत्व_वि)(प्रकृ-ते_प्रनि-कृति_वि)",
+      sb_sentence:
+        "((((प्रकृ-वैयाकरण_प्रनि-निर्धारण_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-श्रेष्ठ_प्रनि-विशेषण_वि)_वि)_वि)_प्रनि-(वर्तमानत्व_प्रनि-(वर्तन_प्रनि-कृति_वि)_वि)_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_वि)_वि)",
+      traditional_view:
+        "वैयाकरणनिर्धारणविशिष्ट-श्रेष्ठ्याभिन्न-वर्तनानुकूल-वर्तमानकालीन-कृतिमान् एकत्वविशिष्टः देवदत्तः",
+    },
+  ],
+];
+
 const INSTRUCTIONS_TEMPLATE = `Part 1:
 Instructions:
 You are a Sanskrit grammar expert. We want you to analyze the given sentences for their morphology in terms of POS tags and understand the Karaka and non-karaka mappings. Assuming you have root and suffix knowledge for the Sanskrit dataset, and the finite verb is the head, if missing, please add it as per the context.
@@ -108,6 +178,36 @@ Hint: The meaning linked to the main head will be represented as one segment. Th
 
 Give it as json`;
 
+const NYAYA_INSTRUCTIONS_TEMPLATE = `You are a Nyāya-Vaiśeṣika Śābdabodha expert trained in Tarkāmṛtam (अथ शाब्दबोधप्रक्रिया) and Tarkasaṅgraha Śābdabodha.
+We want you to analyze the given Sanskrit sentence according to the **Nyāya school** (प्रथमान्त-मुख्यविशेष्यतावादः) using the exact bracketing notation required by our graph engine.
+
+Core Nyāya Śābdabodha Rules (from Tarkāmṛtam & Tarkasaṅgraha):
+1. **प्रथमान्त-मुख्यविशेष्यता (Nominative Noun is ALWAYS the Principal Head / मुख्यविशेष्य)**:
+   - Unlike Vyākaraṇa (where the verb's व्यापार is head), in Nyāya the nominative substantive (प्रथमान्तपदार्थ) is the outermost head (मुख्यविशेष्य) at the rightmost end of sb_sentence.
+   - In sb_words, format one line per word using tokens (प्रकृ-..._प्रनि-..._वि).
+   - For the nominative noun: stem has (प्रकृ-<stem>_प्रनि-त्यर्थ-<stem>_वि) and nominative suffix (सु/औ/जस्) denotes number (एकत्व, द्वित्व, बहुत्व), e.g., (प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)(प्रकृ-सु_प्रनि-एकत्व_वि).
+2. **Case Suffix Meanings (विभक्त्यर्थः — स्वत्व/कर्मत्व/करणत्व/अवधित्व/उद्देश्यत्व/आधारत्व/निरूपितत्व)**:
+   - द्वितीया (अम्/शस्): कर्मत्व (द्वितीयाया अर्थः कर्मत्वम्).
+   - तृतीया (टा/भ्याम्/भिस्): करणत्व (or कृति in passive voice: तृतीयार्थश्च कृतिः).
+   - चतुर्थी (ङे): उद्देश्यत्व / सम्प्रदानत्व.
+   - पञ्चमी (ङसि): अवधित्व.
+   - षष्ठी (ङस्/ओस्/आम्): स्वत्व / निरूपितत्व / सम्बन्ध.
+   - सप्तमी (ङि/सुप्): आधारत्व / अधिकरणत्व (or निर्धारण).
+3. **Verbal Root & Ākhyāta Meanings (धात्वर्थ & आख्यातार्थ)**:
+   - Verbal root (धातु) denotes its action/result meaning (धात्वर्थ), e.g., (प्रकृ-गम्_प्रनि-गमन_वि), (प्रकृ-पच्_प्रनि-पाक_वि), (प्रकृ-दृश्_प्रनि-दर्शन_वि).
+   - Active finite verb suffix (ति/ते in कर्तृवाच्य): denotes **कृति** (effort/volition) for animate agents, e.g., (प्रकृ-ति_प्रनि-कृति_वि), OR **व्यापार** for inanimate subjects like रथः गच्छति, e.g., (प्रकृ-ति_प्रनि-व्यापार_वि), plus tense meaning: लट् -> वर्तमानत्व, लङ्/लिट्/लुङ् -> भूतत्व / अतीतत्व, लृट् -> भविष्यत्व, विधिलिङ् -> इष्टसाधनत्व, लोट् -> वक्त्रिच्छाविषयत्व.
+   - Passive finite verb suffix (ते/यते in कर्मवाच्य, e.g., देवदत्तेन ग्रामः गम्यते): instrumental (टा) denotes **कृति**, verbal root denotes **गमन**, and आत्मनेपद ते denotes **फल** (फलं कर्मात्मनेपदार्थः) + tense (**वर्तमानत्व**). Thus देवदत्त -> कृति -> गमन -> फल -> ग्राम (मुख्यविशेष्य).
+4. **Bracketing Style for sb_sentence**:
+   - Strictly follow (Modifier_प्रनि-Head_वि) nesting so that ALL modifiers/kārakas/tense/कृति/फल flow into the **nominative noun** as the outermost right head.
+   - Example: ((वर्तमानत्व_प्रनि-(((प्रकृ-वन_प्रनि-कर्मत्व_वि)_प्रनि-गमन_वि)_प्रनि-कृति_वि)_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)_वि)_वि)
+5. **Traditional View (Nyāya Śābdabodha Paraphrase)**:
+   - Produce a classical one-line Nyāya Śābdabodha ending with the nominative head (e.g. "...कृतिमान् एकत्वविशिष्टः रामः", "...फलशाली ग्रामः", or "...अधिकरणतावान्-अभिन्ना पृथिवी").
+
+Analyze this sentence:
+{sentence}
+
+Give it as json`;
+
 const JSON_FENCE_RE = /```(?:json)?\s*(\{[\s\S]*?\})\s*```/g;
 
 function extractJson(fullText: string): Record<string, unknown> {
@@ -122,12 +222,14 @@ function extractJson(fullText: string): Record<string, unknown> {
   }
 }
 
-function buildContents(sentence: string): Content[] {
+function buildContents(sentence: string, school: SchoolId): Content[] {
+  const exchanges = school === "nyaya" ? NYAYA_RAW_EXCHANGES : RAW_EXCHANGES;
+  const template = school === "nyaya" ? NYAYA_INSTRUCTIONS_TEMPLATE : INSTRUCTIONS_TEMPLATE;
   const contents: Content[] = [];
-  RAW_EXCHANGES.forEach(([exSentence, exJson], idx) => {
+  exchanges.forEach(([exSentence, exJson], idx) => {
     const userText =
       idx === 0
-        ? INSTRUCTIONS_TEMPLATE.replace("{sentence}", exSentence)
+        ? template.replace("{sentence}", exSentence)
         : `Now for this\n${exSentence}`;
     contents.push({ role: "user", parts: [{ text: userText }] });
     contents.push({
@@ -180,7 +282,10 @@ function createGeminiClient() {
   return { ai, model, useVertex };
 }
 
-export async function generateSbWords(sentence: string): Promise<SbWordsGenerationResult> {
+export async function generateSbWords(
+  sentence: string,
+  school: SchoolId = "vyakarana"
+): Promise<SbWordsGenerationResult> {
   if (!sentence || !sentence.trim()) {
     throw new Error("sentence is required");
   }
@@ -212,7 +317,7 @@ export async function generateSbWords(sentence: string): Promise<SbWordsGenerati
         },
       };
 
-  const contents = buildContents(sentence.trim());
+  const contents = buildContents(sentence.trim(), school);
   let response;
   const maxAttempts = 3;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -265,6 +370,7 @@ export interface ChatTurn {
 }
 
 export interface WorkbenchContext {
+  school?: SchoolId;
   sentenceId?: number | null;
   sentence?: string;
   sb_words?: string;
@@ -296,7 +402,7 @@ export interface ChatResult {
   model_name: string;
 }
 
-const CHAT_SYSTEM_INSTRUCTION = `You are an expert Sanskrit Śābdabodha (Navya-Nyāya and Pāṇinian Vyākaraṇa) curation assistant inside the Sanskrit Shabdabodha Expert Curation Workbench.
+const CHAT_SYSTEM_INSTRUCTION_VYAKARANA = `You are an expert Sanskrit Śābdabodha (Pāṇinian Vyākaraṇa school) curation assistant inside the Sanskrit Shabdabodha Expert Curation Workbench.
 
 You receive the live state of the user's workbench on every turn—including the current sentence in the editor (whether typed, generated, or loaded), sb_words, sb_sentence bracketing, original model output if present, currently selected node or arrow, and graph nodes/edges—and remember the entire conversation across turns.
 
@@ -316,9 +422,28 @@ Workbench conventions and Pāṇinian rules you must follow:
    - Give concrete UI steps when helpful: e.g., double-clicking an arrow or node to edit its text directly, editing Prakṛti/Role in the Properties Inspector, using Draw Edge Mode or Relink Edge Mode, or clicking "Sync sb_words from Graph" / "Parse & Save to Database".
    - Be clear, concise, and helpful; include Devanagari examples and brief English/IAST glosses when useful.`;
 
+const CHAT_SYSTEM_INSTRUCTION_NYAYA = `You are an expert Nyāya-Vaiśeṣika Śābdabodha (Tarkāmṛtam & Tarkasaṅgraha tradition) curation assistant inside the Nyāya School page of the Sanskrit Shabdabodha Expert Curation Workbench.
+
+You receive the live state of the user's workbench on every turn—including the current sentence in the editor, sb_words, sb_sentence bracketing, original model output if present, currently selected node or arrow, and graph nodes/edges—and remember the entire conversation across turns.
+
+Nyāya Śābdabodha conventions and Tarkāmṛtam / Tarkasaṅgraha rules you must follow:
+1. प्रथमान्त-मुख्यविशेष्यता (Nominative Noun is the Principal Head):
+   - In Nyāya Śābdabodha, the **nominative substantive (प्रथमान्त)** is ALWAYS the मुख्यविशेष्य (principal qualificand), NOT the verb's व्यापार as in Vyākaraṇa.
+   - The nominative noun node connects to Step 3 वाक्यार्थ via वाक्यार्थबोध, and all verbal and modifier links flow into the nominative head via प्रकारतानिरूपितविशेष्यता- (or संसर्गमर्यादा-/निरूपितत्व-/आश्रयता- when curated).
+2. Verbal & Case Meanings (Tarkāmṛtam pp. 35–38):
+   - Active (कर्तृवाच्य, animate subject): ति/ते denotes **कृति** (volitional effort) + tense (वर्तमानत्व for लट्, भूतत्व/अतीतत्व for लङ्/लिट्/लुङ्, भविष्यत्व for लृट्, इष्टसाधनत्व for विधिलिङ्, वक्त्रिच्छाविषयत्व for लोट्). Verb root denotes धात्वर्थ (e.g., गमन, पचन). Structure: द्वितीया कर्मत्व -> धात्वर्थ -> कृति -> प्रथमान्त (मुख्यविशेष्य).
+   - Active (inanimate subject, e.g. रथः गच्छति): आख्यात denotes **व्यापार** instead of कृति (रथो गच्छतीत्यादौ तु आख्यातार्थो व्यापारः).
+   - Passive (कर्मवाच्य, e.g. देवदत्तेन ग्रामः गम्यते): तृतीया (टा) denotes **कृति** (तृतीयार्थश्च कृतिः), धातु denotes गमन, and आत्मनेपद ते denotes **फल** (फलं कर्मात्मनेपदार्थः) + वर्तमानत्व. Flow: देवदत्त -> कृति -> गमन -> फल -> ग्राम (मुख्यविशेष्य).
+   - Case meanings: सु/औ/जस् -> एकत्व/द्वित्व/बहुत्व; अम् -> कर्मत्व; टा -> करणत्व (or कृति); ङे -> उद्देश्यत्व/सम्प्रदानत्व; ङसि -> अवधित्व; ङस् -> स्वत्व/निरूपितत्व; ङि/सुप् -> आधारत्व/अधिकरणत्व.
+   - Attributives / Possessives (e.g. गन्धवती पृथिवी, पर्वतो वह्निमान्): मतुप्/आदि denotes अधिकरणतावान्/प्रतियोगित्व/आधेयत्व etc. qualifying the nominative मुख्यविशेष्य.
+3. Multi-step Curation Guidance:
+   - Reference exact nodes, arrows, prakriti, roles, and sb_words/sb_sentence brackets from [Current Workbench Context].
+   - Give concrete UI steps (double-clicking to edit labels/roles, Draw Edge Mode, Relink Edge Mode, Sync sb_words from Graph, Parse & Save) when helping the user curate Nyāya graphs.`;
+
 function formatWorkbenchContext(ctx?: WorkbenchContext): string {
   if (!ctx) return "";
   const lines: string[] = ["[Current Workbench Context]"];
+  if (ctx.school) lines.push(`Active School: ${ctx.school === "nyaya" ? "Nyāya (प्रथमान्त-मुख्यविशेष्यता)" : "Vyākaraṇa (व्यापार-मुख्यविशेष्यता)"}`);
   if (ctx.sentenceId) lines.push(`Active Sentence ID: ${ctx.sentenceId}`);
   if (ctx.sentence) lines.push(`Current Sentence: ${ctx.sentence}`);
   if (ctx.sb_words) lines.push(`Current sb_words (in editor):\n${ctx.sb_words}`);
@@ -364,6 +489,10 @@ export async function chatWithWorkbenchAssistant(
   }
 
   const { ai, model, useVertex } = createGeminiClient();
+  const sysInstruction =
+    context?.school === "nyaya"
+      ? CHAT_SYSTEM_INSTRUCTION_NYAYA
+      : CHAT_SYSTEM_INSTRUCTION_VYAKARANA;
 
   const chatHistory: Content[] = history
     .filter((t) => t && (t.role === "user" || t.role === "model") && typeof t.text === "string" && t.text.trim())
@@ -377,9 +506,9 @@ export async function chatWithWorkbenchAssistant(
     model,
     history: chatHistory,
     config: useVertex
-      ? { systemInstruction: CHAT_SYSTEM_INSTRUCTION }
+      ? { systemInstruction: sysInstruction }
       : {
-          systemInstruction: CHAT_SYSTEM_INSTRUCTION,
+          systemInstruction: sysInstruction,
           thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         },
   });

@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+export type SchoolId = "vyakarana" | "nyaya";
+
 export interface CyElementData {
   id: string;
   label?: string;
@@ -27,6 +29,7 @@ export interface CyElement {
 
 export interface SentenceRecord {
   id: number;
+  school: SchoolId;
   text: string;
   raw_sb_words: string | null;
   sb_sentence?: string | null;
@@ -47,11 +50,12 @@ interface StoredElement {
 }
 
 interface SeedData {
-  sentences: SentenceRecord[];
+  sentences: Array<Omit<SentenceRecord, "school"> & { school?: SchoolId }>;
   elements: StoredElement[];
 }
 
 interface GeneratedBracketEntry {
+  school?: SchoolId;
   sentence: string;
   sb_words: string;
   sb_sentence?: string | null;
@@ -64,6 +68,10 @@ const sentencesStore = new Map<number, SentenceRecord>();
 const elementsStore = new Map<number, StoredElement[]>();
 let generatedHistory: GeneratedBracketEntry[] = [];
 let nextSentenceId = 1;
+
+export function normalizeSchool(raw: unknown): SchoolId {
+  return raw === "nyaya" ? "nyaya" : "vyakarana";
+}
 
 function cloneElement(el: StoredElement): CyElement {
   const out: CyElement = { data: structuredClone(el.data) };
@@ -80,34 +88,35 @@ function kindOf(data: CyElementData): "node" | "edge" {
 export function initDb(): void {
   if (sentencesStore.size > 0) return;
   const seedPath = path.join(process.cwd(), "seed_data.json");
-  if (!fs.existsSync(seedPath)) return;
-
-  try {
-    const raw = fs.readFileSync(seedPath, "utf-8");
-    const seed = JSON.parse(raw) as SeedData;
-    for (const s of seed.sentences) {
-      sentencesStore.set(s.id, { ...s });
-      if (!elementsStore.has(s.id)) {
-        elementsStore.set(s.id, []);
+  if (fs.existsSync(seedPath)) {
+    try {
+      const raw = fs.readFileSync(seedPath, "utf-8");
+      const seed = JSON.parse(raw) as SeedData;
+      for (const s of seed.sentences) {
+        const school = normalizeSchool(s.school);
+        sentencesStore.set(s.id, { ...s, school });
+        if (!elementsStore.has(s.id)) {
+          elementsStore.set(s.id, []);
+        }
+        if (s.id >= nextSentenceId) {
+          nextSentenceId = s.id + 1;
+        }
       }
-      if (s.id >= nextSentenceId) {
-        nextSentenceId = s.id + 1;
+      for (const el of seed.elements) {
+        const list = elementsStore.get(el.sentence_id);
+        if (list) {
+          list.push({
+            id: el.id,
+            sentence_id: el.sentence_id,
+            kind: el.kind,
+            data: structuredClone(el.data),
+            position: el.position ? structuredClone(el.position) : null,
+          });
+        }
       }
+    } catch (err) {
+      console.warn("[db] Failed to load seed_data.json:", err);
     }
-    for (const el of seed.elements) {
-      const list = elementsStore.get(el.sentence_id);
-      if (list) {
-        list.push({
-          id: el.id,
-          sentence_id: el.sentence_id,
-          kind: el.kind,
-          data: structuredClone(el.data),
-          position: el.position ? structuredClone(el.position) : null,
-        });
-      }
-    }
-  } catch (err) {
-    console.warn("[db] Failed to load seed_data.json:", err);
   }
   const bracketPath = path.join(process.cwd(), "saved_bracket_data.json");
   if (fs.existsSync(bracketPath)) {
@@ -124,6 +133,13 @@ export function initDb(): void {
   } else {
     persistDbToDisk();
   }
+}
+
+export function hasSentencesForSchool(school: SchoolId): boolean {
+  for (const s of sentencesStore.values()) {
+    if (s.school === school) return true;
+  }
+  return false;
 }
 
 function persistDbToDisk(): void {
@@ -147,6 +163,7 @@ function persistDbToDisk(): void {
       updated_at: new Date().toISOString(),
       sentences: sentences.map((s) => ({
         id: s.id,
+        school: s.school,
         sentence: s.text,
         verified: Boolean(s.verified),
         sb_words: s.raw_sb_words,
@@ -166,6 +183,7 @@ function persistDbToDisk(): void {
 }
 
 export function recordGeneratedBracketData(entry: {
+  school?: SchoolId;
   sentence: string;
   sb_words: string;
   sb_sentence?: string;
@@ -173,6 +191,7 @@ export function recordGeneratedBracketData(entry: {
   model_name: string;
 }): void {
   generatedHistory.unshift({
+    school: entry.school ?? "vyakarana",
     sentence: entry.sentence,
     sb_words: entry.sb_words,
     sb_sentence: entry.sb_sentence ?? null,
@@ -192,12 +211,14 @@ export function createSentence(
   modelRawSbWords: string | null = null,
   modelName: string | null = null,
   sbSentence: string | null = null,
-  traditionalView: string | null = null
+  traditionalView: string | null = null,
+  school: SchoolId = "vyakarana"
 ): number {
   const id = nextSentenceId++;
   const now = new Date().toISOString().replace("T", " ").slice(0, 19);
   sentencesStore.set(id, {
     id,
+    school,
     text,
     raw_sb_words: rawSbWords,
     sb_sentence: sbSentence,
@@ -213,11 +234,13 @@ export function createSentence(
   return id;
 }
 
-export function listSentences() {
+export function listSentences(school?: SchoolId) {
   return Array.from(sentencesStore.values())
+    .filter((s) => !school || s.school === school)
     .sort((a, b) => b.id - a.id)
     .map((s) => ({
       id: s.id,
+      school: s.school,
       text: s.text,
       verified: s.verified,
       created_at: s.created_at,
@@ -389,11 +412,13 @@ export function deleteElementCascade(sentenceId: number, elementId: string): str
   return Array.from(removedIds);
 }
 
-export function exportAllSentences() {
+export function exportAllSentences(school?: SchoolId) {
   return Array.from(sentencesStore.values())
+    .filter((s) => !school || s.school === school)
     .sort((a, b) => a.id - b.id)
     .map((s) => ({
       id: s.id,
+      school: s.school,
       sentence: s.text,
       verified: Boolean(s.verified),
       sb_words: s.raw_sb_words,
@@ -406,12 +431,18 @@ export function exportAllSentences() {
     }));
 }
 
-export function listCorrectionPairs(verifiedOnly = true) {
+export function listCorrectionPairs(verifiedOnly = true, school?: SchoolId) {
   return Array.from(sentencesStore.values())
-    .filter((s) => s.model_raw_sb_words !== null && (!verifiedOnly || s.verified === 1))
+    .filter(
+      (s) =>
+        (!school || s.school === school) &&
+        s.model_raw_sb_words !== null &&
+        (!verifiedOnly || s.verified === 1)
+    )
     .sort((a, b) => a.id - b.id)
     .map((s) => ({
       id: s.id,
+      school: s.school,
       text: s.text,
       model_raw_sb_words: s.model_raw_sb_words,
       raw_sb_words: s.raw_sb_words,
