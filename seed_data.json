@@ -47,6 +47,58 @@
       "model_generated_at": null,
       "verified": 0,
       "created_at": "2026-12-07 06:45:27"
+    },
+    {
+      "id": 25,
+      "school": "mimamsa",
+      "text": "देवदत्तः तण्डुलं पचति।",
+      "raw_sb_words": "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-भावना_वि)",
+      "sb_sentence": "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_वि)_प्रनि-(((प्रकृ-तण्डुल_प्रनि-कर्मत्व_वि)_प्रनि-पाक_वि)_प्रनि-भावना_वि)_वि)_वि)",
+      "traditional_view": "देवदत्तसमवेता तण्डुलकर्मक-पाकानुकूला वर्तमानकालिनी भावना",
+      "model_raw_sb_words": null,
+      "model_name": null,
+      "model_generated_at": null,
+      "verified": 1,
+      "created_at": "2026-12-07 08:36:10"
+    },
+    {
+      "id": 26,
+      "school": "mimamsa",
+      "text": "स्वर्गकामः यजेत।",
+      "raw_sb_words": "(प्रकृ-स्वर्गकाम_प्रनि-त्यर्थ-स्वर्गकाम_वि)(प्रकृ-सु_प्रनि-साध्यत्व_वि)\n(प्रकृ-यज्_प्रनि-याग_वि)(प्रकृ-लिङ्_प्रनि-शाब्दीभावना_वि)(प्रकृ-लिङ्_प्रनि-आर्थीभावना_वि)",
+      "sb_sentence": "(शाब्दीभावना_प्रनि-((प्रकृ-स्वर्गकाम_प्रनि-साध्यत्व_वि)_प्रनि-((प्रकृ-यज्_प्रनि-याग_वि)_प्रनि-आर्थीभावना_वि)_वि)_वि)",
+      "traditional_view": "प्रवर्तनाविषयीभूता यागकरणा स्वर्गसाध्यिका आर्थीभावना",
+      "model_raw_sb_words": null,
+      "model_name": null,
+      "model_generated_at": null,
+      "verified": 0,
+      "created_at": "2026-12-07 08:36:10"
+    },
+    {
+      "id": 27,
+      "school": "desika",
+      "text": "देवदत्तः तण्डुलं पचति।",
+      "raw_sb_words": "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-कर्तृ_वि)",
+      "sb_sentence": "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_वि)_प्रनि-(((प्रकृ-तण्डुल_प्रनि-कर्मत्व_वि)_प्रनि-पाक_वि)_प्रनि-(प्रकृ-ति_प्रनि-कर्तृ_वि)_वि)_वि)_वि)",
+      "traditional_view": "देवदत्ताभिन्नः तण्डुलकर्मकपाककर्ता",
+      "model_raw_sb_words": null,
+      "model_name": null,
+      "model_generated_at": null,
+      "verified": 1,
+      "created_at": "2026-12-07 08:41:56"
+    },
+    {
+      "id": 28,
+      "school": "desika",
+      "text": "देवदत्तेन पच्यते तण्डुलः।",
+      "raw_sb_words": "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-टा_प्रनि-कर्तृत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ते_प्रनि-वर्तमानत्व_वि)(प्रकृ-ते_प्रनि-कर्म_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)",
+      "sb_sentence": "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)_वि)_प्रनि-(((प्रकृ-देवदत्त_प्रनि-कर्तृत्व_वि)_प्रनि-पाक_वि)_प्रनि-(प्रकृ-ते_प्रनि-कर्म_वि)_वि)_वि)_वि)",
+      "traditional_view": "तण्डुलाभिन्नं देवदत्तकर्तृकपाककर्म",
+      "model_raw_sb_words": null,
+      "model_name": null,
+      "model_generated_at": null,
+      "verified": 0,
+      "created_at": "2026-12-07 08:41:56"
     }
   ],
   "elements": [
@@ -1466,6 +1518,1339 @@
       "data": {
         "id": "rel_auto_6",
         "source": "node_2",
+        "target": "vakyartha_root",
+        "type": "maroon",
+        "relation": "वाक्यार्थबोध"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_0",
+      "sentence_id": 25,
+      "kind": "node",
+      "data": {
+        "id": "pada_0",
+        "label": "देवदत्तः",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 170,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_0",
+      "sentence_id": 25,
+      "kind": "node",
+      "data": {
+        "id": "node_0",
+        "label": "देवदत्त",
+        "role": "(त्यर्थ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 80,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_0",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_0",
+        "source": "pada_0",
+        "target": "node_0",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "देवदत्त"
+      },
+      "position": null
+    },
+    {
+      "id": "node_1",
+      "sentence_id": 25,
+      "kind": "node",
+      "data": {
+        "id": "node_1",
+        "label": "एकत्व",
+        "role": "(एकत्व)",
+        "tier": "padartha",
+        "prakriti": "सु"
+      },
+      "position": {
+        "x": 260,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_1",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_1",
+        "source": "pada_0",
+        "target": "node_1",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "सु"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_1",
+      "sentence_id": 25,
+      "kind": "node",
+      "data": {
+        "id": "pada_1",
+        "label": "तण्डुलं",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 460,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_2",
+      "sentence_id": 25,
+      "kind": "node",
+      "data": {
+        "id": "node_2",
+        "label": "तण्डुल",
+        "role": "(त्यर्थ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 370,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_2",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_2",
+        "source": "pada_1",
+        "target": "node_2",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "तण्डुल"
+      },
+      "position": null
+    },
+    {
+      "id": "node_3",
+      "sentence_id": 25,
+      "kind": "node",
+      "data": {
+        "id": "node_3",
+        "label": "कर्मत्व",
+        "role": "(कर्मत्व)",
+        "tier": "padartha",
+        "prakriti": "अम्"
+      },
+      "position": {
+        "x": 550,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_3",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_3",
+        "source": "pada_1",
+        "target": "node_3",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "अम्"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_2",
+      "sentence_id": 25,
+      "kind": "node",
+      "data": {
+        "id": "pada_2",
+        "label": "पचति",
+        "tier": "pada",
+        "voice": "कर्तृवाच्य (Active)"
+      },
+      "position": {
+        "x": 775,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_4",
+      "sentence_id": 25,
+      "kind": "node",
+      "data": {
+        "id": "node_4",
+        "label": "पाक",
+        "role": "(धात्वर्थ)",
+        "tier": "padartha",
+        "prakriti": "पच्"
+      },
+      "position": {
+        "x": 660,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_4",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_4",
+        "source": "pada_2",
+        "target": "node_4",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "पच्"
+      },
+      "position": null
+    },
+    {
+      "id": "node_5",
+      "sentence_id": 25,
+      "kind": "node",
+      "data": {
+        "id": "node_5",
+        "label": "वर्तमानत्व",
+        "role": "(वर्तमानत्व)",
+        "tier": "padartha",
+        "prakriti": "ति"
+      },
+      "position": {
+        "x": 775,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_5",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_5",
+        "source": "pada_2",
+        "target": "node_5",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "ति"
+      },
+      "position": null
+    },
+    {
+      "id": "node_6",
+      "sentence_id": 25,
+      "kind": "node",
+      "data": {
+        "id": "node_6",
+        "label": "भावना",
+        "role": "(मुख्यविशेष्य)",
+        "tier": "padartha",
+        "mukhyaVisheshya": true,
+        "prakriti": "ति"
+      },
+      "position": {
+        "x": 890,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_6",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_6",
+        "source": "pada_2",
+        "target": "node_6",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "ति"
+      },
+      "position": null
+    },
+    {
+      "id": "vakyartha_root",
+      "sentence_id": 25,
+      "kind": "node",
+      "data": {
+        "id": "vakyartha_root",
+        "label": "देवदत्तसमवेता तण्डुलकर्मक-पाकानुकूला वर्तमानकालिनी भावना",
+        "role": "(वाक्यार्थ)",
+        "tier": "vakyartha"
+      },
+      "position": {
+        "x": 460,
+        "y": 420
+      }
+    },
+    {
+      "id": "rel_auto_0",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_0",
+        "source": "node_2",
+        "target": "node_3",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_1",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_1",
+        "source": "node_3",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_2",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_2",
+        "source": "node_4",
+        "target": "node_6",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_3",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_3",
+        "source": "node_1",
+        "target": "node_0",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_4",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_4",
+        "source": "node_0",
+        "target": "node_6",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_5",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_5",
+        "source": "node_5",
+        "target": "node_6",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_6",
+      "sentence_id": 25,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_6",
+        "source": "node_6",
+        "target": "vakyartha_root",
+        "type": "maroon",
+        "relation": "वाक्यार्थबोध"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_0",
+      "sentence_id": 26,
+      "kind": "node",
+      "data": {
+        "id": "pada_0",
+        "label": "स्वर्गकामः",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 170,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_0",
+      "sentence_id": 26,
+      "kind": "node",
+      "data": {
+        "id": "node_0",
+        "label": "स्वर्गकाम",
+        "role": "(त्यर्थ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 80,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_0",
+      "sentence_id": 26,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_0",
+        "source": "pada_0",
+        "target": "node_0",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "स्वर्गकाम"
+      },
+      "position": null
+    },
+    {
+      "id": "node_1",
+      "sentence_id": 26,
+      "kind": "node",
+      "data": {
+        "id": "node_1",
+        "label": "साध्यत्व",
+        "role": "(साध्यत्व)",
+        "tier": "padartha",
+        "prakriti": "सु"
+      },
+      "position": {
+        "x": 260,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_1",
+      "sentence_id": 26,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_1",
+        "source": "pada_0",
+        "target": "node_1",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "सु"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_1",
+      "sentence_id": 26,
+      "kind": "node",
+      "data": {
+        "id": "pada_1",
+        "label": "यजेत",
+        "tier": "pada",
+        "voice": "कर्तृवाच्य (Active)"
+      },
+      "position": {
+        "x": 485,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_2",
+      "sentence_id": 26,
+      "kind": "node",
+      "data": {
+        "id": "node_2",
+        "label": "याग",
+        "role": "(याग)",
+        "tier": "padartha",
+        "prakriti": "यज्"
+      },
+      "position": {
+        "x": 370,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_2",
+      "sentence_id": 26,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_2",
+        "source": "pada_1",
+        "target": "node_2",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "यज्"
+      },
+      "position": null
+    },
+    {
+      "id": "node_3",
+      "sentence_id": 26,
+      "kind": "node",
+      "data": {
+        "id": "node_3",
+        "label": "शाब्दीभावना",
+        "role": "(शाब्दीभावना)",
+        "tier": "padartha",
+        "prakriti": "लिङ्"
+      },
+      "position": {
+        "x": 485,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_3",
+      "sentence_id": 26,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_3",
+        "source": "pada_1",
+        "target": "node_3",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "लिङ्"
+      },
+      "position": null
+    },
+    {
+      "id": "node_4",
+      "sentence_id": 26,
+      "kind": "node",
+      "data": {
+        "id": "node_4",
+        "label": "आर्थीभावना",
+        "role": "(मुख्यविशेष्य)",
+        "tier": "padartha",
+        "mukhyaVisheshya": true,
+        "prakriti": "लिङ्"
+      },
+      "position": {
+        "x": 600,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_4",
+      "sentence_id": 26,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_4",
+        "source": "pada_1",
+        "target": "node_4",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "लिङ्"
+      },
+      "position": null
+    },
+    {
+      "id": "vakyartha_root",
+      "sentence_id": 26,
+      "kind": "node",
+      "data": {
+        "id": "vakyartha_root",
+        "label": "प्रवर्तनाविषयीभूता यागकरणा स्वर्गसाध्यिका आर्थीभावना",
+        "role": "(वाक्यार्थ)",
+        "tier": "vakyartha"
+      },
+      "position": {
+        "x": 320,
+        "y": 420
+      }
+    },
+    {
+      "id": "rel_auto_0",
+      "sentence_id": 26,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_0",
+        "source": "node_2",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_1",
+      "sentence_id": 26,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_1",
+        "source": "node_0",
+        "target": "node_1",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_2",
+      "sentence_id": 26,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_2",
+        "source": "node_1",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_3",
+      "sentence_id": 26,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_3",
+        "source": "node_3",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_4",
+      "sentence_id": 26,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_4",
+        "source": "node_4",
+        "target": "vakyartha_root",
+        "type": "maroon",
+        "relation": "वाक्यार्थबोध"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_0",
+      "sentence_id": 27,
+      "kind": "node",
+      "data": {
+        "id": "pada_0",
+        "label": "देवदत्तः",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 170,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_0",
+      "sentence_id": 27,
+      "kind": "node",
+      "data": {
+        "id": "node_0",
+        "label": "देवदत्त",
+        "role": "(त्यर्थ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 80,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_0",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_0",
+        "source": "pada_0",
+        "target": "node_0",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "देवदत्त"
+      },
+      "position": null
+    },
+    {
+      "id": "node_1",
+      "sentence_id": 27,
+      "kind": "node",
+      "data": {
+        "id": "node_1",
+        "label": "एकत्व",
+        "role": "(एकत्व)",
+        "tier": "padartha",
+        "prakriti": "सु"
+      },
+      "position": {
+        "x": 260,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_1",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_1",
+        "source": "pada_0",
+        "target": "node_1",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "सु"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_1",
+      "sentence_id": 27,
+      "kind": "node",
+      "data": {
+        "id": "pada_1",
+        "label": "तण्डुलं",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 460,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_2",
+      "sentence_id": 27,
+      "kind": "node",
+      "data": {
+        "id": "node_2",
+        "label": "तण्डुल",
+        "role": "(त्यर्थ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 370,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_2",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_2",
+        "source": "pada_1",
+        "target": "node_2",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "तण्डुल"
+      },
+      "position": null
+    },
+    {
+      "id": "node_3",
+      "sentence_id": 27,
+      "kind": "node",
+      "data": {
+        "id": "node_3",
+        "label": "कर्मत्व",
+        "role": "(कर्मत्व)",
+        "tier": "padartha",
+        "prakriti": "अम्"
+      },
+      "position": {
+        "x": 550,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_3",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_3",
+        "source": "pada_1",
+        "target": "node_3",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "अम्"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_2",
+      "sentence_id": 27,
+      "kind": "node",
+      "data": {
+        "id": "pada_2",
+        "label": "पचति",
+        "tier": "pada",
+        "voice": "कर्तृवाच्य (Active)"
+      },
+      "position": {
+        "x": 775,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_4",
+      "sentence_id": 27,
+      "kind": "node",
+      "data": {
+        "id": "node_4",
+        "label": "पाक",
+        "role": "(धात्वर्थ)",
+        "tier": "padartha",
+        "prakriti": "पच्"
+      },
+      "position": {
+        "x": 660,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_4",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_4",
+        "source": "pada_2",
+        "target": "node_4",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "पच्"
+      },
+      "position": null
+    },
+    {
+      "id": "node_5",
+      "sentence_id": 27,
+      "kind": "node",
+      "data": {
+        "id": "node_5",
+        "label": "वर्तमानत्व",
+        "role": "(वर्तमानत्व)",
+        "tier": "padartha",
+        "prakriti": "ति"
+      },
+      "position": {
+        "x": 775,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_5",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_5",
+        "source": "pada_2",
+        "target": "node_5",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "ति"
+      },
+      "position": null
+    },
+    {
+      "id": "node_6",
+      "sentence_id": 27,
+      "kind": "node",
+      "data": {
+        "id": "node_6",
+        "label": "कर्तृ",
+        "role": "(मुख्यविशेष्य)",
+        "tier": "padartha",
+        "prakriti": "ति",
+        "mukhyaVisheshya": true
+      },
+      "position": {
+        "x": 890,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_6",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_6",
+        "source": "pada_2",
+        "target": "node_6",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "ति"
+      },
+      "position": null
+    },
+    {
+      "id": "vakyartha_root",
+      "sentence_id": 27,
+      "kind": "node",
+      "data": {
+        "id": "vakyartha_root",
+        "label": "देवदत्ताभिन्नः तण्डुलकर्मकपाककर्ता",
+        "role": "(वाक्यार्थ)",
+        "tier": "vakyartha"
+      },
+      "position": {
+        "x": 460,
+        "y": 420
+      }
+    },
+    {
+      "id": "rel_auto_0",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_0",
+        "source": "node_2",
+        "target": "node_3",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_1",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_1",
+        "source": "node_3",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_2",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_2",
+        "source": "node_4",
+        "target": "node_6",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_3",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_3",
+        "source": "node_1",
+        "target": "node_0",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_4",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_4",
+        "source": "node_0",
+        "target": "node_6",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_5",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_5",
+        "source": "node_5",
+        "target": "node_6",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_6",
+      "sentence_id": 27,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_6",
+        "source": "node_6",
+        "target": "vakyartha_root",
+        "type": "maroon",
+        "relation": "वाक्यार्थबोध"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_0",
+      "sentence_id": 28,
+      "kind": "node",
+      "data": {
+        "id": "pada_0",
+        "label": "देवदत्तेन",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 170,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_0",
+      "sentence_id": 28,
+      "kind": "node",
+      "data": {
+        "id": "node_0",
+        "label": "देवदत्त",
+        "role": "(त्यर्थ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 80,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_0",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_0",
+        "source": "pada_0",
+        "target": "node_0",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "देवदत्त"
+      },
+      "position": null
+    },
+    {
+      "id": "node_1",
+      "sentence_id": 28,
+      "kind": "node",
+      "data": {
+        "id": "node_1",
+        "label": "कर्तृत्व",
+        "role": "(कर्तृत्व)",
+        "tier": "padartha",
+        "prakriti": "टा"
+      },
+      "position": {
+        "x": 260,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_1",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_1",
+        "source": "pada_0",
+        "target": "node_1",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "टा"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_1",
+      "sentence_id": 28,
+      "kind": "node",
+      "data": {
+        "id": "pada_1",
+        "label": "पच्यते",
+        "tier": "pada",
+        "voice": "कर्मवाच्य (Passive)"
+      },
+      "position": {
+        "x": 485,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_2",
+      "sentence_id": 28,
+      "kind": "node",
+      "data": {
+        "id": "node_2",
+        "label": "पाक",
+        "role": "(धात्वर्थ)",
+        "tier": "padartha",
+        "prakriti": "पच्"
+      },
+      "position": {
+        "x": 370,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_2",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_2",
+        "source": "pada_1",
+        "target": "node_2",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "पच्"
+      },
+      "position": null
+    },
+    {
+      "id": "node_3",
+      "sentence_id": 28,
+      "kind": "node",
+      "data": {
+        "id": "node_3",
+        "label": "वर्तमानत्व",
+        "role": "(वर्तमानत्व)",
+        "tier": "padartha",
+        "prakriti": "ते"
+      },
+      "position": {
+        "x": 485,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_3",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_3",
+        "source": "pada_1",
+        "target": "node_3",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "ते"
+      },
+      "position": null
+    },
+    {
+      "id": "node_4",
+      "sentence_id": 28,
+      "kind": "node",
+      "data": {
+        "id": "node_4",
+        "label": "कर्म",
+        "role": "(मुख्यविशेष्य)",
+        "tier": "padartha",
+        "prakriti": "ते",
+        "mukhyaVisheshya": true
+      },
+      "position": {
+        "x": 600,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_4",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_4",
+        "source": "pada_1",
+        "target": "node_4",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "ते"
+      },
+      "position": null
+    },
+    {
+      "id": "pada_2",
+      "sentence_id": 28,
+      "kind": "node",
+      "data": {
+        "id": "pada_2",
+        "label": "तण्डुलः",
+        "tier": "pada"
+      },
+      "position": {
+        "x": 800,
+        "y": 60
+      }
+    },
+    {
+      "id": "node_5",
+      "sentence_id": 28,
+      "kind": "node",
+      "data": {
+        "id": "node_5",
+        "label": "तण्डुल",
+        "role": "(त्यर्थ)",
+        "tier": "padartha"
+      },
+      "position": {
+        "x": 710,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_5",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_5",
+        "source": "pada_2",
+        "target": "node_5",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "तण्डुल"
+      },
+      "position": null
+    },
+    {
+      "id": "node_6",
+      "sentence_id": 28,
+      "kind": "node",
+      "data": {
+        "id": "node_6",
+        "label": "एकत्व",
+        "role": "(एकत्व)",
+        "tier": "padartha",
+        "prakriti": "सु"
+      },
+      "position": {
+        "x": 890,
+        "y": 240
+      }
+    },
+    {
+      "id": "edge_seg_node_6",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "edge_seg_node_6",
+        "source": "pada_2",
+        "target": "node_6",
+        "type": "gray",
+        "relation": "segment",
+        "constituent": "सु"
+      },
+      "position": null
+    },
+    {
+      "id": "vakyartha_root",
+      "sentence_id": 28,
+      "kind": "node",
+      "data": {
+        "id": "vakyartha_root",
+        "label": "तण्डुलाभिन्नं देवदत्तकर्तृकपाककर्म",
+        "role": "(वाक्यार्थ)",
+        "tier": "vakyartha"
+      },
+      "position": {
+        "x": 460,
+        "y": 420
+      }
+    },
+    {
+      "id": "rel_auto_0",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_0",
+        "source": "node_0",
+        "target": "node_1",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_1",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_1",
+        "source": "node_1",
+        "target": "node_2",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_2",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_2",
+        "source": "node_2",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_3",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_3",
+        "source": "node_6",
+        "target": "node_5",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_4",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_4",
+        "source": "node_5",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_5",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_5",
+        "source": "node_3",
+        "target": "node_4",
+        "type": "maroon",
+        "relation": "प्रकारतानिरूपितविशेष्यता-"
+      },
+      "position": null
+    },
+    {
+      "id": "rel_auto_6",
+      "sentence_id": 28,
+      "kind": "edge",
+      "data": {
+        "id": "rel_auto_6",
+        "source": "node_4",
         "target": "vakyartha_root",
         "type": "maroon",
         "relation": "वाक्यार्थबोध"

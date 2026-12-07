@@ -41,10 +41,16 @@
   .school-tab:hover { border-color: var(--accent); background: #EEF3FF; }
   .school-tab.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); box-shadow: 0 2px 8px rgba(26, 86, 198, 0.22); }
   .school-tab[data-school="nyaya"].active { background: #6A1B9A; border-color: #6A1B9A; box-shadow: 0 2px 8px rgba(106, 27, 154, 0.24); }
+  .school-tab[data-school="mimamsa"].active { background: #0F766E; border-color: #0F766E; box-shadow: 0 2px 8px rgba(15, 118, 110, 0.24); }
+  .school-tab[data-school="desika"].active { background: #B45309; border-color: #B45309; box-shadow: 0 2px 8px rgba(180, 83, 9, 0.24); }
   .school-tab-sub { font-size: 11px; font-weight: 500; opacity: 0.82; }
   .school-rule-badge { font-size: 12px; color: var(--text); background: #EEF3FF; border: 1px solid #C8D9FA; border-radius: 6px; padding: 5px 11px; font-family: 'Noto Sans Devanagari', 'Inter', sans-serif; }
   body.school-nyaya .school-rule-badge { background: #F6EEFA; border-color: #DFC3EE; color: #4A148C; }
   body.school-nyaya header .title-area h1 { color: #6A1B9A; }
+  body.school-mimamsa .school-rule-badge { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+  body.school-mimamsa header .title-area h1 { color: #0F766E; }
+  body.school-desika .school-rule-badge { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+  body.school-desika header .title-area h1 { color: #B45309; }
   .credits-banner { width: 100%; display: flex; justify-content: center; align-items: center; text-align: center; background: #EEF3FF; border-bottom: 1px solid #C8D9FA; padding: 7px 16px; font-size: 13px; color: var(--text); }
   .credits-banner strong { color: var(--accent); font-weight: 600; }
   header .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-left: auto; }
@@ -185,13 +191,21 @@
       <span>न्यायशास्त्रम् — Nyāya School</span>
       <span class="school-tab-sub">(Nominative / प्रथमान्त Head)</span>
     </button>
+    <button type="button" class="school-tab" id="tab_mimamsa" data-school="mimamsa" role="tab" aria-selected="false" onclick="switchSchool('mimamsa')">
+      <span>मीमांसाशास्त्रम् — Mīmāṃsā School</span>
+      <span class="school-tab-sub">(Bhāvanā / भावना Head)</span>
+    </button>
+    <button type="button" class="school-tab" id="tab_desika" data-school="desika" role="tab" aria-selected="false" onclick="switchSchool('desika')">
+      <span>वेदान्तदेशिकमतम् — Vedānta Deśika</span>
+      <span class="school-tab-sub">(Ākhyāta Kartṛ/Karma Head)</span>
+    </button>
   </div>
   <div class="school-rule-badge" id="school_rule_badge">
     <strong>Head Rule:</strong> मुख्यविशेष्य = धात्वर्थ-व्यापारः (Finite Verb Action)
   </div>
 </nav>
 <div class="credits-banner">
-  <span><strong>Developed by:</strong> Tapas Khanra, <strong>Technical Assistance:</strong> Shruti Patel, and <strong>Guidance:</strong> Malhar Kulkarni at <strong>IIT Bombay</strong></span>
+  <span><strong>Developed by:</strong> Tapas Khanra and <strong>Guidance:</strong> Prof. Malhar Kulkarni at <strong>IIT Bombay</strong></span>
 </div>
 
 <div class="workspace" id="workspace">
@@ -388,7 +402,7 @@ const SCHOOL_META = {
       'How should I fix or relink the selected element?',
       'Give the traditional Śābdabodha paraphrase for this sentence'
     ],
-    guideTip: 'In Vyākaraṇa, the finite verb\'s व्यापार is the principal head (मुख्यविशेष्य). Use the school tabs above to switch cleanly between Vyākaraṇa and Nyāya.'
+    guideTip: 'In Vyākaraṇa, the finite verb\'s व्यापार is the principal head (मुख्यविशेष्य). Use the school tabs above to switch cleanly between Vyākaraṇa, Nyāya, and Mīmāṃsā.'
   },
   nyaya: {
     path: '/nyaya',
@@ -410,6 +424,48 @@ const SCHOOL_META = {
       'Give the traditional Nyāya Śābdabodha paraphrase for this sentence'
     ],
     guideTip: 'In Nyāya (Tarkāmṛtam & Tarkasaṅgraha), the nominative noun (प्रथमान्त) is always मुख्यविशेष्य; active ति denotes कृति (or व्यापार for inanimate subjects) and passive ते denotes फल.'
+  },
+  mimamsa: {
+    path: '/mimamsa',
+    documentTitle: 'Mīmāṃsā School — Sanskrit Shabdabodha Expert Curation Workbench',
+    pageTitle: 'मीमांसा-शाब्दबोधः — Mīmāṃsā School Workbench',
+    pageSubtitle: 'Bhāṭṭa Mīmāṃsā Śābdabodha (भावना-मुख्यविशेष्यता) — The आख्यातार्थ-भावना (verbal effort) is principal head; verbal root meaning (धात्वर्थ) qualifies भावना.',
+    ruleHtml: '<strong>Head Rule:</strong> मुख्यविशेष्य = आख्यातार्थ-भावना (Verbal Suffix Effort / Bhāvanā)',
+    leftHeading: 'Add New Sentence (Mīmāṃsā)',
+    savedHeading: 'Saved Sentences (Mīmāṃsā)',
+    sentencePlaceholder: 'e.g. देवदत्तः तण्डुलं पचति। or स्वर्गकामः यजेत।',
+    sbSentencePlaceholder: '(वर्तमानत्व_प्रनि-(..._प्रनि-((प्रकृ-पच्_प्रनि-पाक_वि)_प्रनि-भावना_वि)_वि)_वि)',
+    chatTitle: '💬 Mīmāṃsā Assistant',
+    chatIntro: 'Ask me about Bhāṭṭatantrarahasya & Śābdabodhamīmāṃsā rules, भावना-मुख्यविशेष्यता, शाब्दी vs आर्थी भावना, or step-by-step edits for the active Mīmāṃsā graph.',
+    chatInputPlaceholder: 'Ask about भावना head, धात्वर्थ relation, शाब्दी/आर्थी भावना, or graph edits...',
+    chatStarters: [
+      'Explain the Bhāṭṭa Mīmāṃsā analysis of the current sentence',
+      'Verify that आख्यात-भावना is marked मुख्यविशेष्य and धात्वर्थ links into it',
+      'Explain शाब्दीभावना and आर्थीभावना for Vedic injunctions (विधिलिङ्)',
+      'Give the traditional Mīmāṃsā Śābdabodha paraphrase for this sentence'
+    ],
+    guideTip: 'In Bhāṭṭa Mīmāṃsā (Bhāṭṭatantrarahasya), भावना (or आर्थीभावना) denoted by the verbal suffix is always मुख्यविशेष्य, while the verbal root meaning (पाक/याग/गमन) qualifies भावना as a subordinate element.'
+  },
+  desika: {
+    path: '/desika',
+    documentTitle: 'Vedānta Deśika Opinion — Sanskrit Shabdabodha Expert Curation Workbench',
+    pageTitle: 'वेदान्तदेशिक-शाब्दबोधः — Vedānta Deśika Opinion Workbench',
+    pageSubtitle: 'Nyāyapariśuddhi Śābdabodha (आख्यातार्थ-कर्तृकर्म-मुख्यविशेष्यता) — Verbal suffix कर्तृ (active) or कर्म (passive) is principal head; प्रथमान्त connects by अभेद.',
+    ruleHtml: '<strong>Head Rule:</strong> मुख्यविशेष्य = आख्यातार्थ-कर्तृ / कर्म (Verbal Suffix Agent or Object)',
+    leftHeading: 'Add New Sentence (Vedānta Deśika)',
+    savedHeading: 'Saved Sentences (Vedānta Deśika)',
+    sentencePlaceholder: 'e.g. देवदत्तः तण्डुलं पचति। or पश्य मृगो धावति।',
+    sbSentencePlaceholder: '(वर्तमानत्व_प्रनि-((..._प्रनि-(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_वि)_प्रनि-(..._प्रनि-(प्रकृ-ति_प्रनि-कर्तृ_वि)_वि)_वि)_वि)',
+    chatTitle: '💬 Vedānta Deśika Assistant',
+    chatIntro: 'Ask me about Śrīmad Vedānta Deśika\'s Nyāyapariśuddhi rule (आख्यातार्थ-कर्तृकर्म-मुख्यविशेष्यता), Pāṇini 3.4.69, अभेदान्वय of प्रथमान्त, or embedded तिङन्त clauses.',
+    chatInputPlaceholder: 'Ask about आख्यातार्थ कर्तृ/कर्म head, अभेद link, or Nyāyapariśuddhi...',
+    chatStarters: [
+      'Explain Vedānta Deśika\'s analysis of the current sentence',
+      'Verify that the verbal suffix कर्तृ or कर्म node is marked मुख्यविशेष्य',
+      'Explain how पश्य मृगो धावति links two verbs under Vedānta Deśika',
+      'Give the Nyāyapariśuddhi Śābdabodha paraphrase for this sentence'
+    ],
+    guideTip: 'In Śrīmad Vedānta Deśika\'s opinion (Nyāyapariśuddhi), the verbal suffix directly denotes कर्तृ (active) or कर्म (passive) as मुख्यविशेष्य; धात्वर्थ qualifies it and the nominative connects by अभेद.'
   }
 };
 
@@ -458,6 +514,52 @@ const EXAMPLES_BY_SCHOOL = {
       sb_words: "(प्रकृ-गन्ध_प्रनि-त्यर्थ-गन्ध_वि)(प्रकृ-मतुप्_प्रनि-अधिकरणतावान्_वि)\n(प्रकृ-पृथिवी_प्रनि-त्यर्थ-पृथिवी_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)",
       sb_sentence: "((प्रकृ-गन्ध_प्रनि-अधिकरणतावान्_वि)_प्रनि-((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-पृथिवी_प्रनि-त्यर्थ-पृथिवी_वि)_वि)_वि)",
       traditional_view: "गन्धनिष्ठाधेयतानिरूपिताधिकरणतावान्-अभिन्ना एकत्वविशिष्टा पृथिवी"
+    }
+  },
+  mimamsa: {
+    devadatta: {
+      label: "देवदत्तः तण्डुलं पचति। (Active — Śābdabodhamīmāṃsā)",
+      sentence: "देवदत्तः तण्डुलं पचति।",
+      sb_words: "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-भावना_वि)",
+      sb_sentence: "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_वि)_प्रनि-(((प्रकृ-तण्डुल_प्रनि-कर्मत्व_वि)_प्रनि-पाक_वि)_प्रनि-भावना_वि)_वि)_वि)",
+      traditional_view: "देवदत्तसमवेता तण्डुलकर्मक-पाकानुकूला वर्तमानकालिनी भावना"
+    },
+    chaitra: {
+      label: "चैत्रेण तण्डुलः पच्यते। (Passive — Bhāṭṭacintāmaṇi)",
+      sentence: "चैत्रेण तण्डुलः पच्यते।",
+      sb_words: "(प्रकृ-चैत्र_प्रनि-त्यर्थ-चैत्र_वि)(प्रकृ-टा_प्रनि-कर्तृत्व_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ते_प्रनि-कर्मत्व_वि)(प्रकृ-ते_प्रनि-फल_वि)(प्रकृ-ते_प्रनि-वर्तमानत्व_वि)(प्रकृ-ते_प्रनि-भावना_वि)",
+      sb_sentence: "(वर्तमानत्व_प्रनि-(((((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)_वि)_प्रनि-कर्मत्व_वि)_प्रनि-फल_वि)_प्रनि-(((प्रकृ-चैत्र_प्रनि-कर्तृत्व_वि)_प्रनि-पाक_वि)_प्रनि-भावना_वि)_वि)_वि)",
+      traditional_view: "चैत्रकर्तृक-पाकानुकूला तण्डुलकर्मत्वसमानाधिकरण-फलप्रयोजिका वर्तमानकालिनी भावना"
+    },
+    yajeta: {
+      label: "स्वर्गकामः यजेत। (Vidhi / Liṅ — Bhāṭṭatantrarahasya)",
+      sentence: "स्वर्गकामः यजेत।",
+      sb_words: "(प्रकृ-स्वर्गकाम_प्रनि-त्यर्थ-स्वर्गकाम_वि)(प्रकृ-सु_प्रनि-साध्यत्व_वि)\n(प्रकृ-यज्_प्रनि-याग_वि)(प्रकृ-लिङ्_प्रनि-शाब्दीभावना_वि)(प्रकृ-लिङ्_प्रनि-आर्थीभावना_वि)",
+      sb_sentence: "(शाब्दीभावना_प्रनि-((प्रकृ-स्वर्गकाम_प्रनि-साध्यत्व_वि)_प्रनि-((प्रकृ-यज्_प्रनि-याग_वि)_प्रनि-आर्थीभावना_वि)_वि)_वि)",
+      traditional_view: "प्रवर्तनाविषयीभूता यागकरणा स्वर्गसाध्यिका आर्थीभावना"
+    }
+  },
+  desika: {
+    devadatta: {
+      label: "देवदत्तः तण्डुलं पचति। (Active — Nyāyapariśuddhi)",
+      sentence: "देवदत्तः तण्डुलं पचति।",
+      sb_words: "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-कर्तृ_वि)",
+      sb_sentence: "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_वि)_प्रनि-(((प्रकृ-तण्डुल_प्रनि-कर्मत्व_वि)_प्रनि-पाक_वि)_प्रनि-(प्रकृ-ति_प्रनि-कर्तृ_वि)_वि)_वि)_वि)",
+      traditional_view: "देवदत्ताभिन्नः तण्डुलकर्मकपाककर्ता"
+    },
+    passive: {
+      label: "देवदत्तेन पच्यते तण्डुलः। (Passive — Nyāyapariśuddhi)",
+      sentence: "देवदत्तेन पच्यते तण्डुलः।",
+      sb_words: "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-टा_प्रनि-कर्तृत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ते_प्रनि-वर्तमानत्व_वि)(प्रकृ-ते_प्रनि-कर्म_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)",
+      sb_sentence: "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)_वि)_प्रनि-(((प्रकृ-देवदत्त_प्रनि-कर्तृत्व_वि)_प्रनि-पाक_वि)_प्रनि-(प्रकृ-ते_प्रनि-कर्म_वि)_वि)_वि)_वि)",
+      traditional_view: "तण्डुलाभिन्नं देवदत्तकर्तृकपाककर्म"
+    },
+    pashya: {
+      label: "पश्य मृगो धावति। (Embedded Tiṅ as Karma — Nyāyapariśuddhi)",
+      sentence: "पश्य मृगो धावति।",
+      sb_words: "(प्रकृ-दृश्_प्रनि-दर्शन_वि)(प्रकृ-हि_प्रनि-आज्ञार्थ_वि)(प्रकृ-हि_प्रनि-कर्तृ_वि)\n(प्रकृ-मृग_प्रनि-त्यर्थ-मृग_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-धाव्_प्रनि-धावन_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-कर्तृ_वि)",
+      sb_sentence: "(आज्ञार्थ_प्रनि-(((((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-मृग_प्रनि-त्यर्थ-मृग_वि)_वि)_प्रनि-((प्रकृ-धाव्_प्रनि-धावन_वि)_प्रनि-(प्रकृ-ति_प्रनि-कर्तृ_वि)_वि)_वि)_प्रनि-दर्शन_वि)_प्रनि-(प्रकृ-हि_प्रनि-कर्तृ_वि)_वि)_वि)",
+      traditional_view: "त्वदभिन्नः मृगाभिन्नधावनकर्तृकर्मकदर्शनकर्ता"
     }
   }
 };
@@ -510,6 +612,55 @@ const ROLES_BY_SCHOOL = {
     ['(विशेषण)', 'विशेषण (Qualifier / प्रकार)'],
     ['(प्रतियोगित्व)', 'प्रतियोगित्व (Counterpositive)'],
     ['(अनुयोगित्व)', 'अनुयोगित्व (Substratum)']
+  ],
+  mimamsa: [
+    ['(मुख्यविशेष्य)', 'मुख्यविशेष्य (Bhāvanā Head — आख्यातार्थ)'],
+    ['(भावना)', 'भावना (Verbal Effort — ति / ते / लिङ्)'],
+    ['(आर्थीभावना)', 'आर्थीभावना (End-directed Effort — लिङ्)'],
+    ['(शाब्दीभावना)', 'शाब्दीभावना (Injunction / प्रवर्तना — लिङ्)'],
+    ['(प्रवर्तना)', 'प्रवर्तना (Injunctive Force)'],
+    ['(धात्वर्थ)', 'धात्वर्थ (Verbal Root Meaning — पाक/याग)'],
+    ['(त्यर्थ)', 'त्यर्थ (Base Stem Meaning)'],
+    ['(कर्तृत्व)', 'कर्तृत्व (Agency — टा / ति)'],
+    ['(कर्मत्व)', 'कर्मत्व (Objectness — अम् / ते)'],
+    ['(करणत्व)', 'करणत्व (Instrumentality — तृतीया / धात्वर्थ)'],
+    ['(साध्यत्व)', 'साध्यत्व (Goal / किम्-अंश)'],
+    ['(इतिकर्तव्यता)', 'इतिकर्तव्यता (Auxiliary Procedure — कथम्)'],
+    ['(फल)', 'फल (Result — ते)'],
+    ['(अपादानत्व)', 'अपादानत्व (Ablative Limit — ङसि)'],
+    ['(उद्देश्यत्व)', 'उद्देश्यत्व (Recipient — ङे)'],
+    ['(अधिकरणत्व)', 'अधिकरणत्व (Locus — ङि)'],
+    ['(संबन्ध)', 'संबन्ध (Genitive Relation — ङस्)'],
+    ['(एकत्व)', 'एकत्व (Singular — सु)'],
+    ['(द्वित्व)', 'द्वित्व (Dual — औ)'],
+    ['(बहुत्व)', 'बहुत्व (Plural — जस्)'],
+    ['(वर्तमानत्व)', 'वर्तमानत्व (Present — लट्)'],
+    ['(भूतत्व)', 'भूतत्व (Past — लङ्/लिट्/लुङ्)'],
+    ['(भविष्यत्व)', 'भविष्यत्व (Future — लृट्)'],
+    ['(विशेषण)', 'विशेषण (Qualifier)']
+  ],
+  desika: [
+    ['(मुख्यविशेष्य)', 'मुख्यविशेष्य (Ākhyāta कर्तृ / कर्म Head)'],
+    ['(कर्तृ)', 'कर्तृ (Active Verbal Suffix Agent — ति)'],
+    ['(कर्म)', 'कर्म (Passive Verbal Suffix Object — ते)'],
+    ['(धात्वर्थ)', 'धात्वर्थ (Verbal Root Meaning — पाक/धावन)'],
+    ['(त्यर्थ)', 'त्यर्थ (Base Stem Meaning)'],
+    ['(कर्मत्व)', 'कर्मत्व (Objectness — अम्)'],
+    ['(कर्तृत्व)', 'कर्तृत्व (Agency — टा in passive)'],
+    ['(करणत्व)', 'करणत्व (Instrumentality — तृतीया)'],
+    ['(अपादानत्व)', 'अपादानत्व (Ablative Limit — ङसि)'],
+    ['(उद्देश्यत्व)', 'उद्देश्यत्व (Recipient — ङे)'],
+    ['(अधिकरणत्व)', 'अधिकरणत्व (Locus — ङि)'],
+    ['(संबन्ध)', 'संबन्ध (Genitive Relation — ङस्)'],
+    ['(एकत्व)', 'एकत्व (Singular — सु)'],
+    ['(द्वित्व)', 'द्वित्व (Dual — औ)'],
+    ['(बहुत्व)', 'बहुत्व (Plural — जस्)'],
+    ['(वर्तमानत्व)', 'वर्तमानत्व (Present — लट्)'],
+    ['(भूतत्व)', 'भूतत्व (Past — लङ्/लिट्/लुङ्)'],
+    ['(भविष्यत्व)', 'भविष्यत्व (Future — लृट्)'],
+    ['(आज्ञार्थ)', 'आज्ञार्थ (Imperative — लोट्)'],
+    ['(विध्यर्थ)', 'विध्यर्थ (Optative — लिङ्)'],
+    ['(विशेषण)', 'विशेषण (Qualifier)']
   ]
 };
 
@@ -523,21 +674,36 @@ const RELATION_PRESETS_BY_SCHOOL = {
     {rel: "प्रकारतानिरूपितविशेष्यता-", type: "maroon"}, {rel: "निरूपितत्व-", type: "maroon"},
     {rel: "आश्रयता-", type: "maroon"}, {rel: "संसर्गमर्यादा-", type: "maroon"},
     {rel: "वाक्यार्थबोध", type: "maroon"}, {rel: "segment", type: "gray"}
+  ],
+  mimamsa: [
+    {rel: "प्रकारतानिरूपितविशेष्यता-", type: "maroon"}, {rel: "सामानाधिकरण्य-", type: "maroon"},
+    {rel: "अनुकूलत्व-", type: "maroon"}, {rel: "करणत्व-", type: "maroon"},
+    {rel: "वाक्यार्थबोध", type: "maroon"}, {rel: "segment", type: "gray"}
+  ],
+  desika: [
+    {rel: "प्रकारतानिरूपितविशेष्यता-", type: "maroon"}, {rel: "अभेद-", type: "maroon"},
+    {rel: "वाक्यार्थबोध", type: "maroon"}, {rel: "कर्तृ", type: "maroon"},
+    {rel: "कर्म", type: "maroon"}, {rel: "segment", type: "gray"}
   ]
 };
 
 function detectSchoolFromLocation() {
   const path = (window.location.pathname || '').toLowerCase();
   if (path.startsWith('/nyaya')) return 'nyaya';
+  if (path.startsWith('/mimamsa')) return 'mimamsa';
+  if (path.startsWith('/desika')) return 'desika';
   const params = new URLSearchParams(window.location.search);
-  if (params.get('school') === 'nyaya') return 'nyaya';
+  const qSchool = (params.get('school') || '').toLowerCase();
+  if (qSchool === 'nyaya') return 'nyaya';
+  if (qSchool === 'mimamsa') return 'mimamsa';
+  if (qSchool === 'desika') return 'desika';
   return 'vyakarana';
 }
 
 let currentSchool = detectSchoolFromLocation();
 let cy = null, eh = null, activeElement = null, drawMode = false, relinkMode = false,
     currentSentenceId = null, sentenceCache = [], relinkPendingEdgeId = null, radialTargetEdgeId = null,
-    inlineTargetElement = null, chatHistories = { vyakarana: [], nyaya: [] }, chatBusy = false,
+    inlineTargetElement = null, chatHistories = { vyakarana: [], nyaya: [], mimamsa: [], desika: [] }, chatBusy = false,
     lastGeneratedSbWords = null, lastGeneratedModelName = null, lastGeneratedTraditionalView = null,
     undoStack = [], redoStack = [], dragStartSnapshot = null, inspectorDirtyPushed = false;
 
@@ -552,6 +718,8 @@ function getExamples() {
 function applySchoolUI(skipHistoryPush) {
   const meta = SCHOOL_META[currentSchool] || SCHOOL_META.vyakarana;
   document.body.classList.toggle('school-nyaya', currentSchool === 'nyaya');
+  document.body.classList.toggle('school-mimamsa', currentSchool === 'mimamsa');
+  document.body.classList.toggle('school-desika', currentSchool === 'desika');
   document.title = meta.documentTitle;
   const pageTitleEl = document.getElementById('page_title');
   if (pageTitleEl) pageTitleEl.textContent = meta.pageTitle;
@@ -609,7 +777,10 @@ function applySchoolUI(skipHistoryPush) {
   const chatInput = document.getElementById('chat_input');
   if (chatInput) chatInput.placeholder = meta.chatInputPlaceholder;
   const guideTip = document.getElementById('guide_modal_tip');
-  if (guideTip) guideTip.innerHTML = `<strong>${currentSchool === 'nyaya' ? 'Nyāya Rule' : 'Vyākaraṇa Rule'}:</strong> ${escapeHtml(meta.guideTip)}`;
+  if (guideTip) {
+    const ruleLabel = currentSchool === 'nyaya' ? 'Nyāya Rule' : currentSchool === 'mimamsa' ? 'Mīmāṃsā Rule' : currentSchool === 'desika' ? 'Vedānta Deśika Rule' : 'Vyākaraṇa Rule';
+    guideTip.innerHTML = `<strong>${ruleLabel}:</strong> ${escapeHtml(meta.guideTip)}`;
+  }
 
   updateChatContextBar();
   renderChatMessages();
@@ -645,7 +816,7 @@ function resetWorkbenchForSchoolSwitch() {
 }
 
 async function switchSchool(nextSchool, skipHistoryPush) {
-  const target = nextSchool === 'nyaya' ? 'nyaya' : 'vyakarana';
+  const target = nextSchool === 'nyaya' ? 'nyaya' : nextSchool === 'mimamsa' ? 'mimamsa' : nextSchool === 'desika' ? 'desika' : 'vyakarana';
   if (target === currentSchool && !skipHistoryPush) return;
 
   const ws = document.getElementById('workspace');
@@ -982,7 +1153,8 @@ async function generateSbWords() {
 
   const spinner = document.getElementById('gen_spinner');
   spinner.style.display = 'inline';
-  setStatus(`Calling the Gemini model (${currentSchool === 'nyaya' ? 'Nyāya' : 'Vyākaraṇa'})…`);
+  const schoolLabel = currentSchool === 'nyaya' ? 'Nyāya' : currentSchool === 'mimamsa' ? 'Mīmāṃsā' : currentSchool === 'desika' ? 'Vedānta Deśika' : 'Vyākaraṇa';
+  setStatus(`Calling the Gemini model (${schoolLabel})…`);
   try {
     const res = await fetch('/api/generate_sb_words', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -2187,7 +2359,7 @@ async function sendChatMessage(presetText) {
     </div>
     <div class="guide-modal-body">
       <ol>
-        <li><strong>Select School Page:</strong> Switch cleanly between <strong>Vyākaraṇa School</strong> (verb व्यापार head) and <strong>Nyāya School</strong> (nominative प्रथमान्त head) using the top school tabs.</li>
+        <li><strong>Select School Page:</strong> Switch cleanly between <strong>Vyākaraṇa School</strong> (verb व्यापार head), <strong>Nyāya School</strong> (nominative प्रथमान्त head), <strong>Mīmāṃsā School</strong> (verbal भावना head), and <strong>Vedānta Deśika</strong> (आख्यातार्थ कर्तृ/कर्म head) using the top school tabs.</li>
         <li><strong>Add or Load a Sentence:</strong> Type a Sanskrit sentence and click <strong>✨ Generate sb_words from sentence</strong>, or click a preset / saved sentence on the left.</li>
         <li><strong>Build the 3-Tier Graph:</strong> Click <strong>Parse &amp; Save to Database</strong> to render <em>Pada</em> (words), <em>Padārtha</em> (meanings), and <em>Vākya-ārtha</em> (summary).</li>
         <li><strong>Curate Nodes &amp; Arrows:</strong>

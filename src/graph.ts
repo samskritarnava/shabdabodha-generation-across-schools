@@ -69,6 +69,40 @@ const NYAYA_NUMBER_ROLES = new Set([
   "संख्या",
 ]);
 
+const MIMAMSA_BHAVANA_ROLES = new Set([
+  "भावना",
+  "आर्थीभावना",
+  "कृतिरूपाभावना",
+]);
+
+const MIMAMSA_AKHYATA_MODIFIER_ROLES = new Set([
+  "शाब्दीभावना",
+  "प्रवर्तना",
+  "विधि",
+  "फल",
+  "कर्मत्व",
+  "कर्तृत्व",
+  "साध्यत्व",
+  "इतिकर्तव्यता",
+]);
+
+const MIMAMSA_CASE_ROLES = new Set([
+  ...NYAYA_CASE_ROLES,
+  "कर्तृत्व",
+  "साध्यत्व",
+  "इतिकर्तव्यता",
+  "अधिकारिन्",
+  "प्रयोजकत्व",
+]);
+
+const AKHYATA_AFFIXES = new Set([
+  "ति", "तस्", "अन्ति", "सि", "थस्", "थः", "थ", "मि", "वस्", "मस्",
+  "ते", "आते", "अन्ते", "से", "आथे", "ध्वे", "ए", "वहे", "महे",
+  "लिङ्", "त", "ईत", "स्यति", "स्यते", "आख्यात", "हि", "तु", "तात्", "अन्तु",
+]);
+
+const DESIKA_HEAD_ROLES = new Set(["कर्तृ", "कर्म", "कर्ता", "कर्मन्"]);
+
 const INSTRUMENTAL_AFFIXES = new Set(["टा", "आ", "ना", "या", "एन", "एण", "भ्याम्", "भिस्", "ऐः"]);
 const STRICT_NOMINATIVE_AFFIXES = new Set(["सु", "जस्", "सुँ", "स्", "ः", "अः", "शि"]);
 const NOMINATIVE_AFFIXES = new Set(["सु", "औ", "जस्", "सुँ", "स्", "ः", "अः", "शि"]);
@@ -135,6 +169,12 @@ const SB_CODE_ALIASES: Record<string, string[]> = {
   "करणत्व": ["करणत्व", "करण"],
   "सम्प्रदान": ["सम्प्रदान", "सम्प्रदानत्व", "उद्देश्यत्व"],
   "सम्प्रदानत्व": ["सम्प्रदानत्व", "उद्देश्यत्व", "सम्प्रदान"],
+  "भावना": ["भावना", "आर्थीभावना", "कृतिरूपाभावना"],
+  "आर्थीभावना": ["आर्थीभावना", "भावना", "कृतिरूपाभावना"],
+  "शाब्दीभावना": ["शाब्दीभावना", "प्रवर्तना", "विधि"],
+  "प्रवर्तना": ["प्रवर्तना", "शाब्दीभावना", "विधि"],
+  "कर्ता": ["कर्तृ", "कर्ता"],
+  "अभेद": ["अभेद"],
 };
 
 const ROOT_BHAVA_ALIASES: Record<string, string[]> = {
@@ -204,6 +244,8 @@ const ROOT_BHAVA_ALIASES: Record<string, string[]> = {
   "सुप्": ["स्वाप"],
   "व्रज्": ["व्रजन", "गमन"],
   "धृ": ["धारण"],
+  "प्रया": ["प्रयाण"],
+  "अभिवाद्": ["अभिवादन"],
 };
 
 const BHAVA_NOUNS = new Set<string>(Object.values(ROOT_BHAVA_ALIASES).flat());
@@ -241,7 +283,7 @@ function resolveVerbDisplayLabel(
   sbAtoms: string[],
   school: SchoolId = "vyakarana"
 ): string {
-  if (school === "nyaya") {
+  if (school === "nyaya" || school === "mimamsa" || school === "desika") {
     if (explicitDisplay && explicitDisplay !== prakriti && explicitDisplay !== role) {
       return explicitDisplay;
     }
@@ -288,15 +330,16 @@ function resolveVerbDisplayLabel(
   return prakriti || role;
 }
 
-function isVerbRootRole(role: string, school: SchoolId = "vyakarana"): boolean {
-  if (school === "nyaya") {
+function isVerbRootRole(role: string, school: SchoolId = "vyakarana", prakriti = ""): boolean {
+  if (school === "nyaya" || school === "mimamsa" || school === "desika") {
+    if (prakriti && AKHYATA_AFFIXES.has(prakriti)) return false;
     return role === "धात्वर्थ" || role.includes("व्यापार") || BHAVA_NOUNS.has(role);
   }
   return role.includes("व्यापार") || role.includes("फल") || role.includes("मुख्यविशेष्य");
 }
 
 function isVerbInflectionRole(role: string, school: SchoolId = "vyakarana"): boolean {
-  if (school === "nyaya") {
+  if (school === "nyaya" || school === "mimamsa" || school === "desika") {
     return (
       NYAYA_TENSE_ROLES.has(role) ||
       role.includes("पुरुष") ||
@@ -551,7 +594,7 @@ function applySbSentenceLinks(
     nodesByWord.set(n.wIdx, list);
   }
 
-  const verbRootNodes = allNodes.filter((n) => n.isVerbEntry && isVerbRootRole(n.role, school));
+  const verbRootNodes = allNodes.filter((n) => n.isVerbEntry && isVerbRootRole(n.role, school, n.prakriti));
   const verbInflectionNodes = allNodes.filter(
     (n) => (school === "vyakarana" || n.isVerbEntry) && isVerbInflectionRole(n.role, school)
   );
@@ -560,6 +603,12 @@ function applySbSentenceLinks(
   );
   const nyayaAkhyataNodes = allNodes.filter(
     (n) => n.isVerbEntry && (n.role === "कृति" || n.role === "फल" || n.role === "व्यापार")
+  );
+  const mimamsaBhavanaNodes = allNodes.filter(
+    (n) => n.isVerbEntry && (MIMAMSA_BHAVANA_ROLES.has(n.role) || MIMAMSA_BHAVANA_ROLES.has(n.displayLabel))
+  );
+  const mimamsaAkhyataModifierNodes = allNodes.filter(
+    (n) => n.isVerbEntry && MIMAMSA_AKHYATA_MODIFIER_ROLES.has(n.role)
   );
 
   const usedTyarthaNodes = new Set<string>();
@@ -596,11 +645,21 @@ function applySbSentenceLinks(
 
   const findVerbActionNode = (text: string): BuiltNodeMeta | null => {
     const clean = text.replace(/^प्रकृ[-_]/, "").trim();
+    if (school === "mimamsa") {
+      const bhMatch = mimamsaBhavanaNodes.find(
+        (n) => n.displayLabel === clean || n.role === clean || roleMatches(n.role, clean)
+      );
+      if (bhMatch) return bhMatch;
+      const modMatch = mimamsaAkhyataModifierNodes.find(
+        (n) => n.displayLabel === clean || n.role === clean || roleMatches(n.role, clean)
+      );
+      if (modMatch) return modMatch;
+    }
     const akhyataExact = nyayaAkhyataNodes.find(
       (n) => n.displayLabel === clean || n.role === clean || roleMatches(n.role, clean)
     );
     if (school === "nyaya" && akhyataExact) return akhyataExact;
-    if (verbRootNodes.length === 0) return akhyataExact ?? null;
+    if (verbRootNodes.length === 0) return akhyataExact ?? mimamsaBhavanaNodes[0] ?? null;
     let best = verbRootNodes[0];
     let bestScore = -1;
     for (const v of verbRootNodes) {
@@ -636,6 +695,19 @@ function applySbSentenceLinks(
       return findStemNode(clean.slice("त्यर्थ-".length), preferredWIdx);
     }
 
+    if (school === "mimamsa") {
+      if (MIMAMSA_BHAVANA_ROLES.has(clean)) {
+        const bhMatch = mimamsaBhavanaNodes.find((n) => n.role === clean || n.displayLabel === clean) || mimamsaBhavanaNodes[0];
+        if (bhMatch) return bhMatch;
+      }
+      if (MIMAMSA_AKHYATA_MODIFIER_ROLES.has(clean)) {
+        const modMatch = mimamsaAkhyataModifierNodes.find(
+          (n) => n.role === clean || n.displayLabel === clean || roleMatches(n.role, clean)
+        );
+        if (modMatch) return modMatch;
+      }
+    }
+
     if (school === "nyaya" && (clean === "कृति" || clean === "फल" || clean === "व्यापार")) {
       const akMatch = nyayaAkhyataNodes.find((n) => n.role === clean || n.displayLabel === clean);
       if (akMatch) return akMatch;
@@ -647,7 +719,10 @@ function applySbSentenceLinks(
     }
 
     if (clean === "कर्तृ" || clean === "कर्म") {
-      const vMatch = verbVoiceNodes.find((n) => n.role === clean);
+      const vMatch =
+        (preferredWIdx !== undefined
+          ? verbVoiceNodes.find((n) => n.wIdx === preferredWIdx && n.role === clean)
+          : undefined) || verbVoiceNodes.find((n) => n.role === clean);
       if (vMatch) return vMatch;
       const anyMatch = allNodes.find((n) => n.role === clean);
       if (anyMatch) return anyMatch;
@@ -855,6 +930,69 @@ function applySbSentenceLinks(
     return rootHeadId;
   }
 
+  if (school === "mimamsa") {
+    const primaryBhavana = mimamsaBhavanaNodes[0]?.nodeId || rootHeadId || null;
+    for (const infNode of verbInflectionNodes) {
+      if (outgoingTargets.has(infNode.nodeId)) continue;
+      const targetId = primaryBhavana || primaryVerbRoot;
+      if (targetId && targetId !== infNode.nodeId) {
+        recordEdge(infNode.nodeId, targetId, "प्रकारतानिरूपितविशेष्यता-");
+      }
+    }
+    for (const modNode of mimamsaAkhyataModifierNodes) {
+      if (outgoingTargets.has(modNode.nodeId)) continue;
+      if (primaryBhavana && modNode.nodeId !== primaryBhavana) {
+        recordEdge(modNode.nodeId, primaryBhavana, "प्रकारतानिरूपितविशेष्यता-");
+      }
+    }
+    if (primaryVerbRoot && primaryBhavana && !outgoingTargets.has(primaryVerbRoot)) {
+      recordEdge(primaryVerbRoot, primaryBhavana, "प्रकारतानिरूपितविशेष्यता-");
+    }
+    for (const n of allNodes) {
+      if (!n.isVerbEntry && NYAYA_NUMBER_ROLES.has(n.role) && !outgoingTargets.has(n.nodeId)) {
+        const sameWordStem = (nodesByWord.get(n.wIdx) ?? []).find(
+          (m) => m.nodeId !== n.nodeId && (m.role === "त्यर्थ" || m.role === "विशेषण")
+        );
+        if (sameWordStem) {
+          recordEdge(n.nodeId, sameWordStem.nodeId, "प्रकारतानिरूपितविशेष्यता-");
+        }
+      }
+    }
+    return primaryBhavana || rootHeadId;
+  }
+
+  if (school === "desika") {
+    const primaryDesikaHead = rootHeadId || verbVoiceNodes[verbVoiceNodes.length - 1]?.nodeId || null;
+    for (const infNode of verbInflectionNodes) {
+      if (outgoingTargets.has(infNode.nodeId)) continue;
+      const sameWordVoice = verbVoiceNodes.find((v) => v.wIdx === infNode.wIdx)?.nodeId;
+      const sameWordRoot = verbRootNodes.find((v) => v.wIdx === infNode.wIdx)?.nodeId;
+      const targetId = sameWordVoice || sameWordRoot || primaryDesikaHead;
+      if (targetId && targetId !== infNode.nodeId) {
+        recordEdge(infNode.nodeId, targetId, "प्रकारतानिरूपितविशेष्यता-");
+      }
+    }
+    for (const vRoot of verbRootNodes) {
+      if (outgoingTargets.has(vRoot.nodeId)) continue;
+      const sameWordVoice = verbVoiceNodes.find((v) => v.wIdx === vRoot.wIdx)?.nodeId;
+      const targetId = sameWordVoice || primaryDesikaHead;
+      if (targetId && targetId !== vRoot.nodeId) {
+        recordEdge(vRoot.nodeId, targetId, "प्रकारतानिरूपितविशेष्यता-");
+      }
+    }
+    for (const n of allNodes) {
+      if (!n.isVerbEntry && NYAYA_NUMBER_ROLES.has(n.role) && !outgoingTargets.has(n.nodeId)) {
+        const sameWordStem = (nodesByWord.get(n.wIdx) ?? []).find(
+          (m) => m.nodeId !== n.nodeId && (m.role === "त्यर्थ" || m.role === "विशेषण")
+        );
+        if (sameWordStem) {
+          recordEdge(n.nodeId, sameWordStem.nodeId, "प्रकारतानिरूपितविशेष्यता-");
+        }
+      }
+    }
+    return primaryDesikaHead;
+  }
+
   const primaryVerbVoice = verbVoiceNodes[0]?.nodeId || null;
   for (const infNode of verbInflectionNodes) {
     if (outgoingTargets.has(infNode.nodeId)) continue;
@@ -888,6 +1026,49 @@ function isNyayaVerbEntryTokens(tokens: ParsedToken[]): boolean {
       t.role.includes("व्यापार") ||
       NYAYA_TENSE_ROLES.has(t.role) ||
       isVerbInflectionRole(t.role, "nyaya") ||
+      BHAVA_NOUNS.has(t.role) ||
+      Boolean(ROOT_BHAVA_ALIASES[t.prakriti])
+  );
+}
+
+function isMimamsaVerbEntryTokens(tokens: ParsedToken[]): boolean {
+  const hasNominalAffix = tokens.some(
+    (t) =>
+      NOMINATIVE_CASE_AFFIXES.has(t.prakriti) ||
+      OBLIQUE_CASE_AFFIXES.has(t.prakriti)
+  );
+  if (hasNominalAffix) return false;
+  if (tokens.some((t) => t.role === "त्यर्थ")) return false;
+
+  return tokens.some(
+    (t) =>
+      MIMAMSA_BHAVANA_ROLES.has(t.role) ||
+      MIMAMSA_AKHYATA_MODIFIER_ROLES.has(t.role) ||
+      t.role === "धात्वर्थ" ||
+      t.role.includes("व्यापार") ||
+      NYAYA_TENSE_ROLES.has(t.role) ||
+      isVerbInflectionRole(t.role, "mimamsa") ||
+      BHAVA_NOUNS.has(t.role) ||
+      Boolean(ROOT_BHAVA_ALIASES[t.prakriti])
+  );
+}
+
+function isDesikaVerbEntryTokens(tokens: ParsedToken[]): boolean {
+  const hasNominalAffix = tokens.some(
+    (t) =>
+      NOMINATIVE_CASE_AFFIXES.has(t.prakriti) ||
+      OBLIQUE_CASE_AFFIXES.has(t.prakriti)
+  );
+  if (hasNominalAffix) return false;
+  if (tokens.some((t) => t.role === "त्यर्थ")) return false;
+
+  return tokens.some(
+    (t) =>
+      DESIKA_HEAD_ROLES.has(t.role) ||
+      t.role === "धात्वर्थ" ||
+      t.role.includes("व्यापार") ||
+      NYAYA_TENSE_ROLES.has(t.role) ||
+      isVerbInflectionRole(t.role, "desika") ||
       BHAVA_NOUNS.has(t.role) ||
       Boolean(ROOT_BHAVA_ALIASES[t.prakriti])
   );
@@ -989,7 +1170,11 @@ export function buildCytoscapeElements(
   const isEntryVerb = (tokens: ParsedToken[]) =>
     school === "nyaya"
       ? isNyayaVerbEntryTokens(tokens)
-      : tokens.some((t) => isVerbRootRole(t.role, school) || isVerbInflectionRole(t.role, school));
+      : school === "mimamsa"
+        ? isMimamsaVerbEntryTokens(tokens)
+        : school === "desika"
+          ? isDesikaVerbEntryTokens(tokens)
+          : tokens.some((t) => isVerbRootRole(t.role, school, t.prakriti) || isVerbInflectionRole(t.role, school));
 
   const sentenceIsPassive = parsedEntries.some((tokens, idx) => {
     if (!isEntryVerb(tokens)) return false;
@@ -1124,7 +1309,7 @@ export function buildCytoscapeElements(
           ? xPos
           : xPos - groupSpan / 2 + sIdx * (groupSpan / (workingTokens.length - 1));
 
-      if (isVerbEntry && isVerbRootRole(tok.role, school)) {
+      if (isVerbEntry && isVerbRootRole(tok.role, school, tok.prakriti)) {
         tok.displayLabel = resolveVerbDisplayLabel(
           tok.prakriti,
           tok.role,
@@ -1132,16 +1317,21 @@ export function buildCytoscapeElements(
           sbAtoms,
           school
         );
-        if (school === "nyaya" && BHAVA_NOUNS.has(tok.role)) {
+        if ((school === "nyaya" || school === "mimamsa" || school === "desika") && BHAVA_NOUNS.has(tok.role)) {
           tok.displayLabel = tok.role;
           tok.role = "धात्वर्थ";
         }
       }
 
-      const isFiniteVerbHead =
+      const isVyakaranaVerbHead =
         school === "vyakarana" &&
-        isVerbRootRole(tok.role, school) &&
+        isVerbRootRole(tok.role, school, tok.prakriti) &&
         (tok.role.includes("व्यापार") || tok.role.includes("मुख्यविशेष्य"));
+      const isMimamsaBhavanaHead =
+        school === "mimamsa" &&
+        isVerbEntry &&
+        (MIMAMSA_BHAVANA_ROLES.has(tok.role) || MIMAMSA_BHAVANA_ROLES.has(tok.displayLabel));
+      const isFiniteVerbHead = isVyakaranaVerbHead || isMimamsaBhavanaHead;
 
       const nodeData: CyElementData = {
         id: nodeId,
@@ -1193,12 +1383,20 @@ export function buildCytoscapeElements(
         }
       }
 
-      if (isVerbEntry && isVerbRootRole(tok.role, school)) {
+      if (isVerbEntry && isVerbRootRole(tok.role, school, tok.prakriti)) {
         if (!vyaparaNodeId || tok.role.includes("व्यापार") || tok.role === "धात्वर्थ") {
           vyaparaNodeId = nodeId;
         }
-      } else if (isVerbEntry && (tok.role === "कृति" || tok.role === "फल" || tok.role === "व्यापार")) {
-        akhyataNodeId = nodeId;
+      } else if (
+        isVerbEntry &&
+        (MIMAMSA_BHAVANA_ROLES.has(tok.role) ||
+          tok.role === "कृति" ||
+          tok.role === "फल" ||
+          tok.role === "व्यापार")
+      ) {
+        if (!akhyataNodeId || MIMAMSA_BHAVANA_ROLES.has(tok.role)) {
+          akhyataNodeId = nodeId;
+        }
       } else if (isVerbInflectionRole(tok.role, school) && (school === "vyakarana" || isVerbEntry)) {
         verbSuffixes.push(nodeId);
       } else if (isVerbEntry && (tok.role === "कर्तृ" || tok.role === "कर्म")) {
@@ -1207,6 +1405,7 @@ export function buildCytoscapeElements(
       } else if (
         NOUN_KARAKA_ROLES.has(tok.role) ||
         NYAYA_CASE_ROLES.has(tok.role) ||
+        MIMAMSA_CASE_ROLES.has(tok.role) ||
         (!isVerbEntry && tok.role === "कृति")
       ) {
         nounKarakas.push([nodeId, tok.role]);
@@ -1297,6 +1496,156 @@ export function buildCytoscapeElements(
 
       if (akhyataOrVerb && akhyataOrVerb !== finalHeadId) {
         addAutoEdge(akhyataOrVerb, finalHeadId, "प्रकारतानिरूपितविशेष्यता-");
+      }
+    }
+
+    if (finalHeadId) {
+      const headCyNode = cyElements.find((el) => el.data.source === undefined && el.data.id === finalHeadId);
+      if (headCyNode) {
+        headCyNode.data.role = "(मुख्यविशेष्य)";
+        headCyNode.data.mukhyaVisheshya = true;
+      }
+      addAutoEdge(finalHeadId, vRootId, "वाक्यार्थबोध");
+    }
+  } else if (school === "mimamsa") {
+    let resolvedHeadId: string | null = null;
+    if (sbAst) {
+      resolvedHeadId = applySbSentenceLinks(sbAst, allNodeMetas, addAutoEdge, "mimamsa");
+    }
+    const bhavanaNodeMeta =
+      allNodeMetas.find(
+        (n) =>
+          n.isVerbEntry &&
+          (MIMAMSA_BHAVANA_ROLES.has(n.role) || MIMAMSA_BHAVANA_ROLES.has(n.displayLabel))
+      ) ||
+      (resolvedHeadId ? allNodeMetas.find((n) => n.nodeId === resolvedHeadId) : undefined) ||
+      allNodeMetas.find((n) => n.nodeId === akhyataNodeId) ||
+      allNodeMetas.find((n) => n.nodeId === vyaparaNodeId) ||
+      null;
+    const finalHeadId = bhavanaNodeMeta?.nodeId || resolvedHeadId;
+
+    if (!sbAst && finalHeadId) {
+      const verbRootTarget = vyaparaNodeId || finalHeadId;
+      for (const n of allNodeMetas) {
+        if (n.nodeId === finalHeadId) continue;
+        if (!n.isVerbEntry && (n.role === "त्यर्थ" || n.role === "विशेषण")) {
+          const sameWord = allNodeMetas.filter((m) => m.wIdx === n.wIdx && m.nodeId !== n.nodeId);
+          const caseNode = sameWord.find(
+            (m) => MIMAMSA_CASE_ROLES.has(m.role) || NOUN_KARAKA_ROLES.has(m.role)
+          );
+          if (caseNode) {
+            addAutoEdge(n.nodeId, caseNode.nodeId, "प्रकारतानिरूपितविशेष्यता-");
+          } else {
+            addAutoEdge(n.nodeId, finalHeadId, "प्रकारतानिरूपितविशेष्यता-");
+          }
+        }
+        if (!n.isVerbEntry && NYAYA_NUMBER_ROLES.has(n.role)) {
+          const sameWordStem = allNodeMetas.find(
+            (m) => m.wIdx === n.wIdx && m.nodeId !== n.nodeId && (m.role === "त्यर्थ" || m.role === "विशेषण")
+          );
+          if (sameWordStem) {
+            addAutoEdge(n.nodeId, sameWordStem.nodeId, "प्रकारतानिरूपितविशेष्यता-");
+          }
+        }
+      }
+
+      for (const [kid] of nounKarakas) {
+        if (kid !== finalHeadId) {
+          addAutoEdge(kid, verbRootTarget, "प्रकारतानिरूपितविशेष्यता-");
+        }
+      }
+
+      if (vyaparaNodeId && vyaparaNodeId !== finalHeadId) {
+        addAutoEdge(vyaparaNodeId, finalHeadId, "प्रकारतानिरूपितविशेष्यता-");
+      }
+
+      for (const n of allNodeMetas) {
+        if (
+          n.isVerbEntry &&
+          n.nodeId !== finalHeadId &&
+          (MIMAMSA_AKHYATA_MODIFIER_ROLES.has(n.role) || n.role === "फल" || n.role === "कर्मत्व")
+        ) {
+          addAutoEdge(n.nodeId, finalHeadId, "प्रकारतानिरूपितविशेष्यता-");
+        }
+      }
+
+      for (const sid of verbSuffixes) {
+        if (sid !== finalHeadId) {
+          addAutoEdge(sid, finalHeadId, "प्रकारतानिरूपितविशेष्यता-");
+        }
+      }
+    }
+
+    if (finalHeadId) {
+      const headCyNode = cyElements.find((el) => el.data.source === undefined && el.data.id === finalHeadId);
+      if (headCyNode) {
+        headCyNode.data.role = "(मुख्यविशेष्य)";
+        headCyNode.data.mukhyaVisheshya = true;
+      }
+      addAutoEdge(finalHeadId, vRootId, "वाक्यार्थबोध");
+    }
+  } else if (school === "desika") {
+    let resolvedHeadId: string | null = null;
+    if (sbAst) {
+      resolvedHeadId = applySbSentenceLinks(sbAst, allNodeMetas, addAutoEdge, "desika");
+    }
+    const desikaVoiceNodes = allNodeMetas.filter(
+      (n) => n.isVerbEntry && DESIKA_HEAD_ROLES.has(n.role)
+    );
+    const desikaHeadMeta =
+      (resolvedHeadId ? allNodeMetas.find((n) => n.nodeId === resolvedHeadId) : undefined) ||
+      desikaVoiceNodes[desikaVoiceNodes.length - 1] ||
+      allNodeMetas.find((n) => n.nodeId === vyaparaNodeId) ||
+      null;
+    const finalHeadId = desikaHeadMeta?.nodeId || resolvedHeadId;
+
+    if (!sbAst && finalHeadId) {
+      const verbRootTarget = vyaparaNodeId || finalHeadId;
+      for (const n of allNodeMetas) {
+        if (n.nodeId === finalHeadId) continue;
+        if (!n.isVerbEntry && (n.role === "त्यर्थ" || n.role === "विशेषण")) {
+          const sameWord = allNodeMetas.filter((m) => m.wIdx === n.wIdx && m.nodeId !== n.nodeId);
+          const caseNode = sameWord.find(
+            (m) => MIMAMSA_CASE_ROLES.has(m.role) || NOUN_KARAKA_ROLES.has(m.role)
+          );
+          if (caseNode) {
+            addAutoEdge(n.nodeId, caseNode.nodeId, "प्रकारतानिरूपितविशेष्यता-");
+          } else {
+            addAutoEdge(n.nodeId, finalHeadId, "अभेद-");
+          }
+        }
+        if (!n.isVerbEntry && NYAYA_NUMBER_ROLES.has(n.role)) {
+          const sameWordStem = allNodeMetas.find(
+            (m) => m.wIdx === n.wIdx && m.nodeId !== n.nodeId && (m.role === "त्यर्थ" || m.role === "विशेषण")
+          );
+          if (sameWordStem) {
+            addAutoEdge(n.nodeId, sameWordStem.nodeId, "प्रकारतानिरूपितविशेष्यता-");
+          }
+        }
+      }
+
+      for (const [kid] of nounKarakas) {
+        if (kid !== finalHeadId && !desikaVoiceNodes.some((v) => v.nodeId === kid)) {
+          addAutoEdge(kid, verbRootTarget, "प्रकारतानिरूपितविशेष्यता-");
+        }
+      }
+
+      for (const vRoot of allNodeMetas.filter((n) => n.isVerbEntry && isVerbRootRole(n.role, "desika", n.prakriti))) {
+        const sameWordVoice = desikaVoiceNodes.find((v) => v.wIdx === vRoot.wIdx)?.nodeId || finalHeadId;
+        if (sameWordVoice && vRoot.nodeId !== sameWordVoice) {
+          addAutoEdge(vRoot.nodeId, sameWordVoice, "प्रकारतानिरूपितविशेष्यता-");
+        }
+      }
+
+      for (const sid of verbSuffixes) {
+        const meta = allNodeMetas.find((n) => n.nodeId === sid);
+        const sameWordVoice = meta
+          ? desikaVoiceNodes.find((v) => v.wIdx === meta.wIdx)?.nodeId
+          : undefined;
+        const targetId = sameWordVoice || finalHeadId;
+        if (targetId && sid !== targetId) {
+          addAutoEdge(sid, targetId, "प्रकारतानिरूपितविशेष्यता-");
+        }
       }
     }
 
@@ -1536,6 +1885,189 @@ function synthesizeNyayaTraditionalView(elements: CyElement[]): string {
   return [...qualifiers, headDisplay].filter(Boolean).join(" ");
 }
 
+function synthesizeMimamsaTraditionalView(elements: CyElement[]): string {
+  const nodes = new Map<string, CyElementData>();
+  const incoming = new Map<string, Array<{ source: string; relation: string }>>();
+  for (const el of elements) {
+    if (el.data.source === undefined) {
+      nodes.set(el.data.id, el.data);
+    }
+  }
+  for (const el of elements) {
+    const d = el.data;
+    if (!d.source || !d.target) continue;
+    const list = incoming.get(d.target) ?? [];
+    list.push({ source: d.source, relation: d.relation || "" });
+    incoming.set(d.target, list);
+  }
+
+  const cleanRole = (d?: CyElementData) => (d?.role || "").replace(/^[() ]+|[() ]+$/g, "");
+  const vakyarthaNode = Array.from(nodes.values()).find((n) => n.tier === "vakyartha");
+  const headNode =
+    (vakyarthaNode &&
+      (incoming.get(vakyarthaNode.id) ?? [])
+        .map((e) => nodes.get(e.source))
+        .find((n) => n && n.tier === "padartha")) ||
+    Array.from(nodes.values()).find(
+      (n) => n.tier === "padartha" && (n.mukhyaVisheshya || cleanRole(n) === "मुख्यविशेष्य")
+    );
+
+  if (!headNode) return "";
+
+  const describeSubtree = (nodeId: string, visited = new Set<string>()): string => {
+    if (visited.has(nodeId)) return "";
+    visited.add(nodeId);
+    const n = nodes.get(nodeId);
+    if (!n) return "";
+    const r = cleanRole(n);
+    const lbl = (n.label || "").trim();
+
+    const childParts: string[] = [];
+    for (const edge of incoming.get(nodeId) ?? []) {
+      if (edge.relation === "segment") continue;
+      const desc = describeSubtree(edge.source, visited);
+      if (desc) childParts.push(desc);
+    }
+
+    if (NYAYA_NUMBER_ROLES.has(r)) {
+      return `${lbl || r}विशिष्ट`;
+    }
+    if (r === "कर्मत्व" || r === "मुख्यकर्मत्व" || r === "गौणकर्मत्व") {
+      return childParts.length ? `${childParts.join("-")}कर्मक` : lbl;
+    }
+    if (r === "कर्तृत्व") {
+      return childParts.length ? `${childParts.join("-")}कर्तृक` : lbl;
+    }
+    if (r === "साध्यत्व") {
+      return childParts.length ? `${childParts.join("-")}साध्यिका` : "साध्यिका";
+    }
+    if (r === "करणत्व") {
+      return childParts.length ? `${childParts.join("-")}करणिका` : lbl;
+    }
+    if (r === "शाब्दीभावना" || r === "प्रवर्तना" || r === "विधि") {
+      return "प्रवर्तनाविषयीभूता";
+    }
+    if (r === "फल") {
+      return childParts.length ? `${childParts.join("-")}फलप्रयोजिका` : "फलप्रयोजिका";
+    }
+    if (r === "धात्वर्थ" || BHAVA_NOUNS.has(lbl)) {
+      const base = lbl || n.prakriti || "";
+      return childParts.length ? `${childParts.join("-")}-${base}ानुकूला` : `${base}ानुकूला`;
+    }
+    if (NYAYA_TENSE_ROLES.has(r)) {
+      return lbl.replace(/त्व$/, "कालिनी");
+    }
+    if (childParts.length) {
+      return `${childParts.join("-")}-${lbl}`;
+    }
+    return lbl;
+  };
+
+  const qualifiers: string[] = [];
+  for (const edge of incoming.get(headNode.id) ?? []) {
+    if (edge.relation === "segment") continue;
+    const desc = describeSubtree(edge.source, new Set([headNode.id]));
+    if (desc) qualifiers.push(desc);
+  }
+  const headDisplay = (headNode.label || "भावना").replace(/[।॥]+$/g, "");
+  return [...qualifiers, headDisplay].filter(Boolean).join(" ");
+}
+
+function synthesizeDesikaTraditionalView(elements: CyElement[]): string {
+  const nodes = new Map<string, CyElementData>();
+  const incoming = new Map<string, Array<{ source: string; relation: string }>>();
+  for (const el of elements) {
+    if (el.data.source === undefined) {
+      nodes.set(el.data.id, el.data);
+    }
+  }
+  for (const el of elements) {
+    const d = el.data;
+    if (!d.source || !d.target) continue;
+    const list = incoming.get(d.target) ?? [];
+    list.push({ source: d.source, relation: d.relation || "" });
+    incoming.set(d.target, list);
+  }
+
+  const cleanRole = (d?: CyElementData) => (d?.role || "").replace(/^[() ]+|[() ]+$/g, "");
+  const vakyarthaNode = Array.from(nodes.values()).find((n) => n.tier === "vakyartha");
+  const headNode =
+    (vakyarthaNode &&
+      (incoming.get(vakyarthaNode.id) ?? [])
+        .map((e) => nodes.get(e.source))
+        .find((n) => n && n.tier === "padartha")) ||
+    Array.from(nodes.values()).find(
+      (n) => n.tier === "padartha" && (n.mukhyaVisheshya || cleanRole(n) === "मुख्यविशेष्य")
+    );
+
+  if (!headNode) return "";
+
+  const describeSubtree = (nodeId: string, visited = new Set<string>()): string => {
+    if (visited.has(nodeId)) return "";
+    visited.add(nodeId);
+    const n = nodes.get(nodeId);
+    if (!n) return "";
+    const r = cleanRole(n);
+    const lbl = (n.label || "").trim();
+
+    const childParts: string[] = [];
+    for (const edge of incoming.get(nodeId) ?? []) {
+      if (edge.relation === "segment") continue;
+      const desc = describeSubtree(edge.source, visited);
+      if (desc) childParts.push(desc);
+    }
+
+    if (NYAYA_NUMBER_ROLES.has(r)) return "";
+    if (NYAYA_TENSE_ROLES.has(r)) return "";
+    if (r === "कर्मत्व" || r === "मुख्यकर्मत्व" || r === "गौणकर्मत्व" || r === "कर्म") {
+      if (r === "कर्म" && childParts.some((p) => p.includes("कर्तृक"))) {
+        return `${childParts.join("")}कर्म`;
+      }
+      return childParts.length ? `${childParts.join("")}कर्मक` : lbl;
+    }
+    if (r === "कर्तृत्व" || r === "कर्तृ") {
+      if (r === "कर्तृ" && childParts.length) {
+        return `${childParts.join("")}कर्तृकर्मक`;
+      }
+      return childParts.length ? `${childParts.join("")}कर्तृक` : lbl;
+    }
+    if (r === "करणत्व" || r === "करण") {
+      return childParts.length ? `${childParts.join("")}करणक` : lbl;
+    }
+    if (r === "अपादानत्व" || r === "अवधित्व" || r === "अपादान") {
+      return childParts.length ? `${childParts.join("")}अपादानक` : lbl;
+    }
+    if (r === "धात्वर्थ" || BHAVA_NOUNS.has(lbl)) {
+      const base = lbl || n.prakriti || "";
+      return `${childParts.join("")}${base}`;
+    }
+    if (r === "त्यर्थ" && lbl) {
+      return toAbhinna(lbl);
+    }
+    return childParts.length ? `${childParts.join("")}${lbl}` : lbl;
+  };
+
+  const headRaw = (headNode.label || "कर्तृ").trim();
+  const isKarmaHead = headRaw === "कर्म";
+  const nomParts: string[] = [];
+  const verbParts: string[] = [];
+  for (const edge of incoming.get(headNode.id) ?? []) {
+    if (edge.relation === "segment") continue;
+    const src = nodes.get(edge.source);
+    if (!src) continue;
+    const desc = describeSubtree(edge.source, new Set([headNode.id]));
+    if (!desc) continue;
+    if (cleanRole(src) === "त्यर्थ") {
+      nomParts.push(isKarmaHead ? `${desc}ं` : `${desc}ः`);
+    } else {
+      verbParts.push(desc);
+    }
+  }
+  const headSuffix = isKarmaHead ? "कर्म" : "कर्ता";
+  const combinedVerb = `${verbParts.join("")}${headSuffix}`;
+  return [...nomParts, combinedVerb].filter(Boolean).join(" ");
+}
+
 export function synthesizeTraditionalView(
   elements: CyElement[],
   sbSentenceStr = "",
@@ -1543,6 +2075,12 @@ export function synthesizeTraditionalView(
 ): string {
   if (school === "nyaya") {
     return synthesizeNyayaTraditionalView(elements);
+  }
+  if (school === "mimamsa") {
+    return synthesizeMimamsaTraditionalView(elements);
+  }
+  if (school === "desika") {
+    return synthesizeDesikaTraditionalView(elements);
   }
 
   const nodes = new Map<string, CyElementData>();
@@ -1741,7 +2279,7 @@ export function normalizeDisplayElements(
     }
   }
 
-  if (school === "nyaya") {
+  if (school === "nyaya" || school === "mimamsa" || school === "desika") {
     let mvNode = cloned.find(
       (el) =>
         el.data.source === undefined &&
@@ -1870,6 +2408,16 @@ export function graphToSbWords(elements: CyElement[], school: SchoolId = "vyakar
       if (school === "nyaya") {
         if (roleRaw === "मुख्यविशेष्य" || tnode.mukhyaVisheshya) {
           lineTokens.push(`(प्रकृ-${prakriti}_प्रनि-त्यर्थ-${label}${relSuffix}_वि)`);
+        } else if (roleRaw === "त्यर्थ") {
+          lineTokens.push(`(प्रकृ-${prakriti}_प्रनि-त्यर्थ-${label}${relSuffix}_वि)`);
+        } else if (roleRaw === "धात्वर्थ" && label !== roleRaw) {
+          lineTokens.push(`(प्रकृ-${prakriti}_प्रनि-${label}${relSuffix}_वि)`);
+        } else {
+          lineTokens.push(`(प्रकृ-${prakriti}_प्रनि-${roleRaw}${relSuffix}_वि)`);
+        }
+      } else if (school === "mimamsa" || school === "desika") {
+        if (roleRaw === "मुख्यविशेष्य" || tnode.mukhyaVisheshya) {
+          lineTokens.push(`(प्रकृ-${prakriti}_प्रनि-${label}${relSuffix}_वि)`);
         } else if (roleRaw === "त्यर्थ") {
           lineTokens.push(`(प्रकृ-${prakriti}_प्रनि-त्यर्थ-${label}${relSuffix}_वि)`);
         } else if (roleRaw === "धात्वर्थ" && label !== roleRaw) {

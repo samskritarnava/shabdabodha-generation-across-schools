@@ -65,6 +65,108 @@ function seedNyayaDefaultsIfEmpty(): void {
 
 seedNyayaDefaultsIfEmpty();
 
+function seedMimamsaDefaultsIfEmpty(): void {
+  if (db.hasSentencesForSchool("mimamsa")) return;
+  const starterSamples = [
+    {
+      sentence: "देवदत्तः तण्डुलं पचति।",
+      sb_words:
+        "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-भावना_वि)",
+      sb_sentence:
+        "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_वि)_प्रनि-(((प्रकृ-तण्डुल_प्रनि-कर्मत्व_वि)_प्रनि-पाक_वि)_प्रनि-भावना_वि)_वि)_वि)",
+      traditional_view:
+        "देवदत्तसमवेता तण्डुलकर्मक-पाकानुकूला वर्तमानकालिनी भावना",
+      verified: true,
+    },
+    {
+      sentence: "स्वर्गकामः यजेत।",
+      sb_words:
+        "(प्रकृ-स्वर्गकाम_प्रनि-त्यर्थ-स्वर्गकाम_वि)(प्रकृ-सु_प्रनि-साध्यत्व_वि)\n(प्रकृ-यज्_प्रनि-याग_वि)(प्रकृ-लिङ्_प्रनि-शाब्दीभावना_वि)(प्रकृ-लिङ्_प्रनि-आर्थीभावना_वि)",
+      sb_sentence:
+        "(शाब्दीभावना_प्रनि-((प्रकृ-स्वर्गकाम_प्रनि-साध्यत्व_वि)_प्रनि-((प्रकृ-यज्_प्रनि-याग_वि)_प्रनि-आर्थीभावना_वि)_वि)_वि)",
+      traditional_view:
+        "प्रवर्तनाविषयीभूता यागकरणा स्वर्गसाध्यिका आर्थीभावना",
+      verified: false,
+    },
+  ];
+  for (const sample of starterSamples) {
+    const elements = buildCytoscapeElements(
+      sample.sb_words,
+      sample.sentence,
+      sample.sb_sentence,
+      sample.traditional_view,
+      "mimamsa"
+    );
+    if (elements.length === 0) continue;
+    const sid = db.createSentence(
+      sample.sentence,
+      sample.sb_words,
+      null,
+      null,
+      sample.sb_sentence,
+      sample.traditional_view,
+      "mimamsa"
+    );
+    db.bulkInsertElements(sid, elements);
+    if (sample.verified) {
+      db.setVerified(sid, true);
+    }
+  }
+}
+
+seedMimamsaDefaultsIfEmpty();
+
+function seedDesikaDefaultsIfEmpty(): void {
+  if (db.hasSentencesForSchool("desika")) return;
+  const starterSamples = [
+    {
+      sentence: "देवदत्तः तण्डुलं पचति।",
+      sb_words:
+        "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-कर्तृ_वि)",
+      sb_sentence:
+        "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_वि)_प्रनि-(((प्रकृ-तण्डुल_प्रनि-कर्मत्व_वि)_प्रनि-पाक_वि)_प्रनि-(प्रकृ-ति_प्रनि-कर्तृ_वि)_वि)_वि)_वि)",
+      traditional_view:
+        "देवदत्ताभिन्नः तण्डुलकर्मकपाककर्ता",
+      verified: true,
+    },
+    {
+      sentence: "देवदत्तेन पच्यते तण्डुलः।",
+      sb_words:
+        "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-टा_प्रनि-कर्तृत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ते_प्रनि-वर्तमानत्व_वि)(प्रकृ-ते_प्रनि-कर्म_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)",
+      sb_sentence:
+        "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)_वि)_प्रनि-(((प्रकृ-देवदत्त_प्रनि-कर्तृत्व_वि)_प्रनि-पाक_वि)_प्रनि-(प्रकृ-ते_प्रनि-कर्म_वि)_वि)_वि)_वि)",
+      traditional_view:
+        "तण्डुलाभिन्नं देवदत्तकर्तृकपाककर्म",
+      verified: false,
+    },
+  ];
+  for (const sample of starterSamples) {
+    const elements = buildCytoscapeElements(
+      sample.sb_words,
+      sample.sentence,
+      sample.sb_sentence,
+      sample.traditional_view,
+      "desika"
+    );
+    if (elements.length === 0) continue;
+    const sid = db.createSentence(
+      sample.sentence,
+      sample.sb_words,
+      null,
+      null,
+      sample.sb_sentence,
+      sample.traditional_view,
+      "desika"
+    );
+    db.bulkInsertElements(sid, elements);
+    if (sample.verified) {
+      db.setVerified(sid, true);
+    }
+  }
+}
+
+seedDesikaDefaultsIfEmpty();
+
 function resyncSbWords(sentenceId: number): string {
   const s = db.getSentence(sentenceId);
   const school: db.SchoolId = s?.school ?? "vyakarana";
@@ -74,7 +176,7 @@ function resyncSbWords(sentenceId: number): string {
   return newSbWords;
 }
 
-app.get(["/", "/vyakarana", "/nyaya"], (_req, res) => {
+app.get(["/", "/vyakarana", "/nyaya", "/mimamsa", "/desika"], (_req, res) => {
   res.sendFile(path.join(process.cwd(), "public", "index.html"));
 });
 

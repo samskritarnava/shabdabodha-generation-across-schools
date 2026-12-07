@@ -148,6 +148,122 @@ const NYAYA_RAW_EXCHANGES: Array<[string, { sb_words: string; sb_sentence: strin
   ],
 ];
 
+const MIMAMSA_RAW_EXCHANGES: Array<[string, { sb_words: string; sb_sentence: string; traditional_view: string }]> = [
+  [
+    "देवदत्तः तण्डुलं पचति।",
+    {
+      sb_words:
+        "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-भावना_वि)",
+      sb_sentence:
+        "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_वि)_प्रनि-(((प्रकृ-तण्डुल_प्रनि-कर्मत्व_वि)_प्रनि-पाक_वि)_प्रनि-भावना_वि)_वि)_वि)",
+      traditional_view:
+        "देवदत्तसमवेता तण्डुलकर्मक-पाकानुकूला वर्तमानकालिनी भावना",
+    },
+  ],
+  [
+    "चैत्रेण तण्डुलः पच्यते।",
+    {
+      sb_words:
+        "(प्रकृ-चैत्र_प्रनि-त्यर्थ-चैत्र_वि)(प्रकृ-टा_प्रनि-कर्तृत्व_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ते_प्रनि-कर्मत्व_वि)(प्रकृ-ते_प्रनि-फल_वि)(प्रकृ-ते_प्रनि-वर्तमानत्व_वि)(प्रकृ-ते_प्रनि-भावना_वि)",
+      sb_sentence:
+        "(वर्तमानत्व_प्रनि-(((((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)_वि)_प्रनि-कर्मत्व_वि)_प्रनि-फल_वि)_प्रनि-(((प्रकृ-चैत्र_प्रनि-कर्तृत्व_वि)_प्रनि-पाक_वि)_प्रनि-भावना_वि)_वि)_वि)",
+      traditional_view:
+        "चैत्रकर्तृक-पाकानुकूला तण्डुलकर्मत्वसमानाधिकरण-फलप्रयोजिका वर्तमानकालिनी भावना",
+    },
+  ],
+  [
+    "स्वर्गकामः यजेत।",
+    {
+      sb_words:
+        "(प्रकृ-स्वर्गकाम_प्रनि-त्यर्थ-स्वर्गकाम_वि)(प्रकृ-सु_प्रनि-साध्यत्व_वि)\n(प्रकृ-यज्_प्रनि-याग_वि)(प्रकृ-लिङ्_प्रनि-शाब्दीभावना_वि)(प्रकृ-लिङ्_प्रनि-आर्थीभावना_वि)",
+      sb_sentence:
+        "(शाब्दीभावना_प्रनि-((प्रकृ-स्वर्गकाम_प्रनि-साध्यत्व_वि)_प्रनि-((प्रकृ-यज्_प्रनि-याग_वि)_प्रनि-आर्थीभावना_वि)_वि)_वि)",
+      traditional_view:
+        "प्रवर्तनाविषयीभूता यागकरणा स्वर्गसाध्यिका आर्थीभावना",
+    },
+  ],
+  [
+    "रामः वनम् गच्छति।",
+    {
+      sb_words:
+        "(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-वन_प्रनि-त्यर्थ-वन_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-गम्_प्रनि-गमन_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-भावना_वि)",
+      sb_sentence:
+        "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)_वि)_प्रनि-(((प्रकृ-वन_प्रनि-कर्मत्व_वि)_प्रनि-गमन_वि)_प्रनि-भावना_वि)_वि)_वि)",
+      traditional_view:
+        "रामनिष्ठकर्तृत्वसमानाधिकरणा वनकर्मक-गमनानुकूला वर्तमानकालिनी भावना",
+    },
+  ],
+  [
+    "कृष्णः गोकुलात् आगच्छति।",
+    {
+      sb_words:
+        "(प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-गोकुल_प्रनि-त्यर्थ-गोकुल_वि)(प्रकृ-ङसि_प्रनि-अपादानत्व_वि)\n(प्रकृ-आगम्_प्रनि-आगमन_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-भावना_वि)",
+      sb_sentence:
+        "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)_वि)_प्रनि-(((प्रकृ-गोकुल_प्रनि-अपादानत्व_वि)_प्रनि-आगमन_वि)_प्रनि-भावना_वि)_वि)_वि)",
+      traditional_view:
+        "कृष्णनिष्ठकर्तृत्वसमानाधिकरणा गोकुलापादानक-आगमनानुकूला वर्तमानकालिनी भावना",
+    },
+  ],
+];
+
+const DESIKA_RAW_EXCHANGES: Array<[string, { sb_words: string; sb_sentence: string; traditional_view: string }]> = [
+  [
+    "देवदत्तः तण्डुलं पचति।",
+    {
+      sb_words:
+        "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-कर्तृ_वि)",
+      sb_sentence:
+        "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_वि)_प्रनि-(((प्रकृ-तण्डुल_प्रनि-कर्मत्व_वि)_प्रनि-पाक_वि)_प्रनि-(प्रकृ-ति_प्रनि-कर्तृ_वि)_वि)_वि)_वि)",
+      traditional_view:
+        "देवदत्ताभिन्नः तण्डुलकर्मकपाककर्ता",
+    },
+  ],
+  [
+    "देवदत्तेन पच्यते तण्डुलः।",
+    {
+      sb_words:
+        "(प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)(प्रकृ-टा_प्रनि-कर्तृत्व_वि)\n(प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ते_प्रनि-वर्तमानत्व_वि)(प्रकृ-ते_प्रनि-कर्म_वि)\n(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)",
+      sb_sentence:
+        "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-तण्डुल_प्रनि-त्यर्थ-तण्डुल_वि)_वि)_प्रनि-(((प्रकृ-देवदत्त_प्रनि-कर्तृत्व_वि)_प्रनि-पाक_वि)_प्रनि-(प्रकृ-ते_प्रनि-कर्म_वि)_वि)_वि)_वि)",
+      traditional_view:
+        "तण्डुलाभिन्नं देवदत्तकर्तृकपाककर्म",
+    },
+  ],
+  [
+    "पश्य मृगो धावति।",
+    {
+      sb_words:
+        "(प्रकृ-दृश्_प्रनि-दर्शन_वि)(प्रकृ-हि_प्रनि-आज्ञार्थ_वि)(प्रकृ-हि_प्रनि-कर्तृ_वि)\n(प्रकृ-मृग_प्रनि-त्यर्थ-मृग_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-धाव्_प्रनि-धावन_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-कर्तृ_वि)",
+      sb_sentence:
+        "(आज्ञार्थ_प्रनि-(((((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-मृग_प्रनि-त्यर्थ-मृग_वि)_वि)_प्रनि-((प्रकृ-धाव्_प्रनि-धावन_वि)_प्रनि-(प्रकृ-ति_प्रनि-कर्तृ_वि)_वि)_वि)_प्रनि-दर्शन_वि)_प्रनि-(प्रकृ-हि_प्रनि-कर्तृ_वि)_वि)_वि)",
+      traditional_view:
+        "त्वदभिन्नः मृगाभिन्नधावनकर्तृकर्मकदर्शनकर्ता",
+    },
+  ],
+  [
+    "आनय गौर्धावति।",
+    {
+      sb_words:
+        "(प्रकृ-आनी_प्रनि-आनयन_वि)(प्रकृ-हि_प्रनि-आज्ञार्थ_वि)(प्रकृ-हि_प्रनि-कर्तृ_वि)\n(प्रकृ-गो_प्रनि-त्यर्थ-गो_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-धाव्_प्रनि-धावन_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-कर्तृ_वि)",
+      sb_sentence:
+        "(आज्ञार्थ_प्रनि-(((((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-गो_प्रनि-त्यर्थ-गो_वि)_वि)_प्रनि-((प्रकृ-धाव्_प्रनि-धावन_वि)_प्रनि-(प्रकृ-ति_प्रनि-कर्तृ_वि)_वि)_वि)_प्रनि-आनयन_वि)_प्रनि-(प्रकृ-हि_प्रनि-कर्तृ_वि)_वि)_वि)",
+      traditional_view:
+        "गवाभिन्न-धावनकर्तृकर्मकानयनकर्ता",
+    },
+  ],
+  [
+    "रामः वनम् गच्छति।",
+    {
+      sb_words:
+        "(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)(प्रकृ-सु_प्रनि-एकत्व_वि)\n(प्रकृ-वन_प्रनि-त्यर्थ-वन_वि)(प्रकृ-अम्_प्रनि-कर्मत्व_वि)\n(प्रकृ-गम्_प्रनि-गमन_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-कर्तृ_वि)",
+      sb_sentence:
+        "(वर्तमानत्व_प्रनि-(((प्रकृ-सु_प्रनि-एकत्व_वि)_प्रनि-(प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)_वि)_प्रनि-(((प्रकृ-वन_प्रनि-कर्मत्व_वि)_प्रनि-गमन_वि)_प्रनि-(प्रकृ-ति_प्रनि-कर्तृ_वि)_वि)_वि)_वि)",
+      traditional_view:
+        "रामाभिन्नः वनकर्मकगमनकर्ता",
+    },
+  ],
+];
+
 const INSTRUCTIONS_TEMPLATE = `Part 1:
 Instructions:
 You are a Sanskrit grammar expert. We want you to analyze the given sentences for their morphology in terms of POS tags and understand the Karaka and non-karaka mappings. Assuming you have root and suffix knowledge for the Sanskrit dataset, and the finite verb is the head, if missing, please add it as per the context.
@@ -208,6 +324,52 @@ Analyze this sentence:
 
 Give it as json`;
 
+const MIMAMSA_INSTRUCTIONS_TEMPLATE = `You are a Pūrva-Mīmāṃsā (Bhāṭṭatantrarahasya & Śābdabodhamīmāṃsā) Śābdabodha expert.
+We want you to analyze the given Sanskrit sentence according to the **Mīmāṃsā school** (भावनामुख्यविशेष्यकत्वम् — Bhāṭṭa tradition) using the exact bracketing notation required by our graph engine.
+
+Core Mīmāṃsā Śābdabodha Rules (from Bhāṭṭatantrarahasya, Bhāṭṭacintāmaṇi, and Śābdabodhamīmāṃsā):
+1. **भावना-मुख्यविशेष्यता (Bhāvanā denoted by the Verbal Suffix is ALWAYS the Principal Head / मुख्यविशेष्य)**:
+   - Unlike Vyākaraṇa (where the root's व्यापार is head) and Nyāya (where the nominative प्रथमान्त is head), in Mīmāṃsā **भावना** (or **आर्थीभावना** / **कृतिरूपा भावना**), denoted by the **verbal suffix (ति/ते/लिङ्)**, is the outermost head (मुख्यविशेष्य) at the rightmost end of sb_sentence.
+   - The verbal root (धातु, e.g., पच्, गम्, यज्) denotes its root meaning (धात्वर्थ, e.g., पाक, गमन, याग), which is subordinate (गुण/करण/भाव्यपरिच्छेदक) to भावना, e.g., (प्रकृ-पच्_प्रनि-पाक_वि)(प्रकृ-ति_प्रनि-वर्तमानत्व_वि)(प्रकृ-ति_प्रनि-भावना_वि).
+2. **Active & Passive Voices**:
+   - **Active (कर्तृवाच्य, e.g., देवदत्तः तण्डुलं पचति)**: nominative (सु) keeps stem meaning + एकत्व; द्वितीय (अम्) denotes कर्मत्व -> धात्वर्थ (पाक) -> भावना; nominative agrees by सामानाधिकरण्य/आधेयता into भावना.
+   - **Passive (कर्मवाच्य, e.g., चैत्रेण तण्डुलः पच्यते)**: तृतीया (टा) denotes **कर्तृत्व** -> धात्वर्थ (पाक) -> भावना; passive आत्मनेपद ते denotes **कर्मत्व** + **फल** + **भावना** (+ वर्तमानत्व); nominative (तण्डुलः) links into कर्मत्व -> फल -> भावना.
+3. **Vedic Injunction / Optative (लिङ् — स्वर्गकामः यजेत)**:
+   - According to the New School of Bhāṭṭa Mīmāṃsakas, लिङ् denotes both **शाब्दीभावना** (प्रवर्तना/प्रेरणा) and **आर्थीभावना**, where शाब्दीभावना qualifies आर्थीभावना (प्रकारतया) and आर्थीभावना (मुख्यविशेष्य) takes three aspects: किम् (साध्यत्व/फल, e.g., स्वर्ग), केन (करण, e.g., याग), कथम् (इतिकर्तव्यता).
+4. **Bracketing Style**:
+   - Format sb_words one line per word using (प्रकृ-..._प्रनि-..._वि).
+   - Nest sb_sentence strictly using (Modifier_प्रनि-Head_वि) with भावना or आर्थीभावना as the outermost right head.
+5. **Traditional View (Mīmāṃsā Śābdabodha Paraphrase)**:
+   - Produce a classical one-line Mīmāṃsā Śābdabodha ending in भावना / आर्थीभावना (e.g. देवदत्तसमवेता तण्डुलकर्मक-पाकानुकूला वर्तमानकालिनी भावना).
+
+Analyze this sentence:
+{sentence}
+
+Give it as json`;
+
+const DESIKA_INSTRUCTIONS_TEMPLATE = `You are a Sanskrit Śābdabodha expert following **Śrīmad Vedānta Deśika's Opinion** (न्यायपरिशुद्धि, p. 271 — आख्यातार्थ-कर्तृकर्म-मुख्यविशेष्यकः बोधः).
+We want you to analyze the given Sanskrit sentence according to Vedānta Deśika's theory using the exact bracketing notation required by our graph engine.
+
+Core Vedānta Deśika Rules (from Nyāyapariśuddhi & Śābdabodhamīmāṃsā):
+1. **आख्यातार्थ-कर्तृकर्म-मुख्यविशेष्यता (Verbal Suffix's कर्तृ or कर्म is ALWAYS the Principal Head / मुख्यविशेष्य)**:
+   - Unlike Vyākaraṇa (root's व्यापार head), Nyāya (nominative प्रथमान्त head), and Bhāṭṭa Mīmāṃsā (भावना head), per Pāṇini 3.4.69 (लः कर्मणि च भावे चाकर्मकेभ्यः) and प्रत्ययार्थः प्रधानम्, the verbal suffix (ति/ते/लोट्/लिङ्) directly denotes **कर्तृ** (in active voice) or **कर्म** (in passive voice), and THAT **कर्तृ** or **कर्म** is the outermost head (मुख्यविशेष्य) at the rightmost end of sb_sentence.
+2. **Case Meanings & Verbal Root Meaning (धात्वर्थ)**:
+   - Oblique case-inflected nouns (द्वितीया/तृतीया आदि) link through their case meaning (कर्मत्व, कर्तृत्व, करणत्व, अपादानत्व) into **धात्वर्थ** (e.g., पाक, गमन, धावन, दर्शन, आनयन).
+   - **धात्वर्थ** qualifies the verbal suffix's **कर्तृ** or **कर्म** (धात्वर्थस्य तिङर्थेऽन्वयः).
+   - The nominative substantive (प्रथमान्त, e.g., देवदत्तः in active, तण्डुलः in passive) connects by **अभेद** (non-difference) directly into that **कर्तृ** or **कर्म** (प्रथमान्तार्थस्यापि तत्रैवाभेदेनान्वयः).
+3. **Multi-Verb / Embedded Clauses (पश्य मृगो धावति, आनय गौर्धावति)**:
+   - The subordinate verb's आख्यातार्थ (कर्तृ) becomes कर्म of the matrix verb's धात्वर्थ (दर्शन, आनयन), while the matrix verb's कर्तृ is the outermost मुख्यविशेष्य.
+4. **Bracketing Style**:
+   - Format sb_words one line per word using (प्रकृ-..._प्रनि-..._वि).
+   - Nest sb_sentence strictly using (Modifier_प्रनि-Head_वि) with (प्रकृ-<affix>_प्रनि-कर्तृ_वि) or (प्रकृ-<affix>_प्रनि-कर्म_वि) of the main verb as the outermost right head.
+5. **Traditional View (Vedānta Deśika Śābdabodha Paraphrase)**:
+   - Produce a classical one-line Śābdabodha ending in कर्ता (active) or कर्म (passive), e.g., देवदत्ताभिन्नः तण्डुलकर्मकपाककर्ता or तण्डुलाभिन्नं देवदत्तकर्तृकपाककर्म.
+
+Analyze this sentence:
+{sentence}
+
+Give it as json`;
+
 const JSON_FENCE_RE = /```(?:json)?\s*(\{[\s\S]*?\})\s*```/g;
 
 function extractJson(fullText: string): Record<string, unknown> {
@@ -223,8 +385,22 @@ function extractJson(fullText: string): Record<string, unknown> {
 }
 
 function buildContents(sentence: string, school: SchoolId): Content[] {
-  const exchanges = school === "nyaya" ? NYAYA_RAW_EXCHANGES : RAW_EXCHANGES;
-  const template = school === "nyaya" ? NYAYA_INSTRUCTIONS_TEMPLATE : INSTRUCTIONS_TEMPLATE;
+  const exchanges =
+    school === "nyaya"
+      ? NYAYA_RAW_EXCHANGES
+      : school === "mimamsa"
+        ? MIMAMSA_RAW_EXCHANGES
+        : school === "desika"
+          ? DESIKA_RAW_EXCHANGES
+          : RAW_EXCHANGES;
+  const template =
+    school === "nyaya"
+      ? NYAYA_INSTRUCTIONS_TEMPLATE
+      : school === "mimamsa"
+        ? MIMAMSA_INSTRUCTIONS_TEMPLATE
+        : school === "desika"
+          ? DESIKA_INSTRUCTIONS_TEMPLATE
+          : INSTRUCTIONS_TEMPLATE;
   const contents: Content[] = [];
   exchanges.forEach(([exSentence, exJson], idx) => {
     const userText =
@@ -440,10 +616,51 @@ Nyāya Śābdabodha conventions and Tarkāmṛtam / Tarkasaṅgraha rules you mu
    - Reference exact nodes, arrows, prakriti, roles, and sb_words/sb_sentence brackets from [Current Workbench Context].
    - Give concrete UI steps (double-clicking to edit labels/roles, Draw Edge Mode, Relink Edge Mode, Sync sb_words from Graph, Parse & Save) when helping the user curate Nyāya graphs.`;
 
+const CHAT_SYSTEM_INSTRUCTION_MIMAMSA = `You are an expert Pūrva-Mīmāṃsā (Bhāṭṭatantrarahasya, Bhāṭṭacintāmaṇi & Śābdabodhamīmāṃsā) curation assistant inside the Mīmāṃsā School page of the Sanskrit Shabdabodha Expert Curation Workbench.
+
+You receive the live state of the user's workbench on every turn—including the current sentence, sb_words, sb_sentence bracketing, original model output, currently selected node or arrow, and graph nodes/edges—and remember the entire conversation across turns.
+
+Mīmāṃsā Śābdabodha conventions you must follow:
+1. भावना-मुख्यविशेष्यता (Bhāvanā denoted by Ākhyāta is ALWAYS the Principal Head):
+   - In Bhāṭṭa Mīmāṃsā (अतोऽनुभवसिद्धमेव भावनामुख्यविशेष्यकत्वम्), **भावना** (or **आर्थीभावना** / कृतिरूपा भावना) denoted by the verbal suffix (ति/ते/लिङ्) is the मुख्यविशेष्य connected to वाक्यार्थ via वाक्यार्थबोध.
+   - Unlike Vyākaraṇa, the verbal root (धातु) denotes the subordinate धात्वर्थ (e.g., पाक, गमन, याग), which qualifies भावना via धात्वर्थपरिच्छेद / करणत्व / अनुकूलत्व.
+2. Voice & Optative (लिङ्) Rules:
+   - Active (कर्तृवाच्य, e.g., देवदत्तः तण्डुलं पचति): देवदत्त links by सामानाधिकरण्य/आधेयता to भावना; तण्डुल -> कर्मत्व -> पाक -> भावना; वर्तमानत्व -> भावना.
+   - Passive (कर्मवाच्य, e.g., चैत्रेण तण्डुलः पच्यते): तृतीया (टा) denotes कर्तृत्व -> पाक -> भावना; आत्मनेपद ते denotes कर्मत्व + फल + भावना (+ वर्तमानत्व); nominative तण्डुलः -> कर्मत्व -> फल -> भावना.
+   - Optative / Vedic Vidhi (लिङ्, e.g., स्वर्गकामः यजेत): लिङ् expresses शाब्दीभावना (प्रवर्तना) which qualifies आर्थीभावना (मुख्यविशेष्य); आर्थीभावना takes किम् (साध्यत्व e.g. स्वर्ग), केन (करण e.g. याग), and कथम् (इतिकर्तव्यता).
+3. Multi-step Curation Guidance:
+   - Reference exact nodes, arrows, prakriti, roles, and sb_words/sb_sentence tokens from [Current Workbench Context].
+   - Provide concrete UI steps (double-clicking to edit, Draw Edge Mode, Relink Edge Mode, Sync sb_words from Graph, Parse & Save) when helping the user curate Mīmāṃsā graphs.`;
+
+const CHAT_SYSTEM_INSTRUCTION_DESIKA = `You are an expert Sanskrit Śābdabodha assistant for **Śrīmad Vedānta Deśika's Opinion** (Nyāyapariśuddhi, p. 271 — आख्यातार्थ-कर्तृकर्म-मुख्यविशेष्यकः बोधः) inside the Sanskrit Shabdabodha Expert Curation Workbench.
+
+You receive the live state of the user's workbench on every turn—including the current sentence, sb_words, sb_sentence bracketing, original model output if present, currently selected node or arrow, and graph nodes/edges—and remember the entire conversation across turns.
+
+Vedānta Deśika Śābdabodha conventions you must follow:
+1. आख्यातार्थ-कर्तृकर्म-मुख्यविशेष्यता:
+   - Per Pāṇini 3.4.69 (लः कर्मणि च भावे चाकर्मकेभ्यः) and प्रत्ययार्थः प्रधानम्, the verbal suffix (ति/ते/हि/लिङ्) denotes **कर्तृ** (active) or **कर्म** (passive) — NOT कृति (Nyāya) and NOT भावना (Mīmāṃsā) — and is the मुख्यविशेष्य connected to वाक्यार्थ via वाक्यार्थबोध.
+   - Oblique case meanings (द्वितीया कर्मत्व, तृतीया कर्तृत्व/करणत्व etc.) qualify धात्वर्थ (पाक, धावन, दर्शन), and धात्वर्थ qualifies the verbal suffix's कर्तृ or कर्म.
+   - The nominative substantive (प्रथमान्त, e.g., देवदत्तः in active or तण्डुलः in passive) qualifies कर्तृ or कर्म by अभेद (non-difference), e.g. देवदत्ताभिन्नः तण्डुलकर्मकपाककर्ता / तण्डुलाभिन्नं देवदत्तकर्तृकपाककर्म.
+2. Embedded Tiṅ Clauses (e.g. पश्य मृगो धावति, आनय गौर्धावति):
+   - The subordinate clause's कर्तृ (मृगाभिन्नः धावनकर्ता) serves as कर्म of the matrix verb's धात्वर्थ (दर्शन / आनयन), while the matrix verb's कर्तृ (त्वदभिन्नः ... दर्शनकर्ता) is the single outermost मुख्यविशेष्य.
+3. Multi-step Curation Guidance:
+   - Reference exact nodes, arrows, prakriti, roles, and sb_words/sb_sentence tokens from [Current Workbench Context].
+   - Give concrete UI steps (double-clicking to edit, Draw Edge Mode, Relink Edge Mode, Sync sb_words from Graph, Parse & Save) when helping the user curate Vedānta Deśika graphs.`;
+
 function formatWorkbenchContext(ctx?: WorkbenchContext): string {
   if (!ctx) return "";
   const lines: string[] = ["[Current Workbench Context]"];
-  if (ctx.school) lines.push(`Active School: ${ctx.school === "nyaya" ? "Nyāya (प्रथमान्त-मुख्यविशेष्यता)" : "Vyākaraṇa (व्यापार-मुख्यविशेष्यता)"}`);
+  if (ctx.school) {
+    const schoolLabel =
+      ctx.school === "nyaya"
+        ? "Nyāya (प्रथमान्त-मुख्यविशेष्यता)"
+        : ctx.school === "mimamsa"
+          ? "Mīmāṃsā (भावना-मुख्यविशेष्यता)"
+          : ctx.school === "desika"
+            ? "Vedānta Deśika (आख्यातार्थ-कर्तृकर्म-मुख्यविशेष्यता)"
+            : "Vyākaraṇa (व्यापार-मुख्यविशेष्यता)";
+    lines.push(`Active School: ${schoolLabel}`);
+  }
   if (ctx.sentenceId) lines.push(`Active Sentence ID: ${ctx.sentenceId}`);
   if (ctx.sentence) lines.push(`Current Sentence: ${ctx.sentence}`);
   if (ctx.sb_words) lines.push(`Current sb_words (in editor):\n${ctx.sb_words}`);
@@ -492,7 +709,11 @@ export async function chatWithWorkbenchAssistant(
   const sysInstruction =
     context?.school === "nyaya"
       ? CHAT_SYSTEM_INSTRUCTION_NYAYA
-      : CHAT_SYSTEM_INSTRUCTION_VYAKARANA;
+      : context?.school === "mimamsa"
+        ? CHAT_SYSTEM_INSTRUCTION_MIMAMSA
+        : context?.school === "desika"
+          ? CHAT_SYSTEM_INSTRUCTION_DESIKA
+          : CHAT_SYSTEM_INSTRUCTION_VYAKARANA;
 
   const chatHistory: Content[] = history
     .filter((t) => t && (t.role === "user" || t.role === "model") && typeof t.text === "string" && t.text.trim())

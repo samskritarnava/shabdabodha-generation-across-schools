@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export type SchoolId = "vyakarana" | "nyaya";
+export type SchoolId = "vyakarana" | "nyaya" | "mimamsa" | "desika";
 
 export interface CyElementData {
   id: string;
@@ -70,7 +70,10 @@ let generatedHistory: GeneratedBracketEntry[] = [];
 let nextSentenceId = 1;
 
 export function normalizeSchool(raw: unknown): SchoolId {
-  return raw === "nyaya" ? "nyaya" : "vyakarana";
+  if (raw === "nyaya") return "nyaya";
+  if (raw === "mimamsa") return "mimamsa";
+  if (raw === "desika") return "desika";
+  return "vyakarana";
 }
 
 function cloneElement(el: StoredElement): CyElement {

@@ -2,7 +2,7 @@
 
 An interactive computational platform to parse, model, visualize, curate, and serialize Sanskrit semantic representations (*Śābdabodha*) on a 3-tier Cytoscape.js canvas.
 
-> **Credits:** Developed by **Tapas Khanra**, Technical Assistance by **Shruti Patel**, and Guidance by **Malhar Kulkarni** at **IIT Bombay**.
+> **Credits:** Developed by **Tapas Khanra** and Guidance by **Prof. Malhar Kulkarni** at **IIT Bombay**.
 
 ---
 
