@@ -30,7 +30,7 @@ const RAW_EXCHANGES: Array<[string, { sb_words: string; sb_sentence: string; tra
       sb_sentence:
         "(वर्तमान_प्रनि-((प्रकृ-बालक_प्रनि-गौणकर्म_वि)_प्रनि-((प्रकृ-धर्म_प्रनि-मुख्यकर्म_वि)_प्रनि-(((प्रकृ-गुरु_प्रनि-त्यर्थ-गुरु_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-वचन_वि)_वि)_वि)_वि)",
       traditional_view:
-        "वर्तमानकालिकः बालकगौणकर्मकः धर्ममुख्यकर्मकः गुरुभिन्न-प्रथमपुरुषैकवचन-कर्तृकः वचनानुकूलव्यापारः",
+        "वर्तमानकालिकः बालकगौणकर्मकः धर्ममुख्यकर्मकः गुरु-अभिन्न-प्रथमपुरुषैकवचन-कर्तृकः वचनानुकूलव्यापारः",
     },
   ],
   [
@@ -41,7 +41,7 @@ const RAW_EXCHANGES: Array<[string, { sb_words: string; sb_sentence: string; tra
       sb_sentence:
         "(वर्तमान_प्रनि-((प्रकृ-गोकुल_प्रनि-अपादान_वि)_प्रनि-(((प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-आगमन_वि)_वि)_वि)",
       traditional_view:
-        "वर्तमानकालिकः गोकुल-अपादानकः कृष्ण-भिन्न-प्रथमपुरुषैकवचन-कर्तृकः आगमनानुकूलव्यापारः",
+        "वर्तमानकालिकः गोकुल-अपादानकः कृष्णाभिन्न-प्रथमपुरुषैकवचन-कर्तृकः आगमनानुकूलव्यापारः",
     },
   ],
   [
@@ -52,7 +52,7 @@ const RAW_EXCHANGES: Array<[string, { sb_words: string; sb_sentence: string; tra
       sb_sentence:
         "(वर्तमान_प्रनि-(((प्रकृ-वैयाकरण_प्रनि-निर्धारण_वि)_प्रनि-(प्रकृ-श्रेष्ठ_प्रनि_विशेषण_वि)_वि)_प्रनि-(((प्रकृ-देवदत्त_प्रनि-त्यर्थ-देवदत्त_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-वर्तन_वि)_वि)_वि)",
       traditional_view:
-        "वर्तमानकालिकः वैयाकरणनिर्धारणविशिष्ट-श्रेष्ठविशेषणविशिष्ट-देवदत्तभिन्न-प्रथमपुरुषैकवचन-कर्तृकः वर्तनानुकूलव्यापारः",
+        "वर्तमानकालिकः वैयाकरणनिर्धारणविशिष्ट-श्रेष्ठविशेषणविशिष्ट-देवदत्ताभिन्न-प्रथमपुरुषैकवचन-कर्तृकः वर्तनानुकूलव्यापारः",
     },
   ],
   [
@@ -63,7 +63,7 @@ const RAW_EXCHANGES: Array<[string, { sb_words: string; sb_sentence: string; tra
       sb_sentence:
         "(वर्तमान_प्रनि-(((प्रकृ-पाद_प्रनि-अङ्गविकार_वि)_प्रनि-((प्रकृ-खञ्ज_प्रनि-त्यर्थ-खञ्ज_वि)_प्रनि-((प्रकृ-वृद्ध_प्रनि-त्यर्थ-वृद्ध_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_वि)_वि)_प्रनि-वर्तन_वि)_वि)",
       traditional_view:
-        "वर्तमानकालिकः पादविकारविशिष्ट-खञ्जविशिष्ट-वृद्धभिन्न-प्रथमपुरुषैकवचन-कर्तृकः वर्तनानुकूलव्यापारः",
+        "वर्तमानकालिकः पादविकारविशिष्ट-खञ्जविशिष्ट-वृद्धाभिन्न-प्रथमपुरुषैकवचन-कर्तृकः वर्तनानुकूलव्यापारः",
     },
   ],
   [
@@ -286,7 +286,7 @@ Take the output of part 1 i.e., step 3: Shabdabodha (SB) of the sentence, as inp
 (वर्तमान_प्रनि-((प्रकृ-वन_प्रनि-कर्म_वि)_प्रनि-(((प्रकृ-राम_प्रनि-त्यर्थ-राम_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-गमन_वि)_वि)_वि)
 And generate the result in the following style:
 वर्तमानकालिकः ग्रामकर्मकः रामाभिन्न-प्रथमपुरुषैकवचन-कर्तृकः गमनानुकूलव्यापारः
-Hint: The meaning linked to the main head will be represented as one segment. The sublinks will be indicated by "-" to their respective heads. The main head is decided by counting the maximum number of "_वि)" tags. So who has the most number of "_वि)" is the main head for that sentence.
+Hint: The meaning linked to the main head will be represented as one segment. The sublinks will be indicated by "-" to their respective heads. The main head is decided by counting the maximum number of "_वि)" tags. So who has the most number of "_वि)" is the main head for that sentence. Always express non-difference (अभेद) of the nominative agent/object using अभिन्न (e.g., रामाभिन्न, कृष्णाभिन्न, देवदत्ताभिन्न, गुरु-अभिन्न, पुत्राभिन्न) — never write bare भिन्न ("different").
 
 
 {sentence}

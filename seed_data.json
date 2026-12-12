@@ -249,7 +249,8 @@
       "data": {
         "id": "pada_2",
         "label": "गच्छति",
-        "tier": "pada"
+        "tier": "pada",
+        "voice": "Active"
       },
       "position": {
         "x": 760,
@@ -636,7 +637,8 @@
       "data": {
         "id": "pada_2",
         "label": "word_2",
-        "tier": "pada"
+        "tier": "pada",
+        "voice": "Active"
       },
       "position": {
         "x": 760,
@@ -964,7 +966,7 @@
         "id": "pada_2",
         "label": "गच्छति",
         "tier": "pada",
-        "voice": "कर्तृवाच्य (Active)"
+        "voice": "Active"
       },
       "position": {
         "x": 775,
@@ -1322,7 +1324,7 @@
         "id": "pada_2",
         "label": "गम्यते",
         "tier": "pada",
-        "voice": "कर्मवाच्य (Passive)"
+        "voice": "Passive"
       },
       "position": {
         "x": 775,
@@ -1678,7 +1680,7 @@
         "id": "pada_2",
         "label": "पचति",
         "tier": "pada",
-        "voice": "कर्तृवाच्य (Active)"
+        "voice": "Active"
       },
       "position": {
         "x": 775,
@@ -1963,7 +1965,7 @@
         "id": "pada_1",
         "label": "यजेत",
         "tier": "pada",
-        "voice": "कर्तृवाच्य (Active)"
+        "voice": "Active"
       },
       "position": {
         "x": 485,
@@ -2295,7 +2297,7 @@
         "id": "pada_2",
         "label": "पचति",
         "tier": "pada",
-        "voice": "कर्तृवाच्य (Active)"
+        "voice": "Active"
       },
       "position": {
         "x": 775,
@@ -2580,7 +2582,7 @@
         "id": "pada_1",
         "label": "पच्यते",
         "tier": "pada",
-        "voice": "कर्मवाच्य (Passive)"
+        "voice": "Passive"
       },
       "position": {
         "x": 485,

@@ -483,7 +483,7 @@ const EXAMPLES_BY_SCHOOL = {
       sentence: "कृष्णः गोकुलात् आगच्छति।",
       sb_words: "(प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)(प्रकृ-सु_प्रनि-त्यर्थ-कृष्ण_वि)\n(प्रकृ-गोकुल_प्रनि-त्यर्थ-गोकुल_वि)(प्रकृ-ङसि_प्रनि-अपादान_वि)\n(प्रकृ-आगम्_प्रनि-व्यापार_वि)(प्रकृ-ति_प्रनि-प्रथमपुरुष_वि)(प्रकृ-ति_प्रनि-वर्तमानकाल_वि)(प्रकृ-ति_प्रनि-एकवचन_वि)",
       sb_sentence: "(वर्तमान_प्रनि-((प्रकृ-गोकुल_प्रनि-अपादान_वि)_प्रनि-(((प्रकृ-कृष्ण_प्रनि-त्यर्थ-कृष्ण_वि)_प्रनि-(प्रपु-एव_प्रनि-कर्तृ_वि)_वि)_प्रनि-आगमन_वि)_वि)_वि)",
-      traditional_view: "वर्तमानकालिकः गोकुल-अपादानकः कृष्णभिन्न-प्रथमपुरुषैकवचन-कर्तृकः आगमनानुकूलव्यापारः"
+      traditional_view: "वर्तमानकालिकः गोकुल-अपादानकः कृष्णाभिन्न-प्रथमपुरुषैकवचन-कर्तृकः आगमनानुकूलव्यापारः"
     },
     devadatta: {
       label: "देवदत्तः वैयाकरणेषु श्रेष्ठः वर्तते।",
@@ -881,6 +881,12 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener('resize', () => {
     resizeAndFitGraph();
   });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (typeof _nodeImageCache !== 'undefined') _nodeImageCache.clear();
+      if (cy) cy.style().update();
+    });
+  }
   updateSidebarToggleButtons();
   renderChatMessages();
   refreshSentenceList();
@@ -921,10 +927,9 @@ function layoutCanvasStage() {
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   cy.nodes().forEach(n => {
     const p = n.position();
-    const tier = n.data('tier');
-    const isMv = Boolean(n.data('mukhyaVisheshya') || n.data('role') === '(मुख्यविशेष्य)');
-    const hw = tier === 'vakyartha' ? 215 : (isMv ? 86 : 75);
-    const hh = tier === 'vakyartha' ? 46 : (isMv ? 34 : 32);
+    const dims = getNodeBoxDims(n);
+    const hw = dims.w / 2 + 8;
+    const hh = dims.h / 2 + 8;
     minX = Math.min(minX, p.x - hw);
     minY = Math.min(minY, p.y - hh);
     maxX = Math.max(maxX, p.x + hw);
@@ -1211,14 +1216,147 @@ const AFFIX_DISPLAY_OVERRIDES = new Set([
   'ङे', 'ङसि', 'ङस्', 'ओस्', 'आम्', 'ङि', 'सुप्', 'एन', 'एण', 'ऐः', 'त्'
 ]);
 
+function formatVoiceShort(voice) {
+  const v = String(voice || '').trim();
+  if (!v) return '';
+  if (/passive|कर्मवाच्य/i.test(v)) return 'Passive';
+  if (/active|कर्तृवाच्य/i.test(v)) return 'Active';
+  return v;
+}
+
+const _measureCanvas = document.createElement('canvas');
+const _measureCtx = _measureCanvas.getContext('2d');
+const _nodeImageCache = new Map();
+
+function wrapTextByPixelWidth(text, maxWidthPx, fontSpec) {
+  const raw = String(text || '').trim();
+  if (!raw) return [];
+  const ctx = _measureCtx;
+  if (ctx) ctx.font = fontSpec;
+  const lines = [];
+  raw.split('\n').forEach(paragraph => {
+    const trimmed = paragraph.trim();
+    if (!trimmed) return;
+    const words = trimmed.split(/\s+/);
+    let cur = '';
+    words.forEach(wd => {
+      const candidate = cur ? `${cur} ${wd}` : wd;
+      const width = ctx ? ctx.measureText(candidate).width : candidate.length * 7.2;
+      if (width > maxWidthPx && cur) {
+        lines.push(cur);
+        cur = wd;
+      } else {
+        cur = candidate;
+      }
+    });
+    if (cur) lines.push(cur);
+  });
+  return lines;
+}
+
+function getVakyarthaDisplayData(rawLabel) {
+  const trimmed = String(rawLabel || '').trim();
+  if (!trimmed || trimmed === 'वाक्यार्थ') {
+    return { heading: 'वाक्यार्थ', bodyLines: [] };
+  }
+  const body = trimmed.replace(/^वाक्यार्थ\s*[:\-–—]?\s*/u, '').trim();
+  const bodyLines = wrapTextByPixelWidth(
+    body || trimmed,
+    404,
+    '500 11.5px "Noto Sans Devanagari", "Inter", sans-serif'
+  );
+  return { heading: 'वाक्यार्थ', bodyLines };
+}
+
+function getNodeBoxDims(n) {
+  const tier = n.data('tier');
+  const label = (n.data('label') || '').trim();
+  const isMv = Boolean(n.data('mukhyaVisheshya') || n.data('role') === '(मुख्यविशेष्य)');
+  if (tier === 'vakyartha') {
+    const { bodyLines } = getVakyarthaDisplayData(label);
+    const h = bodyLines.length ? Math.max(88, 42 + bodyLines.length * 18 + 12) : 64;
+    return { w: 440, h };
+  }
+  if (tier === 'pada') {
+    const voice = formatVoiceShort(n.data('voice'));
+    if (voice) {
+      let measuredW = label.length * 12;
+      if (_measureCtx) {
+        _measureCtx.font = '700 14.5px "Noto Sans Devanagari", "Inter", sans-serif';
+        measuredW = _measureCtx.measureText(label).width;
+      }
+      return { w: Math.max(138, Math.min(240, Math.ceil(measuredW + 34))), h: 62 };
+    }
+    return { w: Math.max(134, Math.min(220, label.length * 11 + 28)), h: 54 };
+  }
+  if (isMv) return { w: 158, h: 56 };
+  return { w: 134, h: 52 };
+}
+
+function getStyledNodeImage(n) {
+  const tier = n.data('tier');
+  const label = (n.data('label') || '').trim();
+  const voice = tier === 'pada' ? formatVoiceShort(n.data('voice')) : '';
+  const dims = getNodeBoxDims(n);
+  const key = `${tier}|${label}|${voice}|${dims.w}|${dims.h}`;
+  if (_nodeImageCache.has(key)) return _nodeImageCache.get(key);
+
+  const scale = 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = dims.w * scale;
+  canvas.height = dims.h * scale;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+
+  ctx.scale(scale, scale);
+  ctx.clearRect(0, 0, dims.w, dims.h);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+
+  if (tier === 'pada' && voice) {
+    ctx.font = '700 14.5px "Noto Sans Devanagari", "Inter", sans-serif';
+    ctx.fillStyle = '#0F294A';
+    ctx.fillText(label, dims.w / 2, 27, dims.w - 16);
+
+    ctx.font = '500 8.5px "Inter", sans-serif';
+    ctx.fillStyle = '#4B6584';
+    ctx.fillText(voice, dims.w / 2, 49, dims.w - 16);
+  } else if (tier === 'vakyartha') {
+    const { heading, bodyLines } = getVakyarthaDisplayData(label);
+    ctx.font = '700 13px "Noto Sans Devanagari", "Inter", sans-serif';
+    ctx.fillStyle = '#1A56C6';
+    if (bodyLines.length === 0) {
+      ctx.fillText(heading, dims.w / 2, dims.h / 2 + 5);
+    } else {
+      ctx.fillText(heading, dims.w / 2, 21);
+      ctx.strokeStyle = 'rgba(143, 164, 196, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(26, 29);
+      ctx.lineTo(dims.w - 26, 29);
+      ctx.stroke();
+
+      ctx.font = '500 11.5px "Noto Sans Devanagari", "Inter", sans-serif';
+      ctx.fillStyle = '#1C2434';
+      bodyLines.forEach((line, idx) => {
+        ctx.fillText(line, dims.w / 2, 48 + idx * 18, dims.w - 28);
+      });
+    }
+  }
+
+  const dataUrl = canvas.toDataURL('image/png');
+  _nodeImageCache.set(key, dataUrl);
+  return dataUrl;
+}
+
 function formatNodeDisplay(n) {
   const tier = n.data('tier');
   const label = (n.data('label') || '').trim();
   const prakriti = (n.data('prakriti') || '').trim();
   const roleRaw = (n.data('role') || '').replace(/^[() ]+|[() ]+$/g, '');
   if (tier === 'pada') {
-    const voice = n.data('voice');
-    return voice ? `${label}\n[${voice}]` : label;
+    const voice = formatVoiceShort(n.data('voice'));
+    return voice ? `${label}\n(${voice})` : label;
   }
   if (tier === 'padartha') {
     const isMv = roleRaw === 'मुख्यविशेष्य' || Boolean(n.data('mukhyaVisheshya'));
@@ -1745,43 +1883,64 @@ function exportGraphSvg() {
     const pos = n.position();
     const tier = n.data('tier');
     const isMv = Boolean(n.data('mukhyaVisheshya') || n.data('role') === '(मुख्यविशेष्य)');
-    const w = tier === 'vakyartha' ? 410 : (isMv ? 158 : 134);
-    const h = tier === 'vakyartha' ? 78 : (isMv ? 54 : 50);
+    const dims = getNodeBoxDims(n);
+    const w = dims.w;
+    const h = dims.h;
     const x = pos.x - w / 2;
     const y = pos.y - h / 2;
-    const fill = tier === 'pada' ? '#D6E4F0' : tier === 'vakyartha' ? '#FFE2E2' : (isMv ? '#E8F5E9' : '#D5E8D4');
-    const stroke = tier === 'pada' ? '#5B9BD5' : tier === 'vakyartha' ? '#C0504D' : (isMv ? '#2E7D32' : '#82B366');
-    const sw = tier === 'vakyartha' ? '2' : (isMv ? '2.5' : '1.5');
+    const fill = tier === 'pada' ? '#D6E4F0' : tier === 'vakyartha' ? '#F6F8FC' : (isMv ? '#E8F5E9' : '#D5E8D4');
+    const stroke = tier === 'pada' ? '#5B9BD5' : tier === 'vakyartha' ? '#8FA4C4' : (isMv ? '#2E7D32' : '#82B366');
+    const sw = tier === 'vakyartha' ? '1.8' : (isMv ? '2.5' : '1.5');
     svgParts.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w}" height="${h}" rx="10" ry="10" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
 
-    const rawText = formatNodeDisplay(n);
-    const maxChars = tier === 'vakyartha' ? 50 : (isMv ? 20 : 18);
-    const wrappedLines = [];
-    rawText.split('\n').forEach(line => {
-      if (line.length <= maxChars) {
-        wrappedLines.push(line);
+    const label = (n.data('label') || '').trim();
+    const voice = tier === 'pada' ? formatVoiceShort(n.data('voice')) : '';
+    if (tier === 'pada' && voice) {
+      svgParts.push(`<text x="${pos.x.toFixed(1)}" y="${(y + 27).toFixed(1)}" text-anchor="middle" font-family="Noto Sans Devanagari, Inter, sans-serif" font-size="14.5" font-weight="700" fill="#0F294A">${esc(label)}</text>`);
+      svgParts.push(`<text x="${pos.x.toFixed(1)}" y="${(y + 49).toFixed(1)}" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" font-weight="500" fill="#4B6584">${esc(voice)}</text>`);
+    } else if (tier === 'vakyartha') {
+      const { heading, bodyLines } = getVakyarthaDisplayData(label);
+      if (bodyLines.length === 0) {
+        svgParts.push(`<text x="${pos.x.toFixed(1)}" y="${(pos.y + 5).toFixed(1)}" text-anchor="middle" font-family="Noto Sans Devanagari, Inter, sans-serif" font-size="13" font-weight="700" fill="#1A56C6">${esc(heading)}</text>`);
       } else {
-        const words = line.split(/\s+/);
-        let cur = '';
-        words.forEach(wd => {
-          if ((cur + ' ' + wd).trim().length > maxChars && cur) {
-            wrappedLines.push(cur);
-            cur = wd;
-          } else {
-            cur = cur ? cur + ' ' + wd : wd;
-          }
+        svgParts.push(`<text x="${pos.x.toFixed(1)}" y="${(y + 21).toFixed(1)}" text-anchor="middle" font-family="Noto Sans Devanagari, Inter, sans-serif" font-size="13" font-weight="700" fill="#1A56C6">${esc(heading)}</text>`);
+        svgParts.push(`<line x1="${(x + 26).toFixed(1)}" y1="${(y + 29).toFixed(1)}" x2="${(x + w - 26).toFixed(1)}" y2="${(y + 29).toFixed(1)}" stroke="#8FA4C4" stroke-opacity="0.42" stroke-width="1"/>`);
+        svgParts.push(`<text x="${pos.x.toFixed(1)}" y="${(y + 48).toFixed(1)}" text-anchor="middle" font-family="Noto Sans Devanagari, Inter, sans-serif" font-size="11.5" font-weight="500" fill="#1C2434">`);
+        bodyLines.forEach((ln, idx) => {
+          svgParts.push(`<tspan x="${pos.x.toFixed(1)}" dy="${idx === 0 ? 0 : 18}">${esc(ln)}</tspan>`);
         });
-        if (cur) wrappedLines.push(cur);
+        svgParts.push(`</text>`);
       }
-    });
-    const lineHeight = 14;
-    const startY = pos.y - ((wrappedLines.length - 1) * lineHeight) / 2 + 4;
-    const fontWeight = (tier === 'pada' || tier === 'vakyartha' || isMv) ? '600' : '400';
-    svgParts.push(`<text x="${pos.x.toFixed(1)}" y="${startY.toFixed(1)}" text-anchor="middle" font-family="Noto Sans Devanagari, Inter, sans-serif" font-size="11.5" font-weight="${fontWeight}" fill="#1C2434">`);
-    wrappedLines.forEach((ln, idx) => {
-      svgParts.push(`<tspan x="${pos.x.toFixed(1)}" dy="${idx === 0 ? 0 : lineHeight}">${esc(ln)}</tspan>`);
-    });
-    svgParts.push(`</text>`);
+    } else {
+      const rawText = formatNodeDisplay(n);
+      const maxChars = isMv ? 20 : 18;
+      const wrappedLines = [];
+      rawText.split('\n').forEach(line => {
+        if (line.length <= maxChars) {
+          wrappedLines.push(line);
+        } else {
+          const words = line.split(/\s+/);
+          let cur = '';
+          words.forEach(wd => {
+            if ((cur + ' ' + wd).trim().length > maxChars && cur) {
+              wrappedLines.push(cur);
+              cur = wd;
+            } else {
+              cur = cur ? cur + ' ' + wd : wd;
+            }
+          });
+          if (cur) wrappedLines.push(cur);
+        }
+      });
+      const lineHeight = 14;
+      const startY = pos.y - ((wrappedLines.length - 1) * lineHeight) / 2 + 4;
+      const fontWeight = (tier === 'pada' || isMv) ? '600' : '400';
+      svgParts.push(`<text x="${pos.x.toFixed(1)}" y="${startY.toFixed(1)}" text-anchor="middle" font-family="Noto Sans Devanagari, Inter, sans-serif" font-size="11.5" font-weight="${fontWeight}" fill="#1C2434">`);
+      wrappedLines.forEach((ln, idx) => {
+        svgParts.push(`<tspan x="${pos.x.toFixed(1)}" dy="${idx === 0 ? 0 : lineHeight}">${esc(ln)}</tspan>`);
+      });
+      svgParts.push(`</text>`);
+    }
   });
 
   svgParts.push(`</svg>`);
@@ -1801,10 +1960,11 @@ function renderGraph(elements) {
     elements: safeElements,
     userZoomingEnabled: false,
     style: [
-      { selector: 'node', style: { 'label': (ele) => formatNodeDisplay(ele), 'text-valign': 'center', 'text-halign': 'center', 'text-wrap': 'wrap', 'text-max-width': '124px', 'font-size': '11px', 'background-color': '#D5E8D4', 'border-width': 1.5, 'border-color': '#82B366', 'width': 134, 'height': 50, 'shape': 'round-rectangle', 'font-family': 'Noto Sans Devanagari' }},
-      { selector: 'node[tier="pada"]', style: { 'background-color': '#D6E4F0', 'border-color': '#5B9BD5', 'font-weight': 'bold' }},
-      { selector: 'node[?mukhyaVisheshya], node[role="(मुख्यविशेष्य)"]', style: { 'background-color': '#E8F5E9', 'border-color': '#2E7D32', 'border-width': 2.5, 'font-weight': '600', 'width': 158, 'height': 54, 'text-max-width': '146px' }},
-      { selector: 'node[tier="vakyartha"]', style: { 'background-color': '#FFE2E2', 'border-color': '#C0504D', 'border-width': 2, 'shape': 'round-rectangle', 'width': 410, 'height': 78, 'text-max-width': '384px', 'font-size': '11.5px', 'font-weight': '600', 'padding': '10px' }},
+      { selector: 'node', style: { 'label': (ele) => formatNodeDisplay(ele), 'text-valign': 'center', 'text-halign': 'center', 'text-wrap': 'wrap', 'text-max-width': '124px', 'font-size': '11px', 'background-color': '#D5E8D4', 'border-width': 1.5, 'border-color': '#82B366', 'width': (ele) => getNodeBoxDims(ele).w, 'height': (ele) => getNodeBoxDims(ele).h, 'padding': '6px', 'shape': 'round-rectangle', 'font-family': 'Noto Sans Devanagari, Inter, sans-serif' }},
+      { selector: 'node[tier="pada"]', style: { 'background-color': '#D6E4F0', 'border-color': '#5B9BD5', 'font-weight': 'bold', 'font-size': '12.5px' }},
+      { selector: 'node[tier="pada"][?voice]', style: { 'label': '', 'background-image': (ele) => getStyledNodeImage(ele), 'background-width': '100%', 'background-height': '100%', 'background-fit': 'contain', 'background-clip': 'node' }},
+      { selector: 'node[?mukhyaVisheshya], node[role="(मुख्यविशेष्य)"]', style: { 'background-color': '#E8F5E9', 'border-color': '#2E7D32', 'border-width': 2.5, 'font-weight': '600', 'text-max-width': '146px' }},
+      { selector: 'node[tier="vakyartha"]', style: { 'label': '', 'background-color': '#F6F8FC', 'border-color': '#8FA4C4', 'border-width': 1.8, 'shape': 'round-rectangle', 'background-image': (ele) => getStyledNodeImage(ele), 'background-width': '100%', 'background-height': '100%', 'background-fit': 'contain', 'background-clip': 'node' }},
       { selector: 'edge', style: { 'width': 2, 'line-color': '#7F8C8D', 'target-arrow-color': '#7F8C8D', 'target-arrow-shape': 'triangle', 'curve-style': 'bezier', 'control-point-step-size': 40 }},
       { selector: 'edge[relation="segment"]', style: { 'label': (ele) => formatSegmentLabel(ele), 'font-size': '10px', 'font-weight': '600', 'color': '#2C3E50', 'text-background-opacity': 1, 'text-background-color': '#FAFAFA', 'text-background-padding': '2px', 'text-background-shape': 'roundrectangle', 'font-family': 'Noto Sans Devanagari' }},
       { selector: 'edge[type="maroon"]', style: { 'line-color': '#A0003B', 'target-arrow-color': '#A0003B', 'label': 'data(relation)', 'font-size': '9px', 'text-background-opacity': 1, 'text-background-color': '#ffffff', 'font-family': 'Noto Sans Devanagari' }}

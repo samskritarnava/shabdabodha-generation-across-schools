@@ -1288,13 +1288,10 @@ export function buildCytoscapeElements(
         ...(isVerbEntry
           ? {
               voice:
-                school === "nyaya"
-                  ? detectVoiceForVerbEntry(parsedEntries, tokens, sentenceWord, sbSentenceStr) === "कर्म"
-                    ? "कर्मवाच्य (Passive)"
-                    : "कर्तृवाच्य (Active)"
-                  : workingTokens.some((t) => t.role === "कर्म")
-                    ? "कर्मवाच्य (Passive)"
-                    : "कर्तृवाच्य (Active)",
+                detectVoiceForVerbEntry(parsedEntries, tokens, sentenceWord, sbSentenceStr) === "कर्म" ||
+                workingTokens.some((t) => t.role === "कर्म" || t.role === "फल")
+                  ? "Passive"
+                  : "Active",
             }
           : {}),
       },
@@ -1747,12 +1744,20 @@ export function buildCytoscapeElements(
 function toAbhinna(stem: string): string {
   const clean = stem.replace(/[ः।॥\s]+$/g, "").trim();
   if (!clean) return "";
-  if (clean.endsWith("्")) return `${clean}भिन्न`;
+  if (clean.endsWith("्")) {
+    if (clean.endsWith("त्") || clean.endsWith("द्")) {
+      return `${clean.slice(0, -2)}दभिन्न`;
+    }
+    return `${clean}-अभिन्न`;
+  }
+  if (clean.endsWith("\u093e")) {
+    return `${clean}भिन्न`;
+  }
   const last = clean.charCodeAt(clean.length - 1);
   if ((last >= 0x0915 && last <= 0x0939) || (last >= 0x0958 && last <= 0x095f)) {
     return `${clean}ाभिन्न`;
   }
-  return `${clean}भिन्न`;
+  return `${clean}-अभिन्न`;
 }
 
 function tenseRoleToAdjective(role: string): string {
@@ -2312,6 +2317,14 @@ export function normalizeDisplayElements(
         el.data.role = "(मुख्यविशेष्य)";
         el.data.mukhyaVisheshya = true;
       }
+    }
+  }
+
+  for (const el of cloned) {
+    if (el.data.source === undefined && el.data.tier === "pada" && el.data.voice) {
+      const v = String(el.data.voice);
+      if (/passive|कर्मवाच्य/i.test(v)) el.data.voice = "Passive";
+      else if (/active|कर्तृवाच्य/i.test(v)) el.data.voice = "Active";
     }
   }
 
